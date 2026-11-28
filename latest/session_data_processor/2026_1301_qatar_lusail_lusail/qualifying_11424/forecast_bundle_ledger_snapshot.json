@@ -1,0 +1,21 @@
+{
+  "created_utc": "2026-11-28T21:45:28.030576Z",
+  "event_id": "2026_1301_qatar_lusail_lusail",
+  "forecast_state_changed": true,
+  "overall_status": "clean",
+  "promotion_allowed": false,
+  "race_name": "Qatar - Lusail - Lusail",
+  "recommended_forecast_action": "refresh readiness/confidence/risk state only",
+  "schema_version": "forecast_bundle_ledger_session_snapshot_v1",
+  "session": {
+    "date_end": "2026-11-28T19:00:00+00:00",
+    "date_start": "2026-11-28T18:00:00+00:00",
+    "gate": "post_qualifying",
+    "meeting_key": 1301,
+    "session_key": 11424,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying"
+  },
+  "source_readiness_materially_improved": true,
+  "stable_order_overwrite_allowed": false
+}

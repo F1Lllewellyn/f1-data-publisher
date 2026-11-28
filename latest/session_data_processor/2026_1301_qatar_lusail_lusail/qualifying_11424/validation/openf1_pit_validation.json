@@ -1,0 +1,41 @@
+{
+  "anomalies": [],
+  "columns": [
+    "date",
+    "driver_number",
+    "lane_duration",
+    "lap_number",
+    "meeting_key",
+    "pit_duration",
+    "session_key",
+    "stop_duration"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/raw/openf1_pit.csv",
+  "driver_count": 22,
+  "driver_custody": {
+    "issues": [],
+    "official_entry_list_verified": false,
+    "roster_json_sha256": "30c4dac156757efd7886e57d2078d956074c3d944f158f586cbec6d8cea64e03",
+    "roster_source": "openf1_drivers",
+    "supplied_roster_verified": true
+  },
+  "duplicate_rows": 0,
+  "endpoint": "pit",
+  "fetch": {
+    "bytes": 16626,
+    "observed_at_utc": "2026-11-28T21:45:25.702681Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/pit?session_key=11424",
+    "sha256": "47e37d615797735dcb3c234260eacc234ef4d291b04cecc370bb9601ab395974",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/raw/openf1_pit.json",
+  "json_sha256": "47e37d615797735dcb3c234260eacc234ef4d291b04cecc370bb9601ab395974",
+  "max_lap_number": 16.0,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-11-28T21:45:25.702681Z",
+  "original_response_bytes_retained": true,
+  "rows": 92,
+  "status": "clean",
+  "timestamp_rows": 92
+}

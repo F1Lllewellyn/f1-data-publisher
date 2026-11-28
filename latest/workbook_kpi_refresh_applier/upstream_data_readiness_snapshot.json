@@ -8,13 +8,13 @@
   "readiness_quality": "usable_with_optional_context_gaps",
   "schema_version": "data_readiness_v2_session_processor",
   "session": {
-    "date_end": "2026-11-27T18:00:00+00:00",
-    "date_start": "2026-11-27T17:00:00+00:00",
-    "gate": "post_fp2",
+    "date_end": "2026-11-28T19:00:00+00:00",
+    "date_start": "2026-11-28T18:00:00+00:00",
+    "gate": "post_qualifying",
     "meeting_key": 1301,
-    "session_key": 11422,
-    "session_name": "Practice 2",
-    "session_type": "Practice"
+    "session_key": 11424,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying"
   },
   "source_needs_manual_review": false,
   "sources": {
@@ -27,19 +27,19 @@
       "status": "needs_manual_review"
     },
     "openf1_laps": {
-      "rows": 632,
+      "rows": 276,
       "status": "clean"
     },
     "openf1_pit": {
-      "rows": 120,
+      "rows": 92,
       "status": "clean"
     },
     "openf1_position": {
-      "rows": 463,
+      "rows": 869,
       "status": "clean"
     },
     "openf1_race_control": {
-      "rows": 89,
+      "rows": 23,
       "status": "clean"
     },
     "openf1_session_result": {
@@ -51,17 +51,17 @@
       "status": "clean"
     },
     "openf1_starting_grid": {
-      "rows": 0,
-      "status": "needs_manual_review"
+      "rows": 22,
+      "status": "clean"
     },
     "openf1_stints": {
-      "rows": 120,
+      "rows": 92,
       "status": "clean"
     },
     "openf1_weather": {
-      "rows": 97,
+      "rows": 76,
       "status": "clean"
     }
   },
-  "updated_utc": "2026-11-27T22:57:52.247908Z"
+  "updated_utc": "2026-11-28T21:45:28.031663Z"
 }
