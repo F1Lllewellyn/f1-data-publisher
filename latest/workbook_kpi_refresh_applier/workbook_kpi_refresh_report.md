@@ -6,8 +6,8 @@ Pass
 
 ## Run
 
-- Run ID: `20261128T183401Z`
-- Created UTC: `2026-11-28T18:34:01.207636+00:00`
+- Run ID: `20261128T200037Z`
+- Created UTC: `2026-11-28T20:00:37.972690+00:00`
 - Source status: `clean`
 - Readiness quality: `usable_with_optional_context_gaps`
 - Material change: `True`
@@ -20,12 +20,12 @@ Pass
 
 ## Outputs
 
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/sandbox_workbook_update_plan_applied.json` (49263cf6ef12...)
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/refreshed_workbook_kpi_readiness.csv` (3cc96b29eaca...)
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Practice_2_20261128T183401Z.xlsx` (a6daea2d7f94...)
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/upstream_latest_manifest_snapshot.json` (15b9c066b9a9...)
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/upstream_data_readiness_snapshot.json` (b6a403161921...)
-- `history/workbook_kpi_refresh_applier/20261128T183401Z/upstream_combined_source_manifest_snapshot.json` (ff4aea6d010b...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/sandbox_workbook_update_plan_applied.json` (49263cf6ef12...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/refreshed_workbook_kpi_readiness.csv` (3cc96b29eaca...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Practice_2_20261128T200037Z.xlsx` (20ee839c5074...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/upstream_latest_manifest_snapshot.json` (15b9c066b9a9...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/upstream_data_readiness_snapshot.json` (b6a403161921...)
+- `history/workbook_kpi_refresh_applier/20261128T200037Z/upstream_combined_source_manifest_snapshot.json` (ff4aea6d010b...)
 
 ## Governance
 
