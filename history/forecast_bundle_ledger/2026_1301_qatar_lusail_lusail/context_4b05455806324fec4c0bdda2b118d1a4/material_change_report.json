@@ -1,0 +1,18 @@
+{
+  "change_reason": "signature_changed",
+  "current_signature": "9cfc9b6d47945814ee195e4de669bac346fc2635510a2c01d7d573913327d04b",
+  "event": {
+    "event_id": "2026_1301_qatar_lusail_lusail",
+    "meeting_key": 1301,
+    "race_name": "Qatar - Lusail - Lusail",
+    "session_key": 11424,
+    "session_name": "Qualifying"
+  },
+  "generated_at_utc": "2026-11-28T21:47:23Z",
+  "material_change_detected": true,
+  "notification_recommended": true,
+  "previous_signature": "52364997c64fd4c2617edeaf408e0fc72856712d97e01a4374497444a4c30d4f",
+  "promotion_allowed": false,
+  "schema_version": "f1_1b_material_change_v20",
+  "status": "usable_with_optional_context_gaps"
+}
