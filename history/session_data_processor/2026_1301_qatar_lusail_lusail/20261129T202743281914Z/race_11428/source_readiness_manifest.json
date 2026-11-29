@@ -1,0 +1,770 @@
+{
+  "canonical_workbook_modified": false,
+  "capture_origin": {
+    "head_sha": "bab8160f9fab5ae05ae69f1cafabbf9534bf13ed",
+    "repository": "F1Lllewellyn/f1-data-publisher",
+    "run_attempt": "1",
+    "run_id": "46306383457",
+    "workflow": "F1 Peak Elite Control Room - One Click v1"
+  },
+  "created_utc": "2026-11-29T20:29:00.672471Z",
+  "event_id": "2026_1301_qatar_lusail_lusail",
+  "forecast_bundle_ledger_snapshot": {
+    "created_utc": "2026-11-29T20:29:00.674470Z",
+    "event_id": "2026_1301_qatar_lusail_lusail",
+    "forecast_state_changed": false,
+    "overall_status": "needs_manual_review",
+    "promotion_allowed": false,
+    "race_name": "Qatar - Lusail - Lusail",
+    "recommended_forecast_action": "hold forecast state / manual review",
+    "schema_version": "forecast_bundle_ledger_session_snapshot_v1",
+    "session": {
+      "date_end": "2026-11-29T18:00:00+00:00",
+      "date_start": "2026-11-29T16:00:00+00:00",
+      "gate": "race_result",
+      "meeting_key": 1301,
+      "session_key": 11428,
+      "session_name": "Race",
+      "session_type": "Race"
+    },
+    "source_readiness_materially_improved": true,
+    "stable_order_overwrite_allowed": false
+  },
+  "forecast_state_changed": false,
+  "manifest_staleness_before_update": {
+    "latest/combined_source_manifest.json": {
+      "age_minutes": 1363.54,
+      "exists": true,
+      "schema_version": "combined_source_manifest_v2_session_processor",
+      "sha256": "b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9",
+      "size_bytes": 679,
+      "timestamp_utc": "2026-11-28T21:45:28.031873Z"
+    },
+    "latest/data_readiness.json": {
+      "age_minutes": 1363.54,
+      "exists": true,
+      "schema_version": "data_readiness_v2_session_processor",
+      "sha256": "16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b",
+      "size_bytes": 1542,
+      "timestamp_utc": "2026-11-28T21:45:28.031663Z"
+    },
+    "latest/latest_manifest.json": {
+      "age_minutes": 1363.54,
+      "exists": true,
+      "schema_version": "latest_manifest_v2_session_processor",
+      "sha256": "95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4",
+      "size_bytes": 772,
+      "timestamp_utc": "2026-11-28T21:45:28.031444Z"
+    }
+  },
+  "material_readiness_improved": true,
+  "overall_status": "needs_manual_review",
+  "promotion_allowed": false,
+  "race_name": "Qatar - Lusail - Lusail",
+  "readiness_aggregation": {
+    "blocking_issues": [
+      {
+        "anomalies": [
+          "fia_final_grid_unverified"
+        ],
+        "endpoint": "starting_grid",
+        "reason": "required_source_needs_manual_review",
+        "rows": 22,
+        "source": "openf1_starting_grid",
+        "status": "needs_manual_review"
+      }
+    ],
+    "critical_endpoints": [
+      "drivers",
+      "laps",
+      "position",
+      "race_control",
+      "session_result",
+      "starting_grid",
+      "weather"
+    ],
+    "critical_late": [],
+    "critical_partial": [],
+    "expected_empty_endpoints": [],
+    "expected_empty_sources": [],
+    "missing_required_endpoints": [],
+    "needs_manual_review": true,
+    "optional_context_endpoints": [
+      "intervals",
+      "pit",
+      "stints"
+    ],
+    "optional_context_gaps": [],
+    "overall_status": "needs_manual_review",
+    "per_source": {
+      "openf1_drivers": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "drivers",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_intervals": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "intervals",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 27816
+      },
+      "openf1_laps": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "laps",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 1135
+      },
+      "openf1_pit": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "pit",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 41
+      },
+      "openf1_position": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "position",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 686
+      },
+      "openf1_race_control": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "race_control",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 131
+      },
+      "openf1_session_result": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "session_result",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_sessions": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "sessions",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "observed_optional",
+        "rows": 1
+      },
+      "openf1_starting_grid": {
+        "anomalies": [
+          "fia_final_grid_unverified"
+        ],
+        "blocking": true,
+        "classification": "needs_manual_review",
+        "effective_status": "needs_manual_review",
+        "endpoint": "starting_grid",
+        "missing_required_columns": [],
+        "raw_status": "needs_manual_review",
+        "reason": "required_source_needs_manual_review",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_stints": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "stints",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 63
+      },
+      "openf1_weather": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "weather",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 144
+      }
+    },
+    "promotion_allowed": false,
+    "readiness_quality": "blocked_manual_review_required_source",
+    "schema_version": "source_readiness_aggregation_v2",
+    "session_family": "race",
+    "source_effective_statuses": {
+      "openf1_drivers": "clean",
+      "openf1_intervals": "clean",
+      "openf1_laps": "clean",
+      "openf1_pit": "clean",
+      "openf1_position": "clean",
+      "openf1_race_control": "clean",
+      "openf1_session_result": "clean",
+      "openf1_sessions": "clean",
+      "openf1_starting_grid": "needs_manual_review",
+      "openf1_stints": "clean",
+      "openf1_weather": "clean"
+    }
+  },
+  "readiness_delta": {
+    "current_score": 0.2,
+    "current_status": "needs_manual_review",
+    "delta": 0.2,
+    "previous_score": 0.0,
+    "previous_status": null
+  },
+  "readiness_quality": "blocked_manual_review_required_source",
+  "run_id": "20261129T202743281914Z",
+  "schema_version": "session_readiness_manifest_v1",
+  "session": {
+    "date_end": "2026-11-29T18:00:00+00:00",
+    "date_start": "2026-11-29T16:00:00+00:00",
+    "gate": "race_result",
+    "meeting_key": 1301,
+    "session_key": 11428,
+    "session_name": "Race",
+    "session_type": "Race"
+  },
+  "session_catalog_custody": {
+    "observed_at_utc": "2026-11-29T20:28:45.354714Z",
+    "original_response_bytes_retained": true,
+    "path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/session_catalog_response.bin",
+    "sha256": "f76bc38e3326eec1d43b5108e323dc197f1b690cd9e505c47210414de819e61b"
+  },
+  "session_schedule_sha256": "f5ef98e44815d048d2f368ba55a25af1eb61f16b57edf9234b4463f7bfda1ee5",
+  "session_schedule_snapshot": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/session_schedule_snapshot.json",
+  "source_needs_manual_review": true,
+  "sources": {
+    "openf1_drivers": {
+      "anomalies": [],
+      "columns": [
+        "broadcast_name",
+        "country_code",
+        "driver_number",
+        "first_name",
+        "full_name",
+        "headshot_url",
+        "last_name",
+        "meeting_key",
+        "name_acronym",
+        "session_key",
+        "team_colour",
+        "team_name"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_drivers.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "drivers",
+      "fetch": {
+        "bytes": 9024,
+        "observed_at_utc": "2026-11-29T20:28:45.850103Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/drivers?session_key=11428",
+        "sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_drivers.json",
+      "json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:45.850103Z",
+      "original_response_bytes_retained": true,
+      "rows": 22,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_intervals": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "gap_to_leader",
+        "interval",
+        "meeting_key",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_intervals.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "intervals",
+      "fetch": {
+        "bytes": 3958558,
+        "observed_at_utc": "2026-11-29T20:28:55.702806Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/intervals?session_key=11428",
+        "sha256": "a4a2d73769f38f169ad7f9f2756a3a3d4f0e1b5dd2789b0c815a6b6913c21be1",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_intervals.json",
+      "json_sha256": "a4a2d73769f38f169ad7f9f2756a3a3d4f0e1b5dd2789b0c815a6b6913c21be1",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:55.702806Z",
+      "original_response_bytes_retained": true,
+      "rows": 27816,
+      "status": "clean",
+      "timestamp_rows": 27816
+    },
+    "openf1_laps": {
+      "anomalies": [],
+      "columns": [
+        "date_start",
+        "driver_number",
+        "duration_sector_1",
+        "duration_sector_2",
+        "duration_sector_3",
+        "i1_speed",
+        "i2_speed",
+        "is_pit_out_lap",
+        "lap_duration",
+        "lap_number",
+        "meeting_key",
+        "segments_sector_1",
+        "segments_sector_2",
+        "segments_sector_3",
+        "session_key",
+        "st_speed"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_laps.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "laps",
+      "fetch": {
+        "bytes": 555979,
+        "observed_at_utc": "2026-11-29T20:28:47.203526Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/laps?session_key=11428",
+        "sha256": "951d0b136f7dab28d3d400f1cf654f8525ccb1263478cd60191bfa3abb10d60f",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_laps.json",
+      "json_sha256": "951d0b136f7dab28d3d400f1cf654f8525ccb1263478cd60191bfa3abb10d60f",
+      "max_lap_number": 58.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:47.203526Z",
+      "original_response_bytes_retained": true,
+      "rows": 1135,
+      "status": "clean",
+      "timestamp_rows": 1135
+    },
+    "openf1_pit": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "lane_duration",
+        "lap_number",
+        "meeting_key",
+        "pit_duration",
+        "session_key",
+        "stop_duration"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_pit.csv",
+      "driver_count": 21,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "pit",
+      "fetch": {
+        "bytes": 7489,
+        "observed_at_utc": "2026-11-29T20:28:57.340892Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/pit?session_key=11428",
+        "sha256": "ebe434e92060d7f91b4393489c7b5a47428b6d59a972ef2eb8a96b6048563884",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_pit.json",
+      "json_sha256": "ebe434e92060d7f91b4393489c7b5a47428b6d59a972ef2eb8a96b6048563884",
+      "max_lap_number": 46.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:57.340892Z",
+      "original_response_bytes_retained": true,
+      "rows": 41,
+      "status": "clean",
+      "timestamp_rows": 41
+    },
+    "openf1_position": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "meeting_key",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_position.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "position",
+      "fetch": {
+        "bytes": 79218,
+        "observed_at_utc": "2026-11-29T20:28:56.830061Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/position?session_key=11428",
+        "sha256": "ad83ba48fe8ff85f3a75bf5f84f280443e4f18fc8982960f19bb0b65357abafc",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_position.json",
+      "json_sha256": "ad83ba48fe8ff85f3a75bf5f84f280443e4f18fc8982960f19bb0b65357abafc",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:56.830061Z",
+      "original_response_bytes_retained": true,
+      "rows": 686,
+      "status": "clean",
+      "timestamp_rows": 686
+    },
+    "openf1_race_control": {
+      "anomalies": [],
+      "columns": [
+        "category",
+        "date",
+        "driver_number",
+        "flag",
+        "lap_number",
+        "meeting_key",
+        "message",
+        "qualifying_phase",
+        "scope",
+        "sector",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_race_control.csv",
+      "driver_count": 14,
+      "duplicate_rows": 0,
+      "endpoint": "race_control",
+      "fetch": {
+        "bytes": 34197,
+        "observed_at_utc": "2026-11-29T20:28:58.504048Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/race_control?session_key=11428",
+        "sha256": "20245e2f9cf01391f176d04df86caa71dba8565b0d005a7b74025f5375cbb659",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_race_control.json",
+      "json_sha256": "20245e2f9cf01391f176d04df86caa71dba8565b0d005a7b74025f5375cbb659",
+      "max_lap_number": 57.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:58.504048Z",
+      "original_response_bytes_retained": true,
+      "rows": 131,
+      "status": "clean",
+      "timestamp_rows": 131
+    },
+    "openf1_session_result": {
+      "anomalies": [],
+      "columns": [
+        "dnf",
+        "dns",
+        "driver_number",
+        "dsq",
+        "duration",
+        "gap_to_leader",
+        "meeting_key",
+        "number_of_laps",
+        "points",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_session_result.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "session_result",
+      "fetch": {
+        "bytes": 4044,
+        "observed_at_utc": "2026-11-29T20:28:59.653098Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/session_result?session_key=11428",
+        "sha256": "3cb5410f98891c050ecaea1da8a896298940f3d5e466c4ec9187462eb88387cb",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_session_result.json",
+      "json_sha256": "3cb5410f98891c050ecaea1da8a896298940f3d5e466c4ec9187462eb88387cb",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:59.653098Z",
+      "original_response_bytes_retained": true,
+      "rows": 22,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_sessions": {
+      "anomalies": [],
+      "columns": [
+        "circuit_key",
+        "circuit_short_name",
+        "country_code",
+        "country_key",
+        "country_name",
+        "date_end",
+        "date_start",
+        "gmt_offset",
+        "is_cancelled",
+        "location",
+        "meeting_key",
+        "session_key",
+        "session_name",
+        "session_type",
+        "year"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_sessions.csv",
+      "driver_count": 0,
+      "duplicate_rows": 0,
+      "endpoint": "sessions",
+      "fetch": {
+        "bytes": 382,
+        "ok": true,
+        "source": "sessions_prefetch"
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_sessions.json",
+      "json_sha256": "9028f2d3fd08bc1a57f07de3e590791a6c038c11bc471e42378a1ac2cbb583e0",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:45.354714Z",
+      "original_response_bytes_retained": true,
+      "rows": 1,
+      "status": "clean",
+      "timestamp_rows": 1
+    },
+    "openf1_starting_grid": {
+      "anomalies": [
+        "fia_final_grid_unverified"
+      ],
+      "columns": [
+        "driver_number",
+        "lap_duration",
+        "meeting_key",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_starting_grid.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "starting_grid",
+      "fetch": {
+        "bytes": 2097,
+        "observed_at_utc": "2026-11-29T20:29:00.617255Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/starting_grid?session_key=11424",
+        "sha256": "db060b1bcc3048206322fea7be6a10d2a3875489aad68769df9d18c39b698e5d",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_starting_grid.json",
+      "json_sha256": "db060b1bcc3048206322fea7be6a10d2a3875489aad68769df9d18c39b698e5d",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:29:00.617255Z",
+      "original_response_bytes_retained": true,
+      "provenance": {
+        "changed_since_prior_target_snapshot": null,
+        "changed_since_qualifying_snapshot": false,
+        "direct_target_fetch": {
+          "_response_hex": "7b2264657461696c223a224e6f20726573756c747320666f756e642e227d",
+          "bytes": 30,
+          "error": "HOLD_PROVIDER_HTTP_404",
+          "observed_at_utc": "2026-11-29T20:29:00.147965Z",
+          "ok": false,
+          "request_url": "https://api.openf1.org/v1/starting_grid?session_key=11428",
+          "sha256": "79e458c7f1cd32213fb418a50acca1646db353c29a8775154e0fbf8bc6ebd79d",
+          "status_code": 404
+        },
+        "forecast_as_of_eligible": false,
+        "meeting_key": 1301,
+        "observed_at_utc": "2026-11-29T20:29:00.617255Z",
+        "observed_before_target_start": false,
+        "official_final_grid_verified": false,
+        "openf1_row_status": "clean",
+        "prior_qualifying_snapshot_sha256": "db060b1bcc3048206322fea7be6a10d2a3875489aad68769df9d18c39b698e5d",
+        "prior_target_snapshot_sha256": null,
+        "resolution": "unique_same_meeting_qualifying_before_target",
+        "source_session_key": 11424,
+        "source_session_name": "Qualifying",
+        "target_session_key": 11428
+      },
+      "rows": 22,
+      "status": "needs_manual_review",
+      "timestamp_rows": 0
+    },
+    "openf1_stints": {
+      "anomalies": [],
+      "columns": [
+        "compound",
+        "driver_number",
+        "lap_end",
+        "lap_start",
+        "meeting_key",
+        "session_key",
+        "stint_number",
+        "tyre_age_at_start"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_stints.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "6bce439ab2556c7210ce9023d6083a6a022ef3446ff96e17901613e4e9e854ba",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "stints",
+      "fetch": {
+        "bytes": 9158,
+        "observed_at_utc": "2026-11-29T20:28:57.848334Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/stints?session_key=11428",
+        "sha256": "29dc25296560458b94b6fe14de363d74d3df0d95abf23029bdeb1b3c792cc533",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_stints.json",
+      "json_sha256": "29dc25296560458b94b6fe14de363d74d3df0d95abf23029bdeb1b3c792cc533",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:57.848334Z",
+      "original_response_bytes_retained": true,
+      "rows": 63,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_weather": {
+      "anomalies": [],
+      "columns": [
+        "air_temperature",
+        "date",
+        "humidity",
+        "meeting_key",
+        "pressure",
+        "rainfall",
+        "session_key",
+        "track_temperature",
+        "wind_direction",
+        "wind_speed"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_weather.csv",
+      "driver_count": 0,
+      "duplicate_rows": 0,
+      "endpoint": "weather",
+      "fetch": {
+        "bytes": 31095,
+        "observed_at_utc": "2026-11-29T20:28:59.184499Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/weather?session_key=11428",
+        "sha256": "48885862cdde934e7be8ea99d46f08c0017cc2a070e2a703d9371ff59b6342c8",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_weather.json",
+      "json_sha256": "48885862cdde934e7be8ea99d46f08c0017cc2a070e2a703d9371ff59b6342c8",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-11-29T20:28:59.184499Z",
+      "original_response_bytes_retained": true,
+      "rows": 144,
+      "status": "clean",
+      "timestamp_rows": 144
+    }
+  },
+  "stable_engine_modified": false,
+  "validation_summary": {
+    "clean_sources": 10,
+    "conflicting_sources": 0,
+    "late_sources": 0,
+    "manual_review_sources": 1,
+    "partial_sources": 0
+  },
+  "workbook_kpi_update": {
+    "canonical_workbook_modified": false,
+    "mode": "sandbox_artifact",
+    "path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.json"
+  }
+}

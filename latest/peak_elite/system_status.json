@@ -19,17 +19,17 @@
     "latest_data_readiness": {
       "event_id": "2026_1301_qatar_lusail_lusail",
       "race_name": "Qatar - Lusail - Lusail",
-      "session_name": "Qualifying",
-      "source_status": "clean",
+      "session_name": "Race",
+      "source_status": "needs_manual_review",
       "status": "pass"
     },
     "workbook_kpi_refresh": {
       "commit_allowed": true,
-      "source_status": "clean",
+      "source_status": "needs_manual_review",
       "status": "pass"
     }
   },
-  "created_utc": "2026-11-28T21:45:30.002731Z",
+  "created_utc": "2026-11-29T20:29:03.332084Z",
   "engine_authority": "health/readiness/automation only; no stable prediction promotion",
   "failed_steps": [],
   "promotion_allowed": false,
@@ -183,7 +183,7 @@
       ],
       "label": "workflow_meta_health_v1",
       "ok": true,
-      "output_tail": "{\n  \"created_utc\": \"2026-11-28T21:45:29.361149+00:00\",\n  \"status\": \"Pass\",\n  \"issue_count\": 0,\n  \"issues\": [],\n  \"checks_count\": 244,\n  \"stable_engine_modified\": false,\n  \"canonical_workbook_overwrite\": false,\n  \"promotion_allowed\": false,\n  \"commit_allowed\": false\n}\n",
+      "output_tail": "{\n  \"created_utc\": \"2026-11-29T20:29:02.486812+00:00\",\n  \"status\": \"Pass\",\n  \"issue_count\": 0,\n  \"issues\": [],\n  \"checks_count\": 244,\n  \"stable_engine_modified\": false,\n  \"canonical_workbook_overwrite\": false,\n  \"promotion_allowed\": false,\n  \"commit_allowed\": false\n}\n",
       "returncode": 0
     },
     {
@@ -197,7 +197,7 @@
       ],
       "label": "session_processor_safe_test",
       "ok": true,
-      "output_tail": "{\n  \"canonical_workbook_modified\": false,\n  \"checks\": {\n    \"policy_exists\": true,\n    \"promotion_allowed\": false,\n    \"protected_canonical_workbook\": true,\n    \"protected_stable_engine\": true,\n    \"python_version\": \"3.11.18\",\n    \"writable_runtime\": true\n  },\n  \"created_utc\": \"2026-11-28T21:45:29.406883Z\",\n  \"mode\": \"safe_test\",\n  \"promotion_allowed\": false,\n  \"run_id\": \"20261128T214529406786Z\",\n  \"schema_version\": \"session_processor_result_v1\",\n  \"stable_engine_modified\": false,\n  \"status\": \"safe_test_pass\"\n}\n",
+      "output_tail": "{\n  \"canonical_workbook_modified\": false,\n  \"checks\": {\n    \"policy_exists\": true,\n    \"promotion_allowed\": false,\n    \"protected_canonical_workbook\": true,\n    \"protected_stable_engine\": true,\n    \"python_version\": \"3.11.18\",\n    \"writable_runtime\": true\n  },\n  \"created_utc\": \"2026-11-29T20:29:02.550622Z\",\n  \"mode\": \"safe_test\",\n  \"promotion_allowed\": false,\n  \"run_id\": \"20261129T202902550519Z\",\n  \"schema_version\": \"session_processor_result_v1\",\n  \"stable_engine_modified\": false,\n  \"status\": \"safe_test_pass\"\n}\n",
       "returncode": 0
     },
     {
@@ -210,7 +210,7 @@
       ],
       "label": "workbook_kpi_refresh_safe_test",
       "ok": true,
-      "output_tail": "{\n  \"status\": \"safe_test_pass\",\n  \"reason\": \"authoritative_active_session_valid\",\n  \"commit_allowed\": false,\n  \"run_id\": \"20261128T214529Z\",\n  \"repo_root\": \"/home/runner/work/f1-data-publisher/f1-data-publisher\",\n  \"discovered_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424\",\n  \"session_processor_root_exists\": true,\n  \"required_session_sources_present\": true,\n  \"missing_session_sources\": [],\n  \"event_id\": \"2026_1301_qatar_lusail_lusail\",\n  \"meeting_key\": 1301,\n  \"session_key\": 11424,\n  \"session_name\": \"Qualifying\",\n  \"session_type\": \"Qualifying\",\n  \"source_status\": \"clean\",\n  \"readiness_quality\": \"usable_with_optional_context_gaps\",\n  \"manual_review_flags\": {\n    \"data_readiness.needs_manual_review\": false,\n    \"data_readiness.source_needs_manual_review\": false,\n    \"combined_source.source_needs_manual_review\": false,\n    \"source_readiness.source_needs_manual_review\": false,\n    \"readiness_aggregation.needs_manual_review\": false\n  },\n  \"manual_review_required\": false,\n  \"source_manifest_pointer\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json\",\n  \"selected_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424\",\n  \"authority_fingerprints\": {\n    \"latest/combined_source_manifest.json\": \"b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9\",\n    \"latest/data_readiness.json\": \"16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b\",\n    \"latest/latest_manifest.json\": \"95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json\": \"807ad1dccb8497c55cfd4b3344ba9eafdeaccc3f7c86c371a9c63e3d19380b9c\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json\": \"a4679a44bd8a1def0d8f757de0847fa7e2172ed53a15f5d8b6709176e5d5a331\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json\": \"fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv\": \"fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json\": \"9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e\"\n  },\n  \"hold_reasons\": [],\n  \"eligibility_reasons\": [],\n  \"diagnostic_publish_allowed\": true,\n  \"downstream_eligible\": true,\n  \"canonical_workbook_overwrite\": false,\n  \"stable_engine_modified\": false,\n  \"promotion_allowed\": false\n}\n",
+      "output_tail": "{\n  \"status\": \"safe_test_pass\",\n  \"reason\": \"authoritative_active_session_valid\",\n  \"commit_allowed\": false,\n  \"run_id\": \"20261129T202902Z\",\n  \"repo_root\": \"/home/runner/work/f1-data-publisher/f1-data-publisher\",\n  \"discovered_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428\",\n  \"session_processor_root_exists\": true,\n  \"required_session_sources_present\": true,\n  \"missing_session_sources\": [],\n  \"event_id\": \"2026_1301_qatar_lusail_lusail\",\n  \"meeting_key\": 1301,\n  \"session_key\": 11428,\n  \"session_name\": \"Race\",\n  \"session_type\": \"Race\",\n  \"source_status\": \"needs_manual_review\",\n  \"readiness_quality\": \"blocked_manual_review_required_source\",\n  \"manual_review_flags\": {\n    \"data_readiness.needs_manual_review\": true,\n    \"data_readiness.source_needs_manual_review\": true,\n    \"combined_source.source_needs_manual_review\": true,\n    \"source_readiness.source_needs_manual_review\": true,\n    \"readiness_aggregation.needs_manual_review\": true\n  },\n  \"manual_review_required\": true,\n  \"source_manifest_pointer\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\",\n  \"selected_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428\",\n  \"authority_fingerprints\": {\n    \"latest/combined_source_manifest.json\": \"5e99f9862978aeb4986cddf56edde5a71a6b8e30a846fe4a2015b815f7362582\",\n    \"latest/data_readiness.json\": \"2685bec0ed2cf08f1580a59ee309328b01ff3042784a1b369a73dc95cff3ffdd\",\n    \"latest/latest_manifest.json\": \"f34754f4fe8154cbfe929b3d269df92a6e3c6f2bf45f49c05742f5c9d7615330\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/forecast_bundle_ledger_snapshot.json\": \"9a92c78ad1d4d2be7ad67354fe4ae82f9c5753cb33ed15a02ac10ca04ccef5c6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/sandbox_workbook_update_plan.json\": \"21798f372e36663fd5c23840432895ca5772e0045acc8ac1a1b8b50fbe4cf10e\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\": \"6363e547e8662bd5ea2bad03f764fb4572c1602cb6013cb6d44f44f936ceffe6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.csv\": \"fd14c33d26f4197337c6cf4dff57b4c2e77984235bf39521bcc21d4bd3a33ecc\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.json\": \"eecb22829f580ec15af22c99e7eae9ae6df295c48d5304f6ac219bee6e0e052c\"\n  },\n  \"hold_reasons\": [],\n  \"eligibility_reasons\": [\n    \"readiness_requires_manual_review\",\n    \"readiness_blocking_issues\",\n    \"required_source_evidence_unverified\",\n    \"required_source_status_needs_manual_review\",\n    \"readiness_quality_blocked_manual_review_required_source\"\n  ],\n  \"diagnostic_publish_allowed\": true,\n  \"downstream_eligible\": false,\n  \"canonical_workbook_overwrite\": false,\n  \"stable_engine_modified\": false,\n  \"promotion_allowed\": false\n}\n",
       "returncode": 0
     },
     {

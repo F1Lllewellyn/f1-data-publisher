@@ -1,14 +1,14 @@
 {
   "category_counts": {
-    "active_architecture": 120586,
+    "active_architecture": 120796,
     "active_or_unknown": 53,
     "archive": 690,
     "generated_python_cache": 8,
     "legacy_installer_or_patch_artifact": 57
   },
-  "created_utc": "2026-11-28T21:44:20.022603Z",
+  "created_utc": "2026-11-29T20:27:42.593628Z",
   "deletion_policy": "safe_apply deletes only generated Python caches/bytecode. Legacy installers/reports are inventoried for a later reviewed archive move.",
-  "file_count": 121394,
+  "file_count": 121604,
   "generated_cleanup": {
     "failures": [],
     "removed_cache_dirs": [],
@@ -221,13 +221,13 @@
   ],
   "recommended_action_counts": {
     "delete_safe": 8,
-    "keep": 121329,
+    "keep": 121539,
     "recommend_archive_only": 57
   },
   "repo_root": "/home/runner/work/f1-data-publisher/f1-data-publisher",
   "schema_version": "repo_canonicalization_v1",
   "status": "pass",
-  "total_bytes": 8205791103,
+  "total_bytes": 8207386579,
   "utf8_bom_files_sample": [
     ".github/workflows/f1-automated-forecast-gate-orchestrator-v1.yml",
     ".github/workflows/f1-automation-baseline-snapshot.yml",

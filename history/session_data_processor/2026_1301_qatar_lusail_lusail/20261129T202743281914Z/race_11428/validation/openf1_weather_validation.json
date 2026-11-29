@@ -1,0 +1,36 @@
+{
+  "anomalies": [],
+  "columns": [
+    "air_temperature",
+    "date",
+    "humidity",
+    "meeting_key",
+    "pressure",
+    "rainfall",
+    "session_key",
+    "track_temperature",
+    "wind_direction",
+    "wind_speed"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_weather.csv",
+  "driver_count": 0,
+  "duplicate_rows": 0,
+  "endpoint": "weather",
+  "fetch": {
+    "bytes": 31095,
+    "observed_at_utc": "2026-11-29T20:28:59.184499Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/weather?session_key=11428",
+    "sha256": "48885862cdde934e7be8ea99d46f08c0017cc2a070e2a703d9371ff59b6342c8",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/raw/openf1_weather.json",
+  "json_sha256": "48885862cdde934e7be8ea99d46f08c0017cc2a070e2a703d9371ff59b6342c8",
+  "max_lap_number": null,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-11-29T20:28:59.184499Z",
+  "original_response_bytes_retained": true,
+  "rows": 144,
+  "status": "clean",
+  "timestamp_rows": 144
+}

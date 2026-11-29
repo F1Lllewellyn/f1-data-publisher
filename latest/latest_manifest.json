@@ -1,15 +1,15 @@
 {
   "canonical_workbook_modified": false,
   "event_id": "2026_1301_qatar_lusail_lusail",
-  "latest_session_data_processor_manifest": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json",
-  "overall_status": "clean",
+  "latest_session_data_processor_manifest": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json",
+  "overall_status": "needs_manual_review",
   "producer": "session_data_processor_loop_v1",
   "promotion_allowed": false,
   "schema_version": "latest_manifest_v2_session_processor",
-  "session_key": 11424,
-  "session_name": "Qualifying",
-  "session_schedule_sha256": "42f30c3f376ad8d7a44b651fc27b8be87ad03e50ac1b561c4d20a9290d60912d",
+  "session_key": 11428,
+  "session_name": "Race",
+  "session_schedule_sha256": "f5ef98e44815d048d2f368ba55a25af1eb61f16b57edf9234b4463f7bfda1ee5",
   "session_schedule_snapshot": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/session_schedule_snapshot.json",
   "stable_engine_modified": false,
-  "updated_utc": "2026-11-28T21:45:28.031444Z"
+  "updated_utc": "2026-11-29T20:29:00.676105Z"
 }
