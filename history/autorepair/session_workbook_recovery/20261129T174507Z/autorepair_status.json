@@ -1,0 +1,137 @@
+{
+  "actions": [
+    {
+      "details": {
+        "cmd": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+          "scripts/workbook_kpi_refresh/apply_workbook_kpi_refresh_v1.py",
+          "--repo-root",
+          "/home/runner/work/f1-data-publisher/f1-data-publisher"
+        ],
+        "finished_utc": "2026-11-29T17:45:08.276061+00:00",
+        "ok": true,
+        "returncode": 0,
+        "started_utc": "2026-11-29T17:45:07.698961+00:00",
+        "stderr_tail": "",
+        "stdout_tail": "{\n  \"status\": \"refresh_applied\",\n  \"commit_allowed\": true,\n  \"event_id\": \"2026_1301_qatar_lusail_lusail\",\n  \"meeting_key\": 1301,\n  \"session_key\": 11424,\n  \"session_name\": \"Qualifying\",\n  \"session_type\": \"Qualifying\",\n  \"source_status\": \"clean\",\n  \"readiness_quality\": \"usable_with_optional_context_gaps\",\n  \"manual_review_flags\": {\n    \"data_readiness.needs_manual_review\": false,\n    \"data_readiness.source_needs_manual_review\": false,\n    \"combined_source.source_needs_manual_review\": false,\n    \"source_readiness.source_needs_manual_review\": false,\n    \"readiness_aggregation.needs_manual_review\": false\n  },\n  \"manual_review_required\": false,\n  \"source_manifest_pointer\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json\",\n  \"selected_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424\",\n  \"authority_fingerprints\": {\n    \"latest/combined_source_manifest.json\": \"b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9\",\n    \"latest/data_readiness.json\": \"16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b\",\n    \"latest/latest_manifest.json\": \"95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json\": \"807ad1dccb8497c55cfd4b3344ba9eafdeaccc3f7c86c371a9c63e3d19380b9c\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json\": \"a4679a44bd8a1def0d8f757de0847fa7e2172ed53a15f5d8b6709176e5d5a331\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json\": \"fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv\": \"fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json\": \"9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e\"\n  },\n  \"hold_reasons\": [],\n  \"eligibility_reasons\": [],\n  \"diagnostic_publish_allowed\": true,\n  \"downstream_eligible\": true,\n  \"material_change\": true,\n  \"warnings\": [],\n  \"latest_output_root\": \"latest/workbook_kpi_refresh_applier\",\n  \"history_output_root\": \"history/workbook_kpi_refresh_applier/20261129T174508Z\",\n  \"sandbox_workbook\": \"latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T174508Z.xlsx\",\n  \"canonical_workbook_overwrite\": false,\n  \"stable_engine_modified\": false,\n  \"promotion_allowed\": false,\n  \"distributed_atomicity_limitation\": \"This process revalidates checked-out authority bytes immediately before publication; it cannot prevent another commit from advancing remote main during a later push/rebase.\"\n}\n"
+      },
+      "name": "initial_workbook_kpi_refresh_attempt",
+      "status": "passed"
+    }
+  ],
+  "commit_allowed": true,
+  "created_utc": "2026-11-29T17:45:09.192480+00:00",
+  "discovered_scripts": {
+    "session_processor": "scripts/session_data_processor/session_data_processor_loop_v1.py",
+    "workbook_kpi_refresh_applier": "scripts/workbook_kpi_refresh/apply_workbook_kpi_refresh_v1.py"
+  },
+  "final_workbook_status": {
+    "authority_fingerprints": {
+      "latest/combined_source_manifest.json": "b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9",
+      "latest/data_readiness.json": "16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b",
+      "latest/latest_manifest.json": "95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json": "807ad1dccb8497c55cfd4b3344ba9eafdeaccc3f7c86c371a9c63e3d19380b9c",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json": "a4679a44bd8a1def0d8f757de0847fa7e2172ed53a15f5d8b6709176e5d5a331",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json": "fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json": "9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e"
+    },
+    "canonical_workbook_overwrite": false,
+    "commit_allowed": true,
+    "diagnostic_publish_allowed": true,
+    "distributed_atomicity_limitation": "This process revalidates checked-out authority bytes immediately before publication; it cannot prevent another commit from advancing remote main during a later push/rebase.",
+    "downstream_eligible": true,
+    "eligibility_reasons": [],
+    "event_id": "2026_1301_qatar_lusail_lusail",
+    "history_output_root": "history/workbook_kpi_refresh_applier/20261129T174508Z",
+    "hold_reasons": [],
+    "latest_output_root": "latest/workbook_kpi_refresh_applier",
+    "manual_review_flags": {
+      "combined_source.source_needs_manual_review": false,
+      "data_readiness.needs_manual_review": false,
+      "data_readiness.source_needs_manual_review": false,
+      "readiness_aggregation.needs_manual_review": false,
+      "source_readiness.source_needs_manual_review": false
+    },
+    "manual_review_required": false,
+    "material_change": true,
+    "meeting_key": 1301,
+    "promotion_allowed": false,
+    "readiness_quality": "usable_with_optional_context_gaps",
+    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T174508Z.xlsx",
+    "selected_session_processor_root": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424",
+    "session_key": 11424,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying",
+    "source_manifest_pointer": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json",
+    "source_status": "clean",
+    "stable_engine_modified": false,
+    "status": "refresh_applied",
+    "warnings": []
+  },
+  "governance": {
+    "canonical_workbook_overwrite": false,
+    "delete_authority": false,
+    "force_push": false,
+    "promotion_allowed": false,
+    "stable_engine_modified": false
+  },
+  "initial_workbook_status": {
+    "authority_fingerprints": {
+      "latest/combined_source_manifest.json": "b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9",
+      "latest/data_readiness.json": "16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b",
+      "latest/latest_manifest.json": "95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json": "807ad1dccb8497c55cfd4b3344ba9eafdeaccc3f7c86c371a9c63e3d19380b9c",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json": "a4679a44bd8a1def0d8f757de0847fa7e2172ed53a15f5d8b6709176e5d5a331",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json": "fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
+      "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json": "9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e"
+    },
+    "canonical_workbook_overwrite": false,
+    "commit_allowed": true,
+    "diagnostic_publish_allowed": true,
+    "distributed_atomicity_limitation": "This process revalidates checked-out authority bytes immediately before publication; it cannot prevent another commit from advancing remote main during a later push/rebase.",
+    "downstream_eligible": true,
+    "eligibility_reasons": [],
+    "event_id": "2026_1301_qatar_lusail_lusail",
+    "history_output_root": "history/workbook_kpi_refresh_applier/20261129T174508Z",
+    "hold_reasons": [],
+    "latest_output_root": "latest/workbook_kpi_refresh_applier",
+    "manual_review_flags": {
+      "combined_source.source_needs_manual_review": false,
+      "data_readiness.needs_manual_review": false,
+      "data_readiness.source_needs_manual_review": false,
+      "readiness_aggregation.needs_manual_review": false,
+      "source_readiness.source_needs_manual_review": false
+    },
+    "manual_review_required": false,
+    "material_change": true,
+    "meeting_key": 1301,
+    "promotion_allowed": false,
+    "readiness_quality": "usable_with_optional_context_gaps",
+    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T174508Z.xlsx",
+    "selected_session_processor_root": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424",
+    "session_key": 11424,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying",
+    "source_manifest_pointer": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json",
+    "source_status": "clean",
+    "stable_engine_modified": false,
+    "status": "refresh_applied",
+    "warnings": []
+  },
+  "mode": "run_now",
+  "protected_paths_touched": [],
+  "repair_attempted": false,
+  "repair_domain": "session_workbook_recovery",
+  "repair_succeeded": false,
+  "run_id": "20261129T174507Z",
+  "session_processor_status": {
+    "classification": null,
+    "data_readiness_present": true,
+    "latest_manifest_present": true,
+    "status": "latest_readiness_found"
+  },
+  "verdict": "Pass",
+  "warnings": []
+}
