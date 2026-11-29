@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-28T21:45:28Z",
+  "generated_at_utc": "2026-11-29T01:24:54Z",
   "status": "dashboard_refreshed",
   "source_status": "clean",
   "source_backed": true,
@@ -24,12 +24,12 @@
     "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json": "fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0",
     "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
     "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json": "9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/sandbox_workbook_update_plan_applied.json": "510406bbadf67be6e844b4d86bbe3daea452bc8bfdfedb72173c5a7c2f4dbfb1",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/refreshed_workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261128T214528Z.xlsx": "8254e7a4bdf965b67c26573598a01c2c6a456c78d6da7d04e91b778cac713843",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/upstream_latest_manifest_snapshot.json": "478729d097cbe663c16a7845699c9628e17f534010c427055114552b31d4b30e",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/upstream_data_readiness_snapshot.json": "14262e86cfa5e942e2060e3bcce0ac0ddf8080d27c045f6fd5ced9065e763205",
-    "history/workbook_kpi_refresh_applier/20261128T214528Z/upstream_combined_source_manifest_snapshot.json": "68e1c36b449327d979adfa0755f6a2585ca61e069e31447b61157f4ab90bf679"
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/sandbox_workbook_update_plan_applied.json": "510406bbadf67be6e844b4d86bbe3daea452bc8bfdfedb72173c5a7c2f4dbfb1",
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/refreshed_workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T011354Z.xlsx": "862366b00ef6b125babcc74ba95bd4b7cb677f8d243346e87f47a0e93bc45761",
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/upstream_latest_manifest_snapshot.json": "478729d097cbe663c16a7845699c9628e17f534010c427055114552b31d4b30e",
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/upstream_data_readiness_snapshot.json": "14262e86cfa5e942e2060e3bcce0ac0ddf8080d27c045f6fd5ced9065e763205",
+    "history/workbook_kpi_refresh_applier/20261129T011354Z/upstream_combined_source_manifest_snapshot.json": "68e1c36b449327d979adfa0755f6a2585ca61e069e31447b61157f4ab90bf679"
   },
   "readiness_reasons": [
     "verified_current_session_evidence"
@@ -41,7 +41,7 @@
   "session_schedule_verified": true,
   "event_name": "Qatar - Lusail - Lusail",
   "session_name": "Qualifying",
-  "workbook_artifact": "history/workbook_kpi_refresh_applier/20261128T214528Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261128T214528Z.xlsx",
+  "workbook_artifact": "history/workbook_kpi_refresh_applier/20261129T011354Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T011354Z.xlsx",
   "workbook_manifest": "latest/workbook_kpi_refresh_applier/workbook_kpi_refresh_manifest.json",
   "session_manifest": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json",
   "autorepair_report": null,
