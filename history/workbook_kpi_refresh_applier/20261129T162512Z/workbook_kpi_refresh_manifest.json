@@ -1,0 +1,73 @@
+{
+  "authority_fingerprints": {
+    "latest/combined_source_manifest.json": "b95ed363fdc4711b0bf088173ed6688a2c84ed092ad3114ba044f1384f26dfb9",
+    "latest/data_readiness.json": "16a05e279b2ba1bccc911f319299721d2d5d191af8037b1d756274acc5582a6b",
+    "latest/latest_manifest.json": "95460896717b063a420967be79203bfdb240ee34780a17d9475023a73d5d99f4",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json": "807ad1dccb8497c55cfd4b3344ba9eafdeaccc3f7c86c371a9c63e3d19380b9c",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json": "a4679a44bd8a1def0d8f757de0847fa7e2172ed53a15f5d8b6709176e5d5a331",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json": "fd5bdabdab8257e8968612601a440b9328aa5048a9c6388d1f292c2c3fdfdbd0",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json": "9606c12c52a49cdb68a845140814d95c4000136d19930e5d32ea50c890a8026e"
+  },
+  "commit_allowed": true,
+  "created_utc": "2026-11-29T16:25:12.933864+00:00",
+  "diagnostic_publish_allowed": true,
+  "downstream_eligible": true,
+  "event_id": "2026_1301_qatar_lusail_lusail",
+  "governance": {
+    "canonical_workbook_overwrite": false,
+    "delete_authority": false,
+    "promotion_allowed": false,
+    "stable_engine": "Engine_2026-06-07_STABLE",
+    "stable_engine_modified": false
+  },
+  "material_change": true,
+  "meeting_key": 1301,
+  "outputs": [
+    {
+      "bytes": 976,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/sandbox_workbook_update_plan_applied.json",
+      "sha256": "510406bbadf67be6e844b4d86bbe3daea452bc8bfdfedb72173c5a7c2f4dbfb1"
+    },
+    {
+      "bytes": 401,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/refreshed_workbook_kpi_readiness.csv",
+      "sha256": "fd303d29c140909e733172456ee186248f3fec7308082f36aff8b15dd16bff96"
+    },
+    {
+      "bytes": 11054,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Qualifying_20261129T162512Z.xlsx",
+      "sha256": "0583ee9eaa8e3a87076c6c87e271058b6ea187499b315d2cf074f40b6b21dada"
+    },
+    {
+      "bytes": 773,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/upstream_latest_manifest_snapshot.json",
+      "sha256": "478729d097cbe663c16a7845699c9628e17f534010c427055114552b31d4b30e"
+    },
+    {
+      "bytes": 1543,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/upstream_data_readiness_snapshot.json",
+      "sha256": "14262e86cfa5e942e2060e3bcce0ac0ddf8080d27c045f6fd5ced9065e763205"
+    },
+    {
+      "bytes": 680,
+      "path": "history/workbook_kpi_refresh_applier/20261129T162512Z/upstream_combined_source_manifest_snapshot.json",
+      "sha256": "68e1c36b449327d979adfa0755f6a2585ca61e069e31447b61157f4ab90bf679"
+    }
+  ],
+  "readiness_quality": "usable_with_optional_context_gaps",
+  "run_id": "20261129T162512Z",
+  "session_key": 11424,
+  "session_name": "Qualifying",
+  "session_type": "Qualifying",
+  "source_artifacts": [
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/sandbox_workbook_update_plan.json",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.json",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/forecast_bundle_ledger_snapshot.json"
+  ],
+  "source_manifest_pointer": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/source_readiness_manifest.json",
+  "source_processor_root": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424",
+  "source_status": "clean",
+  "warnings": []
+}
