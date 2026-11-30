@@ -3,7 +3,7 @@
 - Status: no_action
 - Reason: no_driver_session_summary_csv_with_required_schema
 - Searched root: `.`
-- Candidate count: 4579
+- Candidate count: 4590
 - Stable engine modified: false
 - Canonical workbook overwrite: false
 - Promotion allowed: false
