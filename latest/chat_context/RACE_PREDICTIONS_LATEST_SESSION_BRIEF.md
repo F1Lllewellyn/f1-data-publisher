@@ -1,6 +1,6 @@
 # Race Predictions Latest Session Brief
 
-Generated UTC: 2026-11-29T23:59:14Z
+Generated UTC: 2026-11-30T07:57:04Z
 Event: Qatar - Lusail - Lusail
 Session: Race
 Source status: needs_manual_review
