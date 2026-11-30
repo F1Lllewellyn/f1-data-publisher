@@ -10,7 +10,7 @@
     "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.json": "eecb22829f580ec15af22c99e7eae9ae6df295c48d5304f6ac219bee6e0e052c"
   },
   "commit_allowed": true,
-  "created_utc": "2026-11-30T14:39:21.308666+00:00",
+  "created_utc": "2026-11-30T16:08:33.720057+00:00",
   "diagnostic_publish_allowed": true,
   "downstream_eligible": false,
   "event_id": "2026_1301_qatar_lusail_lusail",
@@ -26,37 +26,37 @@
   "outputs": [
     {
       "bytes": 995,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/sandbox_workbook_update_plan_applied.json",
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/sandbox_workbook_update_plan_applied.json",
       "sha256": "df0f3ed58df6650bd301fff6d03fbeeb549b3288b355e90ec32c13ea55bff73e"
     },
     {
       "bytes": 414,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/refreshed_workbook_kpi_readiness.csv",
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/refreshed_workbook_kpi_readiness.csv",
       "sha256": "fd14c33d26f4197337c6cf4dff57b4c2e77984235bf39521bcc21d4bd3a33ecc"
     },
     {
       "bytes": 11133,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261130T143921Z.xlsx",
-      "sha256": "38b3092dcc95576d02ea6246c61e017c73e6fe179a02e719138a8bf0b65d60a4"
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261130T160833Z.xlsx",
+      "sha256": "693a8269e56a5925e3381a950256ca59738733aee2d21d1ac806dccafd969a58"
     },
     {
       "bytes": 775,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/upstream_latest_manifest_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/upstream_latest_manifest_snapshot.json",
       "sha256": "ca50eb749b247d25b148e38488fa9f761cd781898b4ff61c4d9625a3f664e8fe"
     },
     {
       "bytes": 1551,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/upstream_data_readiness_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/upstream_data_readiness_snapshot.json",
       "sha256": "6e616d4153749233da062e49979357cfedff10ef447ea002e5eb9859d6175955"
     },
     {
       "bytes": 691,
-      "path": "history/workbook_kpi_refresh_applier/20261130T143921Z/upstream_combined_source_manifest_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261130T160833Z/upstream_combined_source_manifest_snapshot.json",
       "sha256": "fd7a4290d43f09910352a9e4b42046b8a70cf7c86ed3d544505b669c02f229b7"
     }
   ],
   "readiness_quality": "blocked_manual_review_required_source",
-  "run_id": "20261130T143921Z",
+  "run_id": "20261130T160833Z",
   "session_key": 11428,
   "session_name": "Race",
   "session_type": "Race",
