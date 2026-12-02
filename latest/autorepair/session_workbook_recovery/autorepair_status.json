@@ -8,19 +8,19 @@
           "--repo-root",
           "/home/runner/work/f1-data-publisher/f1-data-publisher"
         ],
-        "finished_utc": "2026-12-01T06:52:15.416720+00:00",
+        "finished_utc": "2026-12-02T03:51:50.479362+00:00",
         "ok": true,
         "returncode": 0,
-        "started_utc": "2026-12-01T06:52:14.858763+00:00",
+        "started_utc": "2026-12-02T03:51:50.158948+00:00",
         "stderr_tail": "",
-        "stdout_tail": "{\n  \"status\": \"refresh_applied\",\n  \"commit_allowed\": true,\n  \"event_id\": \"2026_1301_qatar_lusail_lusail\",\n  \"meeting_key\": 1301,\n  \"session_key\": 11428,\n  \"session_name\": \"Race\",\n  \"session_type\": \"Race\",\n  \"source_status\": \"needs_manual_review\",\n  \"readiness_quality\": \"blocked_manual_review_required_source\",\n  \"manual_review_flags\": {\n    \"data_readiness.needs_manual_review\": true,\n    \"data_readiness.source_needs_manual_review\": true,\n    \"combined_source.source_needs_manual_review\": true,\n    \"source_readiness.source_needs_manual_review\": true,\n    \"readiness_aggregation.needs_manual_review\": true\n  },\n  \"manual_review_required\": true,\n  \"source_manifest_pointer\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\",\n  \"selected_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428\",\n  \"authority_fingerprints\": {\n    \"latest/combined_source_manifest.json\": \"5e99f9862978aeb4986cddf56edde5a71a6b8e30a846fe4a2015b815f7362582\",\n    \"latest/data_readiness.json\": \"2685bec0ed2cf08f1580a59ee309328b01ff3042784a1b369a73dc95cff3ffdd\",\n    \"latest/latest_manifest.json\": \"f34754f4fe8154cbfe929b3d269df92a6e3c6f2bf45f49c05742f5c9d7615330\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/forecast_bundle_ledger_snapshot.json\": \"9a92c78ad1d4d2be7ad67354fe4ae82f9c5753cb33ed15a02ac10ca04ccef5c6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/sandbox_workbook_update_plan.json\": \"21798f372e36663fd5c23840432895ca5772e0045acc8ac1a1b8b50fbe4cf10e\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\": \"6363e547e8662bd5ea2bad03f764fb4572c1602cb6013cb6d44f44f936ceffe6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.csv\": \"fd14c33d26f4197337c6cf4dff57b4c2e77984235bf39521bcc21d4bd3a33ecc\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.json\": \"eecb22829f580ec15af22c99e7eae9ae6df295c48d5304f6ac219bee6e0e052c\"\n  },\n  \"hold_reasons\": [],\n  \"eligibility_reasons\": [\n    \"readiness_requires_manual_review\",\n    \"readiness_blocking_issues\",\n    \"required_source_evidence_unverified\",\n    \"required_source_status_needs_manual_review\",\n    \"readiness_quality_blocked_manual_review_required_source\"\n  ],\n  \"diagnostic_publish_allowed\": true,\n  \"downstream_eligible\": false,\n  \"material_change\": true,\n  \"warnings\": [\n    \"diagnostic_only_source_status=needs_manual_review\",\n    \"readiness_requires_manual_review\",\n    \"readiness_blocking_issues\",\n    \"required_source_evidence_unverified\",\n    \"required_source_status_needs_manual_review\",\n    \"readiness_quality_blocked_manual_review_required_source\"\n  ],\n  \"latest_output_root\": \"latest/workbook_kpi_refresh_applier\",\n  \"history_output_root\": \"history/workbook_kpi_refresh_applier/20261201T065215Z\",\n  \"sandbox_workbook\": \"latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261201T065215Z.xlsx\",\n  \"canonical_workbook_overwrite\": false,\n  \"stable_engine_modified\": false,\n  \"promotion_allowed\": false,\n  \"distributed_atomicity_limitation\": \"This process revalidates checked-out authority bytes immediately before publication; it cannot prevent another commit from advancing remote main during a later push/rebase.\"\n}\n"
+        "stdout_tail": "{\n  \"status\": \"refresh_applied\",\n  \"commit_allowed\": true,\n  \"event_id\": \"2026_1301_qatar_lusail_lusail\",\n  \"meeting_key\": 1301,\n  \"session_key\": 11428,\n  \"session_name\": \"Race\",\n  \"session_type\": \"Race\",\n  \"source_status\": \"needs_manual_review\",\n  \"readiness_quality\": \"blocked_manual_review_required_source\",\n  \"manual_review_flags\": {\n    \"data_readiness.needs_manual_review\": true,\n    \"data_readiness.source_needs_manual_review\": true,\n    \"combined_source.source_needs_manual_review\": true,\n    \"source_readiness.source_needs_manual_review\": true,\n    \"readiness_aggregation.needs_manual_review\": true\n  },\n  \"manual_review_required\": true,\n  \"source_manifest_pointer\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\",\n  \"selected_session_processor_root\": \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428\",\n  \"authority_fingerprints\": {\n    \"latest/combined_source_manifest.json\": \"5e99f9862978aeb4986cddf56edde5a71a6b8e30a846fe4a2015b815f7362582\",\n    \"latest/data_readiness.json\": \"2685bec0ed2cf08f1580a59ee309328b01ff3042784a1b369a73dc95cff3ffdd\",\n    \"latest/latest_manifest.json\": \"f34754f4fe8154cbfe929b3d269df92a6e3c6f2bf45f49c05742f5c9d7615330\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/forecast_bundle_ledger_snapshot.json\": \"9a92c78ad1d4d2be7ad67354fe4ae82f9c5753cb33ed15a02ac10ca04ccef5c6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/sandbox_workbook_update_plan.json\": \"21798f372e36663fd5c23840432895ca5772e0045acc8ac1a1b8b50fbe4cf10e\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/source_readiness_manifest.json\": \"6363e547e8662bd5ea2bad03f764fb4572c1602cb6013cb6d44f44f936ceffe6\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.csv\": \"fd14c33d26f4197337c6cf4dff57b4c2e77984235bf39521bcc21d4bd3a33ecc\",\n    \"latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.json\": \"eecb22829f580ec15af22c99e7eae9ae6df295c48d5304f6ac219bee6e0e052c\"\n  },\n  \"hold_reasons\": [],\n  \"eligibility_reasons\": [\n    \"readiness_requires_manual_review\",\n    \"readiness_blocking_issues\",\n    \"required_source_evidence_unverified\",\n    \"required_source_status_needs_manual_review\",\n    \"readiness_quality_blocked_manual_review_required_source\"\n  ],\n  \"diagnostic_publish_allowed\": true,\n  \"downstream_eligible\": false,\n  \"material_change\": true,\n  \"warnings\": [\n    \"diagnostic_only_source_status=needs_manual_review\",\n    \"readiness_requires_manual_review\",\n    \"readiness_blocking_issues\",\n    \"required_source_evidence_unverified\",\n    \"required_source_status_needs_manual_review\",\n    \"readiness_quality_blocked_manual_review_required_source\"\n  ],\n  \"latest_output_root\": \"latest/workbook_kpi_refresh_applier\",\n  \"history_output_root\": \"history/workbook_kpi_refresh_applier/20261202T035150Z\",\n  \"sandbox_workbook\": \"latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261202T035150Z.xlsx\",\n  \"canonical_workbook_overwrite\": false,\n  \"stable_engine_modified\": false,\n  \"promotion_allowed\": false,\n  \"distributed_atomicity_limitation\": \"This process revalidates checked-out authority bytes immediately before publication; it cannot prevent another commit from advancing remote main during a later push/rebase.\"\n}\n"
       },
       "name": "initial_workbook_kpi_refresh_attempt",
       "status": "passed"
     }
   ],
   "commit_allowed": true,
-  "created_utc": "2026-12-01T06:52:16.603502+00:00",
+  "created_utc": "2026-12-02T03:51:51.158121+00:00",
   "discovered_scripts": {
     "session_processor": "scripts/session_data_processor/session_data_processor_loop_v1.py",
     "workbook_kpi_refresh_applier": "scripts/workbook_kpi_refresh/apply_workbook_kpi_refresh_v1.py"
@@ -49,7 +49,7 @@
       "readiness_quality_blocked_manual_review_required_source"
     ],
     "event_id": "2026_1301_qatar_lusail_lusail",
-    "history_output_root": "history/workbook_kpi_refresh_applier/20261201T065215Z",
+    "history_output_root": "history/workbook_kpi_refresh_applier/20261202T035150Z",
     "hold_reasons": [],
     "latest_output_root": "latest/workbook_kpi_refresh_applier",
     "manual_review_flags": {
@@ -64,7 +64,7 @@
     "meeting_key": 1301,
     "promotion_allowed": false,
     "readiness_quality": "blocked_manual_review_required_source",
-    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261201T065215Z.xlsx",
+    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261202T035150Z.xlsx",
     "selected_session_processor_root": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428",
     "session_key": 11428,
     "session_name": "Race",
@@ -113,7 +113,7 @@
       "readiness_quality_blocked_manual_review_required_source"
     ],
     "event_id": "2026_1301_qatar_lusail_lusail",
-    "history_output_root": "history/workbook_kpi_refresh_applier/20261201T065215Z",
+    "history_output_root": "history/workbook_kpi_refresh_applier/20261202T035150Z",
     "hold_reasons": [],
     "latest_output_root": "latest/workbook_kpi_refresh_applier",
     "manual_review_flags": {
@@ -128,7 +128,7 @@
     "meeting_key": 1301,
     "promotion_allowed": false,
     "readiness_quality": "blocked_manual_review_required_source",
-    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261201T065215Z.xlsx",
+    "sandbox_workbook": "latest/workbook_kpi_refresh_applier/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261202T035150Z.xlsx",
     "selected_session_processor_root": "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428",
     "session_key": 11428,
     "session_name": "Race",
@@ -151,7 +151,7 @@
   "repair_attempted": false,
   "repair_domain": "session_workbook_recovery",
   "repair_succeeded": false,
-  "run_id": "20261201T065214Z",
+  "run_id": "20261202T035150Z",
   "session_processor_status": {
     "classification": null,
     "data_readiness_present": true,
