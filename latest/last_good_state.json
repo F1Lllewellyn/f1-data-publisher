@@ -1,17 +1,17 @@
 {
   "event": {
-    "event_id": "2026_1301_qatar_lusail_lusail",
-    "meeting_key": 1301,
-    "race_name": "Qatar - Lusail - Lusail",
-    "session_key": 11424,
-    "session_name": "Qualifying"
+    "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+    "meeting_key": 1302,
+    "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
+    "session_key": 11430,
+    "session_name": "Practice 2"
   },
-  "history_snapshot_path": "history/forecast_bundle_ledger/2026_1301_qatar_lusail_lusail/context_4b05455806324fec4c0bdda2b118d1a4/bundle_snapshot.json",
+  "history_snapshot_path": "history/forecast_bundle_ledger/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_2a6ed4bcf8661c593484996606e5b908/bundle_snapshot.json",
   "promotion_allowed": false,
-  "run_id": "context_4b05455806324fec4c0bdda2b118d1a4",
+  "run_id": "context_2a6ed4bcf8661c593484996606e5b908",
   "schema_version": "f1_1b_last_good_state_v20",
-  "signature": "9cfc9b6d47945814ee195e4de669bac346fc2635510a2c01d7d573913327d04b",
+  "signature": "d446ef6b35d626fedc2ab37b0600a3dda7e063b7b43ef1b4f3832145e3365ba2",
   "snapshot_path": "latest/forecast_bundle_ledger/latest_bundle_snapshot.json",
   "status": "usable_with_optional_context_gaps",
-  "updated_at_utc": "2026-11-28T21:47:23Z"
+  "updated_at_utc": "2026-12-04T19:04:22Z"
 }

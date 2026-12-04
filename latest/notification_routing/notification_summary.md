@@ -6,8 +6,8 @@
 - Mode: decision-only; no ChatGPT automation, email, text, or forecast gate was activated.
 
 ## Event
-- Event: Qatar - Lusail - Lusail
-- Session: Qualifying
+- Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
+- Session: Practice 2
 
 ## Consumer Actions
 - race_predictions: notify_and_update_context — material readiness or forecast-relevant state changed

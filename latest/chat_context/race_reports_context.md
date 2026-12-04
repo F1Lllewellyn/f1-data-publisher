@@ -1,10 +1,10 @@
 # F1 1B Race Reports Context v25
 
 ## Confirmed Data
-- Event: Qatar - Lusail - Lusail
-- Session: Qualifying / key 11424
-- Run ID: context_4b05455806324fec4c0bdda2b118d1a4
-- Consumer readiness: full_report_ready
+- Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
+- Session: Practice 2 / key 11430
+- Run ID: context_2a6ed4bcf8661c593484996606e5b908
+- Consumer readiness: context_ready
 - Source status: clean
 - Workbook source status: clean
 - Readiness quality: usable_with_optional_context_gaps
