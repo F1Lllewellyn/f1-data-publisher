@@ -2,35 +2,30 @@
 
 ## Verdict
 
-Pass with warnings
+Pass
 
 ## Run
 
-- Run ID: `20261204T135916Z`
-- Created UTC: `2026-12-04T13:59:16.854567+00:00`
-- Source status: `needs_manual_review`
-- Readiness quality: `blocked_manual_review_required_source`
+- Run ID: `20261204T190219Z`
+- Created UTC: `2026-12-04T19:02:19.290559+00:00`
+- Source status: `clean`
+- Readiness quality: `usable_with_optional_context_gaps`
 - Material change: `True`
 - Diagnostic publish allowed: `True`
-- Downstream eligible: `False`
+- Downstream eligible: `True`
 
 ## Warnings
 
-- diagnostic_only_source_status=needs_manual_review
-- readiness_requires_manual_review
-- readiness_blocking_issues
-- required_source_evidence_unverified
-- required_source_status_needs_manual_review
-- readiness_quality_blocked_manual_review_required_source
+- None
 
 ## Outputs
 
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/sandbox_workbook_update_plan_applied.json` (df0f3ed58df6...)
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/refreshed_workbook_kpi_readiness.csv` (fd14c33d26f4...)
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/F1_Workbook_KPI_SANDBOX_Refresh_Qatar_-_Lusail_-_Lusail_Race_20261204T135916Z.xlsx` (1fbdaccc2473...)
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/upstream_latest_manifest_snapshot.json` (ca50eb749b24...)
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/upstream_data_readiness_snapshot.json` (6e616d415374...)
-- `history/workbook_kpi_refresh_applier/20261204T135916Z/upstream_combined_source_manifest_snapshot.json` (fd7a4290d43f...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/sandbox_workbook_update_plan_applied.json` (857ba11f7dde...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/refreshed_workbook_kpi_readiness.csv` (d23eddd84727...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Practice_2_20261204T190219Z.xlsx` (f53a7ad7d178...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/upstream_latest_manifest_snapshot.json` (59e505a0cd35...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/upstream_data_readiness_snapshot.json` (6684a2e78bda...)
+- `history/workbook_kpi_refresh_applier/20261204T190219Z/upstream_combined_source_manifest_snapshot.json` (a1901164a380...)
 
 ## Governance
 

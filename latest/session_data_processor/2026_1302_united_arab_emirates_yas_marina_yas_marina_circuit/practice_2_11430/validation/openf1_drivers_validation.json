@@ -1,0 +1,45 @@
+{
+  "anomalies": [],
+  "columns": [
+    "broadcast_name",
+    "country_code",
+    "driver_number",
+    "first_name",
+    "full_name",
+    "headshot_url",
+    "last_name",
+    "meeting_key",
+    "name_acronym",
+    "session_key",
+    "team_colour",
+    "team_name"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/practice_2_11430/raw/openf1_drivers.csv",
+  "driver_count": 22,
+  "driver_custody": {
+    "issues": [],
+    "official_entry_list_verified": false,
+    "roster_json_sha256": "22f2c038667701a2d227ae1194dfc4a52a2c1d3db43640cd10db9cb70794633d",
+    "roster_source": "openf1_drivers",
+    "supplied_roster_verified": true
+  },
+  "duplicate_rows": 0,
+  "endpoint": "drivers",
+  "fetch": {
+    "bytes": 9024,
+    "observed_at_utc": "2026-12-04T19:02:14.688120Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/drivers?session_key=11430",
+    "sha256": "22f2c038667701a2d227ae1194dfc4a52a2c1d3db43640cd10db9cb70794633d",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/practice_2_11430/raw/openf1_drivers.json",
+  "json_sha256": "22f2c038667701a2d227ae1194dfc4a52a2c1d3db43640cd10db9cb70794633d",
+  "max_lap_number": null,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-12-04T19:02:14.688120Z",
+  "original_response_bytes_retained": true,
+  "rows": 22,
+  "status": "clean",
+  "timestamp_rows": 0
+}

@@ -1,14 +1,14 @@
 # F1 Peak-Elite System Health
 
-Created UTC: `2026-11-29T20:29:03.332084Z`
+Created UTC: `2026-12-04T19:02:21.285615Z`
 Status: **pass**
 
 ## Confirmed Data
-- Latest event: `Qatar - Lusail - Lusail`
-- Latest session: `Race`
-- Source status: `needs_manual_review`
+- Latest event: `United Arab Emirates - Yas Marina - Yas Marina Circuit`
+- Latest session: `Practice 2`
+- Source status: `clean`
 - Workbook/KPI commit allowed: `True`
-- Workbook source status: `needs_manual_review`
+- Workbook source status: `clean`
 
 ## System checks
 - `core_files`: **pass**

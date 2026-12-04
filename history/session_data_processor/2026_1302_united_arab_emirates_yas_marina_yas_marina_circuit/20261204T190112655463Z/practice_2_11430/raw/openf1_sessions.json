@@ -1,0 +1,19 @@
+[
+  {
+    "circuit_key": 70,
+    "circuit_short_name": "Yas Marina Circuit",
+    "country_code": "UAE",
+    "country_key": 21,
+    "country_name": "United Arab Emirates",
+    "date_end": "2026-12-04T14:00:00+00:00",
+    "date_start": "2026-12-04T13:00:00+00:00",
+    "gmt_offset": "04:00:00",
+    "is_cancelled": false,
+    "location": "Yas Marina",
+    "meeting_key": 1302,
+    "session_key": 11430,
+    "session_name": "Practice 2",
+    "session_type": "Practice",
+    "year": 2026
+  }
+]
