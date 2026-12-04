@@ -1,28 +1,28 @@
 {
   "commit_allowed": true,
-  "created_utc": "2026-12-04T13:59:18.092461+00:00",
+  "created_utc": "2026-12-04T21:59:18.174078+00:00",
   "outputs": [
     {
-      "bytes": 12273,
-      "path": "history/autorepair/session_workbook_recovery/20261204T135916Z/autorepair_status.json",
-      "sha256": "3e063cac1f4a97a674252f7de7b31b3c2c934e766e84c47a241e36863625e4e4"
+      "bytes": 11601,
+      "path": "history/autorepair/session_workbook_recovery/20261204T215917Z/autorepair_status.json",
+      "sha256": "0222d6689f242d6a1555821e6c48a25ad9c65e6318cc903e7de429329195e8ed"
     },
     {
-      "bytes": 1039,
-      "path": "history/autorepair/session_workbook_recovery/20261204T135916Z/autorepair_report.md",
-      "sha256": "2bace17d1eddd06747086628ef1b297e7956d884c00f8e6c1513432dd2083c31"
+      "bytes": 1025,
+      "path": "history/autorepair/session_workbook_recovery/20261204T215917Z/autorepair_report.md",
+      "sha256": "321a14691209d903058cd540cb80454120d8fe25c19ebb77f2d1dd5866290f56"
     },
     {
-      "bytes": 12273,
+      "bytes": 11601,
       "path": "latest/autorepair/session_workbook_recovery/autorepair_status.json",
-      "sha256": "3e063cac1f4a97a674252f7de7b31b3c2c934e766e84c47a241e36863625e4e4"
+      "sha256": "0222d6689f242d6a1555821e6c48a25ad9c65e6318cc903e7de429329195e8ed"
     },
     {
-      "bytes": 1039,
+      "bytes": 1025,
       "path": "latest/autorepair/session_workbook_recovery/autorepair_report.md",
-      "sha256": "2bace17d1eddd06747086628ef1b297e7956d884c00f8e6c1513432dd2083c31"
+      "sha256": "321a14691209d903058cd540cb80454120d8fe25c19ebb77f2d1dd5866290f56"
     }
   ],
-  "run_id": "20261204T135916Z",
+  "run_id": "20261204T215917Z",
   "sandbox_only": true
 }
