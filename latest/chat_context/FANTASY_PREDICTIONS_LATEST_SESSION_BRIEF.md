@@ -1,6 +1,6 @@
 # Fantasy Predictions Latest Session Brief
 
-Generated UTC: 2026-12-04T07:00:43Z
+Generated UTC: 2026-12-04T15:50:56Z
 Event: Qatar - Lusail - Lusail
 Session: Race
 Source status: needs_manual_review
