@@ -1,17 +1,17 @@
 {
   "change_reason": "signature_changed",
-  "current_signature": "d446ef6b35d626fedc2ab37b0600a3dda7e063b7b43ef1b4f3832145e3365ba2",
+  "current_signature": "ed5c5dfa97c2702cbb2f45b14c84437acf39f6c55b2e4fa51b2d50c111e012f8",
   "event": {
     "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
     "meeting_key": 1302,
     "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
-    "session_key": 11430,
-    "session_name": "Practice 2"
+    "session_key": 11432,
+    "session_name": "Qualifying"
   },
-  "generated_at_utc": "2026-12-04T19:04:22Z",
+  "generated_at_utc": "2026-12-05T19:01:22Z",
   "material_change_detected": true,
   "notification_recommended": true,
-  "previous_signature": "9cfc9b6d47945814ee195e4de669bac346fc2635510a2c01d7d573913327d04b",
+  "previous_signature": "d446ef6b35d626fedc2ab37b0600a3dda7e063b7b43ef1b4f3832145e3365ba2",
   "promotion_allowed": false,
   "schema_version": "f1_1b_material_change_v20",
   "status": "usable_with_optional_context_gaps"

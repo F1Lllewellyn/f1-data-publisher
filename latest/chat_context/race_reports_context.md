@@ -2,9 +2,9 @@
 
 ## Confirmed Data
 - Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
-- Session: Practice 2 / key 11430
-- Run ID: context_2a6ed4bcf8661c593484996606e5b908
-- Consumer readiness: context_ready
+- Session: Qualifying / key 11432
+- Run ID: context_914f5d5c7bceb01fe4ab749730fa7b4f
+- Consumer readiness: full_report_ready
 - Source status: clean
 - Workbook source status: clean
 - Readiness quality: usable_with_optional_context_gaps

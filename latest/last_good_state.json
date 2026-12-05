@@ -3,15 +3,15 @@
     "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
     "meeting_key": 1302,
     "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
-    "session_key": 11430,
-    "session_name": "Practice 2"
+    "session_key": 11432,
+    "session_name": "Qualifying"
   },
-  "history_snapshot_path": "history/forecast_bundle_ledger/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_2a6ed4bcf8661c593484996606e5b908/bundle_snapshot.json",
+  "history_snapshot_path": "history/forecast_bundle_ledger/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_914f5d5c7bceb01fe4ab749730fa7b4f/bundle_snapshot.json",
   "promotion_allowed": false,
-  "run_id": "context_2a6ed4bcf8661c593484996606e5b908",
+  "run_id": "context_914f5d5c7bceb01fe4ab749730fa7b4f",
   "schema_version": "f1_1b_last_good_state_v20",
-  "signature": "d446ef6b35d626fedc2ab37b0600a3dda7e063b7b43ef1b4f3832145e3365ba2",
+  "signature": "ed5c5dfa97c2702cbb2f45b14c84437acf39f6c55b2e4fa51b2d50c111e012f8",
   "snapshot_path": "latest/forecast_bundle_ledger/latest_bundle_snapshot.json",
   "status": "usable_with_optional_context_gaps",
-  "updated_at_utc": "2026-12-04T19:04:22Z"
+  "updated_at_utc": "2026-12-05T19:01:22Z"
 }
