@@ -1,6 +1,6 @@
 # Race Predictions Latest Session Brief
 
-Generated UTC: 2026-12-04T22:47:40Z
+Generated UTC: 2026-12-05T03:54:10Z
 Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
 Session: Practice 2
 Source status: clean
