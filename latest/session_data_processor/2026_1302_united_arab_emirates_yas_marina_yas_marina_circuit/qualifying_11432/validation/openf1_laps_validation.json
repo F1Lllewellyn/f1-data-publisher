@@ -1,0 +1,49 @@
+{
+  "anomalies": [],
+  "columns": [
+    "date_start",
+    "driver_number",
+    "duration_sector_1",
+    "duration_sector_2",
+    "duration_sector_3",
+    "i1_speed",
+    "i2_speed",
+    "is_pit_out_lap",
+    "lap_duration",
+    "lap_number",
+    "meeting_key",
+    "segments_sector_1",
+    "segments_sector_2",
+    "segments_sector_3",
+    "session_key",
+    "st_speed"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/qualifying_11432/raw/openf1_laps.csv",
+  "driver_count": 22,
+  "driver_custody": {
+    "issues": [],
+    "official_entry_list_verified": false,
+    "roster_json_sha256": "f7a69efcb099f27d1a714c7c6c6a5bf14d15ae820ccb98dbefa1fc3a8487f45c",
+    "roster_source": "openf1_drivers",
+    "supplied_roster_verified": true
+  },
+  "duplicate_rows": 0,
+  "endpoint": "laps",
+  "fetch": {
+    "bytes": 145027,
+    "observed_at_utc": "2026-12-05T18:59:24.614256Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/laps?session_key=11432",
+    "sha256": "3ac15e081a096efa0e624ce51ceb9437e9fb7b64ba156bd356c20da79cfbecad",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/qualifying_11432/raw/openf1_laps.json",
+  "json_sha256": "3ac15e081a096efa0e624ce51ceb9437e9fb7b64ba156bd356c20da79cfbecad",
+  "max_lap_number": 20.0,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-12-05T18:59:24.614256Z",
+  "original_response_bytes_retained": true,
+  "rows": 305,
+  "status": "clean",
+  "timestamp_rows": 304
+}

@@ -1,0 +1,36 @@
+{
+  "anomalies": [],
+  "columns": [
+    "air_temperature",
+    "date",
+    "humidity",
+    "meeting_key",
+    "pressure",
+    "rainfall",
+    "session_key",
+    "track_temperature",
+    "wind_direction",
+    "wind_speed"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/qualifying_11432/raw/openf1_weather.csv",
+  "driver_count": 0,
+  "duplicate_rows": 0,
+  "endpoint": "weather",
+  "fetch": {
+    "bytes": 17709,
+    "observed_at_utc": "2026-12-05T18:59:28.111631Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/weather?session_key=11432",
+    "sha256": "8aca7adca899a11f7ed8bd8c44344021166024527472ad5fd562cc35c1ef84b1",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/qualifying_11432/raw/openf1_weather.json",
+  "json_sha256": "8aca7adca899a11f7ed8bd8c44344021166024527472ad5fd562cc35c1ef84b1",
+  "max_lap_number": null,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-12-05T18:59:28.111631Z",
+  "original_response_bytes_retained": true,
+  "rows": 82,
+  "status": "clean",
+  "timestamp_rows": 82
+}
