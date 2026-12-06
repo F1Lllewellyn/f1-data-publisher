@@ -1,0 +1,38 @@
+{
+  "anomalies": [],
+  "columns": [
+    "circuit_key",
+    "circuit_short_name",
+    "country_code",
+    "country_key",
+    "country_name",
+    "date_end",
+    "date_start",
+    "gmt_offset",
+    "is_cancelled",
+    "location",
+    "meeting_key",
+    "session_key",
+    "session_name",
+    "session_type",
+    "year"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_sessions.csv",
+  "driver_count": 0,
+  "duplicate_rows": 0,
+  "endpoint": "sessions",
+  "fetch": {
+    "bytes": 411,
+    "ok": true,
+    "source": "sessions_prefetch"
+  },
+  "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_sessions.json",
+  "json_sha256": "a122542dca3dc09c0ee2bcb9b3ef1706a8c8d24fca78a2d4ab78093700714267",
+  "max_lap_number": null,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-12-06T17:51:56.341785Z",
+  "original_response_bytes_retained": true,
+  "rows": 1,
+  "status": "clean",
+  "timestamp_rows": 1
+}

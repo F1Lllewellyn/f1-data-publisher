@@ -1,12 +1,12 @@
 # Race Predictions Latest Session Brief
 
-Generated UTC: 2026-12-06T10:48:32Z
+Generated UTC: 2026-12-06T17:52:05Z
 Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
-Session: Qualifying
-Source status: clean
-Dashboard readiness: CONTEXT READY
+Session: Race
+Source status: needs_manual_review
+Dashboard readiness: CONTEXT HOLD
 Prediction status: HOLD_STABLE_ENGINE_NOT_EXECUTED
-Readiness reasons: ['verified_current_session_evidence']
+Readiness reasons: ['required_source_status_needs_manual_review', 'readiness_blocking_issues', 'readiness_requires_manual_review', 'required_source_evidence_unverified', 'source_bytes_unverified:openf1_starting_grid:row_identity']
 Diagnostic publishing allowed: true
 
 ## Governance

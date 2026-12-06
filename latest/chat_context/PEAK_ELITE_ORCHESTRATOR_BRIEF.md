@@ -1,14 +1,14 @@
 # F1 Peak-Elite Orchestrator Report
 
-Created UTC: `2026-12-05T18:59:35.399046Z`
+Created UTC: `2026-12-06T17:52:12.539513Z`
 Operation: `full_run_chain`
-Status: **pass**
+Status: **hold_downstream_not_verified**
 
 ## Latest source state
 - Race/event: `United Arab Emirates - Yas Marina - Yas Marina Circuit`
-- Session: `Qualifying`
-- Source status: `clean`
-- Workbook source status: `clean`
+- Session: `Race`
+- Source status: `needs_manual_review`
+- Workbook source status: `needs_manual_review`
 - Workbook commit allowed: `True`
 
 ## Steps
@@ -30,4 +30,4 @@ Status: **pass**
 - 2026 no-DRS rule: active by project governance; this layer does not create DRS assumptions
 
 ## Interpretation
-Workflow health, source readiness, and workbook/KPI handoff are aligned. Stable engine remains protected.
+The capture-to-dashboard chain did not complete and verify the current source session. Do not treat earlier green readiness as current.

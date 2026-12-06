@@ -1,14 +1,14 @@
 {
   "category_counts": {
-    "active_architecture": 121347,
+    "active_architecture": 121568,
     "active_or_unknown": 53,
     "archive": 690,
     "generated_python_cache": 8,
     "legacy_installer_or_patch_artifact": 57
   },
-  "created_utc": "2026-12-05T18:58:20.964258Z",
+  "created_utc": "2026-12-06T17:50:53.941480Z",
   "deletion_policy": "safe_apply deletes only generated Python caches/bytecode. Legacy installers/reports are inventoried for a later reviewed archive move.",
-  "file_count": 122155,
+  "file_count": 122376,
   "generated_cleanup": {
     "failures": [],
     "removed_cache_dirs": [],
@@ -34,6 +34,10 @@
     "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_2a6ed4bcf8661c593484996606e5b908/fantasy_predictions/consumer_bootstrap.json",
     "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_2a6ed4bcf8661c593484996606e5b908/race_predictions/consumer_bootstrap.json",
     "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_2a6ed4bcf8661c593484996606e5b908/race_reports/consumer_bootstrap.json",
+    "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_914f5d5c7bceb01fe4ab749730fa7b4f/combined_downstream_consumer_manifest.json",
+    "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_914f5d5c7bceb01fe4ab749730fa7b4f/fantasy_predictions/consumer_bootstrap.json",
+    "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_914f5d5c7bceb01fe4ab749730fa7b4f/race_predictions/consumer_bootstrap.json",
+    "history/downstream_consumers/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/context_914f5d5c7bceb01fe4ab749730fa7b4f/race_reports/consumer_bootstrap.json",
     "history/forecast_bundles/2026_1289_united_kingdom_silverstone_silverstone/20260704T164649Z/post_qualifying/experimental_challenger/method_e_proof_loop_gate_record.json",
     "history/forecast_bundles/2026_1289_united_kingdom_silverstone_silverstone/20260704T202810Z/post_qualifying/experimental_challenger/method_e_proof_loop_gate_record.json",
     "history/forecast_bundles/2026_1289_united_kingdom_silverstone_silverstone/20260704T235801Z/post_qualifying/experimental_challenger/method_e_proof_loop_gate_record.json",
@@ -211,11 +215,7 @@
     "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T105248Z/qualifying_11330/validation/openf1_session_result_validation.json",
     "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T105248Z/qualifying_11330/validation/openf1_starting_grid_validation.json",
     "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T114246Z/qualifying_11330/validation/openf1_session_result_validation.json",
-    "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T114246Z/qualifying_11330/validation/openf1_starting_grid_validation.json",
-    "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T115229Z/qualifying_11330/validation/openf1_session_result_validation.json",
-    "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T115229Z/qualifying_11330/validation/openf1_starting_grid_validation.json",
-    "history/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/20261204T190112655463Z/practice_2_11430/forecast_bundle_ledger_snapshot.json",
-    "history/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/20261204T190112655463Z/practice_2_11430/raw/openf1_starting_grid_error.bin"
+    "history/session_data_processor/2026_1290_belgium_spa_francorchamps_spa_francorchamps/20260719T114246Z/qualifying_11330/validation/openf1_starting_grid_validation.json"
   ],
   "mode": "report_only",
   "phase2_recommendation": "After source classifier stabilizes, move legacy installer/patch/report artifacts into _archive/repository_canonicalization/ using a reviewed manifest, not blind deletion.",
@@ -227,13 +227,13 @@
   ],
   "recommended_action_counts": {
     "delete_safe": 8,
-    "keep": 122090,
+    "keep": 122311,
     "recommend_archive_only": 57
   },
   "repo_root": "/home/runner/work/f1-data-publisher/f1-data-publisher",
   "schema_version": "repo_canonicalization_v1",
   "status": "pass",
-  "total_bytes": 8224134404,
+  "total_bytes": 8225843576,
   "utf8_bom_files_sample": [
     ".github/workflows/f1-automated-forecast-gate-orchestrator-v1.yml",
     ".github/workflows/f1-automation-baseline-snapshot.yml",

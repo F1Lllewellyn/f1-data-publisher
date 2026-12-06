@@ -1,45 +1,45 @@
 {
   "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
-  "forecast_state_changed": true,
+  "forecast_state_changed": false,
   "material_readiness_improved": true,
-  "needs_manual_review": false,
-  "overall_status": "clean",
+  "needs_manual_review": true,
+  "overall_status": "needs_manual_review",
   "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
-  "readiness_quality": "usable_with_optional_context_gaps",
+  "readiness_quality": "blocked_manual_review_required_source",
   "schema_version": "data_readiness_v2_session_processor",
   "session": {
-    "date_end": "2026-12-05T15:00:00+00:00",
-    "date_start": "2026-12-05T14:00:00+00:00",
-    "gate": "post_qualifying",
+    "date_end": "2026-12-06T15:00:00+00:00",
+    "date_start": "2026-12-06T13:00:00+00:00",
+    "gate": "race_result",
     "meeting_key": 1302,
-    "session_key": 11432,
-    "session_name": "Qualifying",
-    "session_type": "Qualifying"
+    "session_key": 11436,
+    "session_name": "Race",
+    "session_type": "Race"
   },
-  "source_needs_manual_review": false,
+  "source_needs_manual_review": true,
   "sources": {
     "openf1_drivers": {
       "rows": 22,
       "status": "clean"
     },
     "openf1_intervals": {
-      "rows": 0,
-      "status": "needs_manual_review"
+      "rows": 26151,
+      "status": "clean"
     },
     "openf1_laps": {
-      "rows": 305,
+      "rows": 1157,
       "status": "clean"
     },
     "openf1_pit": {
-      "rows": 104,
+      "rows": 36,
       "status": "clean"
     },
     "openf1_position": {
-      "rows": 922,
+      "rows": 605,
       "status": "clean"
     },
     "openf1_race_control": {
-      "rows": 50,
+      "rows": 163,
       "status": "clean"
     },
     "openf1_session_result": {
@@ -52,16 +52,16 @@
     },
     "openf1_starting_grid": {
       "rows": 22,
-      "status": "clean"
+      "status": "needs_manual_review"
     },
     "openf1_stints": {
-      "rows": 104,
+      "rows": 58,
       "status": "clean"
     },
     "openf1_weather": {
-      "rows": 82,
+      "rows": 151,
       "status": "clean"
     }
   },
-  "updated_utc": "2026-12-05T18:59:28.915377Z"
+  "updated_utc": "2026-12-06T17:52:05.508639Z"
 }

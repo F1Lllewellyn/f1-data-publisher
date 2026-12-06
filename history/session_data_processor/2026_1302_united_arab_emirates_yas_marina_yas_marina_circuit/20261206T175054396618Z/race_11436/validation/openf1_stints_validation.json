@@ -1,0 +1,41 @@
+{
+  "anomalies": [],
+  "columns": [
+    "compound",
+    "driver_number",
+    "lap_end",
+    "lap_start",
+    "meeting_key",
+    "session_key",
+    "stint_number",
+    "tyre_age_at_start"
+  ],
+  "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_stints.csv",
+  "driver_count": 22,
+  "driver_custody": {
+    "issues": [],
+    "official_entry_list_verified": false,
+    "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+    "roster_source": "openf1_drivers",
+    "supplied_roster_verified": true
+  },
+  "duplicate_rows": 0,
+  "endpoint": "stints",
+  "fetch": {
+    "bytes": 8403,
+    "observed_at_utc": "2026-12-06T17:52:02.701774Z",
+    "ok": true,
+    "request_url": "https://api.openf1.org/v1/stints?session_key=11436",
+    "sha256": "2baafb6881df7bb67e68b3e23a83e793aee074d7edc9553c02c0c41711de57a0",
+    "status_code": 200
+  },
+  "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_stints.json",
+  "json_sha256": "2baafb6881df7bb67e68b3e23a83e793aee074d7edc9553c02c0c41711de57a0",
+  "max_lap_number": null,
+  "missing_required_columns": [],
+  "observed_at_utc": "2026-12-06T17:52:02.701774Z",
+  "original_response_bytes_retained": true,
+  "rows": 58,
+  "status": "clean",
+  "timestamp_rows": 0
+}

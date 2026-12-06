@@ -1,0 +1,770 @@
+{
+  "canonical_workbook_modified": false,
+  "capture_origin": {
+    "head_sha": "9af3fe467bc6aa78eca35bef1e8a59303a628edb",
+    "repository": "F1Lllewellyn/f1-data-publisher",
+    "run_attempt": "1",
+    "run_id": "47681327133",
+    "workflow": "F1 Peak Elite Control Room - One Click v1"
+  },
+  "created_utc": "2026-12-06T17:52:05.506239Z",
+  "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+  "forecast_bundle_ledger_snapshot": {
+    "created_utc": "2026-12-06T17:52:05.507505Z",
+    "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+    "forecast_state_changed": false,
+    "overall_status": "needs_manual_review",
+    "promotion_allowed": false,
+    "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
+    "recommended_forecast_action": "hold forecast state / manual review",
+    "schema_version": "forecast_bundle_ledger_session_snapshot_v1",
+    "session": {
+      "date_end": "2026-12-06T15:00:00+00:00",
+      "date_start": "2026-12-06T13:00:00+00:00",
+      "gate": "race_result",
+      "meeting_key": 1302,
+      "session_key": 11436,
+      "session_name": "Race",
+      "session_type": "Race"
+    },
+    "source_readiness_materially_improved": true,
+    "stable_order_overwrite_allowed": false
+  },
+  "forecast_state_changed": false,
+  "manifest_staleness_before_update": {
+    "latest/combined_source_manifest.json": {
+      "age_minutes": 1372.61,
+      "exists": true,
+      "schema_version": "combined_source_manifest_v2_session_processor",
+      "sha256": "08a970df583472df90545c1860aed50a74162ce15d95ebd98fc15988cb9bcb1e",
+      "size_bytes": 741,
+      "timestamp_utc": "2026-12-05T18:59:28.915602Z"
+    },
+    "latest/data_readiness.json": {
+      "age_minutes": 1372.61,
+      "exists": true,
+      "schema_version": "data_readiness_v2_session_processor",
+      "sha256": "68206ea4a168c4549f50d848d6772fa763d09456c597eb36156d6fabcc992cf6",
+      "size_bytes": 1606,
+      "timestamp_utc": "2026-12-05T18:59:28.915377Z"
+    },
+    "latest/latest_manifest.json": {
+      "age_minutes": 1372.61,
+      "exists": true,
+      "schema_version": "latest_manifest_v2_session_processor",
+      "sha256": "f8363a4a5bd2ded5bf854e3560d287333f9d4ac9cf11149243360d4294ec7b82",
+      "size_bytes": 865,
+      "timestamp_utc": "2026-12-05T18:59:28.915170Z"
+    }
+  },
+  "material_readiness_improved": true,
+  "overall_status": "needs_manual_review",
+  "promotion_allowed": false,
+  "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
+  "readiness_aggregation": {
+    "blocking_issues": [
+      {
+        "anomalies": [
+          "fia_final_grid_unverified"
+        ],
+        "endpoint": "starting_grid",
+        "reason": "required_source_needs_manual_review",
+        "rows": 22,
+        "source": "openf1_starting_grid",
+        "status": "needs_manual_review"
+      }
+    ],
+    "critical_endpoints": [
+      "drivers",
+      "laps",
+      "position",
+      "race_control",
+      "session_result",
+      "starting_grid",
+      "weather"
+    ],
+    "critical_late": [],
+    "critical_partial": [],
+    "expected_empty_endpoints": [],
+    "expected_empty_sources": [],
+    "missing_required_endpoints": [],
+    "needs_manual_review": true,
+    "optional_context_endpoints": [
+      "intervals",
+      "pit",
+      "stints"
+    ],
+    "optional_context_gaps": [],
+    "overall_status": "needs_manual_review",
+    "per_source": {
+      "openf1_drivers": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "drivers",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_intervals": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "intervals",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 26151
+      },
+      "openf1_laps": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "laps",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 1157
+      },
+      "openf1_pit": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "pit",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 36
+      },
+      "openf1_position": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "position",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 605
+      },
+      "openf1_race_control": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "race_control",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 163
+      },
+      "openf1_session_result": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "session_result",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_sessions": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "sessions",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "observed_optional",
+        "rows": 1
+      },
+      "openf1_starting_grid": {
+        "anomalies": [
+          "fia_final_grid_unverified"
+        ],
+        "blocking": true,
+        "classification": "needs_manual_review",
+        "effective_status": "needs_manual_review",
+        "endpoint": "starting_grid",
+        "missing_required_columns": [],
+        "raw_status": "needs_manual_review",
+        "reason": "required_source_needs_manual_review",
+        "role": "required",
+        "rows": 22
+      },
+      "openf1_stints": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "optional_observed",
+        "effective_status": "clean",
+        "endpoint": "stints",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "optional_source_observed",
+        "role": "optional_context",
+        "rows": 58
+      },
+      "openf1_weather": {
+        "anomalies": [],
+        "blocking": false,
+        "classification": "critical_clean",
+        "effective_status": "clean",
+        "endpoint": "weather",
+        "missing_required_columns": [],
+        "raw_status": "clean",
+        "reason": "required_source_clean",
+        "role": "required",
+        "rows": 151
+      }
+    },
+    "promotion_allowed": false,
+    "readiness_quality": "blocked_manual_review_required_source",
+    "schema_version": "source_readiness_aggregation_v2",
+    "session_family": "race",
+    "source_effective_statuses": {
+      "openf1_drivers": "clean",
+      "openf1_intervals": "clean",
+      "openf1_laps": "clean",
+      "openf1_pit": "clean",
+      "openf1_position": "clean",
+      "openf1_race_control": "clean",
+      "openf1_session_result": "clean",
+      "openf1_sessions": "clean",
+      "openf1_starting_grid": "needs_manual_review",
+      "openf1_stints": "clean",
+      "openf1_weather": "clean"
+    }
+  },
+  "readiness_delta": {
+    "current_score": 0.2,
+    "current_status": "needs_manual_review",
+    "delta": 0.2,
+    "previous_score": 0.0,
+    "previous_status": null
+  },
+  "readiness_quality": "blocked_manual_review_required_source",
+  "run_id": "20261206T175054396618Z",
+  "schema_version": "session_readiness_manifest_v1",
+  "session": {
+    "date_end": "2026-12-06T15:00:00+00:00",
+    "date_start": "2026-12-06T13:00:00+00:00",
+    "gate": "race_result",
+    "meeting_key": 1302,
+    "session_key": 11436,
+    "session_name": "Race",
+    "session_type": "Race"
+  },
+  "session_catalog_custody": {
+    "observed_at_utc": "2026-12-06T17:51:56.341785Z",
+    "original_response_bytes_retained": true,
+    "path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/session_catalog_response.bin",
+    "sha256": "f76bc38e3326eec1d43b5108e323dc197f1b690cd9e505c47210414de819e61b"
+  },
+  "session_schedule_sha256": "db52844fa1e6f271954e830c85961cd22461f5e7f039d47986f3c5e19ba5b30a",
+  "session_schedule_snapshot": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/session_schedule_snapshot.json",
+  "source_needs_manual_review": true,
+  "sources": {
+    "openf1_drivers": {
+      "anomalies": [],
+      "columns": [
+        "broadcast_name",
+        "country_code",
+        "driver_number",
+        "first_name",
+        "full_name",
+        "headshot_url",
+        "last_name",
+        "meeting_key",
+        "name_acronym",
+        "session_key",
+        "team_colour",
+        "team_name"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_drivers.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "drivers",
+      "fetch": {
+        "bytes": 9024,
+        "observed_at_utc": "2026-12-06T17:51:56.793013Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/drivers?session_key=11436",
+        "sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_drivers.json",
+      "json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:51:56.793013Z",
+      "original_response_bytes_retained": true,
+      "rows": 22,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_intervals": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "gap_to_leader",
+        "interval",
+        "meeting_key",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_intervals.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "intervals",
+      "fetch": {
+        "bytes": 3711321,
+        "observed_at_utc": "2026-12-06T17:52:00.639460Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/intervals?session_key=11436",
+        "sha256": "957a7c6c234cb8ec8e0f13d066d63532466408fb5ef5cfb437472f46e01c1f1c",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_intervals.json",
+      "json_sha256": "957a7c6c234cb8ec8e0f13d066d63532466408fb5ef5cfb437472f46e01c1f1c",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:00.639460Z",
+      "original_response_bytes_retained": true,
+      "rows": 26151,
+      "status": "clean",
+      "timestamp_rows": 26151
+    },
+    "openf1_laps": {
+      "anomalies": [],
+      "columns": [
+        "date_start",
+        "driver_number",
+        "duration_sector_1",
+        "duration_sector_2",
+        "duration_sector_3",
+        "i1_speed",
+        "i2_speed",
+        "is_pit_out_lap",
+        "lap_duration",
+        "lap_number",
+        "meeting_key",
+        "segments_sector_1",
+        "segments_sector_2",
+        "segments_sector_3",
+        "session_key",
+        "st_speed"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_laps.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "laps",
+      "fetch": {
+        "bytes": 551656,
+        "observed_at_utc": "2026-12-06T17:51:58.099420Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/laps?session_key=11436",
+        "sha256": "f8d7655018168536dd0f6840aa1c50f8d6628c4e48f6b48d3fcc4eb204fc5d85",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_laps.json",
+      "json_sha256": "f8d7655018168536dd0f6840aa1c50f8d6628c4e48f6b48d3fcc4eb204fc5d85",
+      "max_lap_number": 58.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:51:58.099420Z",
+      "original_response_bytes_retained": true,
+      "rows": 1157,
+      "status": "clean",
+      "timestamp_rows": 1136
+    },
+    "openf1_pit": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "lane_duration",
+        "lap_number",
+        "meeting_key",
+        "pit_duration",
+        "session_key",
+        "stop_duration"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_pit.csv",
+      "driver_count": 20,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "pit",
+      "fetch": {
+        "bytes": 6572,
+        "observed_at_utc": "2026-12-06T17:52:02.084245Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/pit?session_key=11436",
+        "sha256": "bc711c473dffdb0640e2967e507967d4cc0f7c688602bd2144aa432cc9e410af",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_pit.json",
+      "json_sha256": "bc711c473dffdb0640e2967e507967d4cc0f7c688602bd2144aa432cc9e410af",
+      "max_lap_number": 42.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:02.084245Z",
+      "original_response_bytes_retained": true,
+      "rows": 36,
+      "status": "clean",
+      "timestamp_rows": 36
+    },
+    "openf1_position": {
+      "anomalies": [],
+      "columns": [
+        "date",
+        "driver_number",
+        "meeting_key",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_position.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "position",
+      "fetch": {
+        "bytes": 69806,
+        "observed_at_utc": "2026-12-06T17:52:01.634460Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/position?session_key=11436",
+        "sha256": "c313bb6d0c96904693ad620acccce4da6bab3569252aab229027d2981a92fd3a",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_position.json",
+      "json_sha256": "c313bb6d0c96904693ad620acccce4da6bab3569252aab229027d2981a92fd3a",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:01.634460Z",
+      "original_response_bytes_retained": true,
+      "rows": 605,
+      "status": "clean",
+      "timestamp_rows": 605
+    },
+    "openf1_race_control": {
+      "anomalies": [],
+      "columns": [
+        "category",
+        "date",
+        "driver_number",
+        "flag",
+        "lap_number",
+        "meeting_key",
+        "message",
+        "qualifying_phase",
+        "scope",
+        "sector",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_race_control.csv",
+      "driver_count": 11,
+      "duplicate_rows": 0,
+      "endpoint": "race_control",
+      "fetch": {
+        "bytes": 43369,
+        "observed_at_utc": "2026-12-06T17:52:03.436291Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/race_control?session_key=11436",
+        "sha256": "dc73eee7f86ff53de002f2724f6e0d3f57d90eccd4abb71f4ba27fa386244358",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_race_control.json",
+      "json_sha256": "dc73eee7f86ff53de002f2724f6e0d3f57d90eccd4abb71f4ba27fa386244358",
+      "max_lap_number": 58.0,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:03.436291Z",
+      "original_response_bytes_retained": true,
+      "rows": 163,
+      "status": "clean",
+      "timestamp_rows": 163
+    },
+    "openf1_session_result": {
+      "anomalies": [],
+      "columns": [
+        "dnf",
+        "dns",
+        "driver_number",
+        "dsq",
+        "duration",
+        "gap_to_leader",
+        "meeting_key",
+        "number_of_laps",
+        "points",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_session_result.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "session_result",
+      "fetch": {
+        "bytes": 4045,
+        "observed_at_utc": "2026-12-06T17:52:04.557473Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/session_result?session_key=11436",
+        "sha256": "e977805c9990579ebef9b7b42f7b8c860c5d4cdcb863e31c3791ecfd70f53d4e",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_session_result.json",
+      "json_sha256": "e977805c9990579ebef9b7b42f7b8c860c5d4cdcb863e31c3791ecfd70f53d4e",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:04.557473Z",
+      "original_response_bytes_retained": true,
+      "rows": 22,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_sessions": {
+      "anomalies": [],
+      "columns": [
+        "circuit_key",
+        "circuit_short_name",
+        "country_code",
+        "country_key",
+        "country_name",
+        "date_end",
+        "date_start",
+        "gmt_offset",
+        "is_cancelled",
+        "location",
+        "meeting_key",
+        "session_key",
+        "session_name",
+        "session_type",
+        "year"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_sessions.csv",
+      "driver_count": 0,
+      "duplicate_rows": 0,
+      "endpoint": "sessions",
+      "fetch": {
+        "bytes": 411,
+        "ok": true,
+        "source": "sessions_prefetch"
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_sessions.json",
+      "json_sha256": "a122542dca3dc09c0ee2bcb9b3ef1706a8c8d24fca78a2d4ab78093700714267",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:51:56.341785Z",
+      "original_response_bytes_retained": true,
+      "rows": 1,
+      "status": "clean",
+      "timestamp_rows": 1
+    },
+    "openf1_starting_grid": {
+      "anomalies": [
+        "fia_final_grid_unverified"
+      ],
+      "columns": [
+        "driver_number",
+        "lap_duration",
+        "meeting_key",
+        "position",
+        "session_key"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_starting_grid.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "starting_grid",
+      "fetch": {
+        "bytes": 2093,
+        "observed_at_utc": "2026-12-06T17:52:05.477123Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/starting_grid?session_key=11432",
+        "sha256": "19e5b997b86b12bb20183b6b7675bf1b94a5ec32504cabae2c458269dd61548b",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_starting_grid.json",
+      "json_sha256": "19e5b997b86b12bb20183b6b7675bf1b94a5ec32504cabae2c458269dd61548b",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:05.477123Z",
+      "original_response_bytes_retained": true,
+      "provenance": {
+        "changed_since_prior_target_snapshot": null,
+        "changed_since_qualifying_snapshot": false,
+        "direct_target_fetch": {
+          "_response_hex": "7b2264657461696c223a224e6f20726573756c747320666f756e642e227d",
+          "bytes": 30,
+          "error": "HOLD_PROVIDER_HTTP_404",
+          "observed_at_utc": "2026-12-06T17:52:05.030163Z",
+          "ok": false,
+          "request_url": "https://api.openf1.org/v1/starting_grid?session_key=11436",
+          "sha256": "79e458c7f1cd32213fb418a50acca1646db353c29a8775154e0fbf8bc6ebd79d",
+          "status_code": 404
+        },
+        "forecast_as_of_eligible": false,
+        "meeting_key": 1302,
+        "observed_at_utc": "2026-12-06T17:52:05.477123Z",
+        "observed_before_target_start": false,
+        "official_final_grid_verified": false,
+        "openf1_row_status": "clean",
+        "prior_qualifying_snapshot_sha256": "19e5b997b86b12bb20183b6b7675bf1b94a5ec32504cabae2c458269dd61548b",
+        "prior_target_snapshot_sha256": null,
+        "resolution": "unique_same_meeting_qualifying_before_target",
+        "source_session_key": 11432,
+        "source_session_name": "Qualifying",
+        "target_session_key": 11436
+      },
+      "rows": 22,
+      "status": "needs_manual_review",
+      "timestamp_rows": 0
+    },
+    "openf1_stints": {
+      "anomalies": [],
+      "columns": [
+        "compound",
+        "driver_number",
+        "lap_end",
+        "lap_start",
+        "meeting_key",
+        "session_key",
+        "stint_number",
+        "tyre_age_at_start"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_stints.csv",
+      "driver_count": 22,
+      "driver_custody": {
+        "issues": [],
+        "official_entry_list_verified": false,
+        "roster_json_sha256": "093e27ccad54abec12fb0a60e3f75bab43d89d0e268865c5e57a0d604251d702",
+        "roster_source": "openf1_drivers",
+        "supplied_roster_verified": true
+      },
+      "duplicate_rows": 0,
+      "endpoint": "stints",
+      "fetch": {
+        "bytes": 8403,
+        "observed_at_utc": "2026-12-06T17:52:02.701774Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/stints?session_key=11436",
+        "sha256": "2baafb6881df7bb67e68b3e23a83e793aee074d7edc9553c02c0c41711de57a0",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_stints.json",
+      "json_sha256": "2baafb6881df7bb67e68b3e23a83e793aee074d7edc9553c02c0c41711de57a0",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:02.701774Z",
+      "original_response_bytes_retained": true,
+      "rows": 58,
+      "status": "clean",
+      "timestamp_rows": 0
+    },
+    "openf1_weather": {
+      "anomalies": [],
+      "columns": [
+        "air_temperature",
+        "date",
+        "humidity",
+        "meeting_key",
+        "pressure",
+        "rainfall",
+        "session_key",
+        "track_temperature",
+        "wind_direction",
+        "wind_speed"
+      ],
+      "csv_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_weather.csv",
+      "driver_count": 0,
+      "duplicate_rows": 0,
+      "endpoint": "weather",
+      "fetch": {
+        "bytes": 32614,
+        "observed_at_utc": "2026-12-06T17:52:04.069926Z",
+        "ok": true,
+        "request_url": "https://api.openf1.org/v1/weather?session_key=11436",
+        "sha256": "a2368a1f3eca969df2cea1e671b2920d715c94a00762ab43c7bfa48f2a897d4c",
+        "status_code": 200
+      },
+      "json_path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/raw/openf1_weather.json",
+      "json_sha256": "a2368a1f3eca969df2cea1e671b2920d715c94a00762ab43c7bfa48f2a897d4c",
+      "max_lap_number": null,
+      "missing_required_columns": [],
+      "observed_at_utc": "2026-12-06T17:52:04.069926Z",
+      "original_response_bytes_retained": true,
+      "rows": 151,
+      "status": "clean",
+      "timestamp_rows": 151
+    }
+  },
+  "stable_engine_modified": false,
+  "validation_summary": {
+    "clean_sources": 10,
+    "conflicting_sources": 0,
+    "late_sources": 0,
+    "manual_review_sources": 1,
+    "partial_sources": 0
+  },
+  "workbook_kpi_update": {
+    "canonical_workbook_modified": false,
+    "mode": "sandbox_artifact",
+    "path": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.json"
+  }
+}
