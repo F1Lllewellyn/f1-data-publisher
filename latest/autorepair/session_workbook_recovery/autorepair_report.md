@@ -8,8 +8,8 @@ Pass
 
 - Sandbox branch/layer: `Engine_2026-06-11_SANDBOX_AutoRepairOrchestrator`
 - Repair domain: `session_workbook_recovery`
-- Run ID: `20261206T103752Z`
-- Created UTC: `2026-12-06T10:37:55.235665+00:00`
+- Run ID: `20261206T185333Z`
+- Created UTC: `2026-12-06T18:53:35.520741+00:00`
 
 ## What it did
 
@@ -21,7 +21,7 @@ Pass
 - Repair attempted: `False`
 - Repair succeeded: `False`
 - Final workbook status: `refresh_applied`
-- Final workbook source status: `clean`
+- Final workbook source status: `needs_manual_review`
 
 ## Warnings
 
