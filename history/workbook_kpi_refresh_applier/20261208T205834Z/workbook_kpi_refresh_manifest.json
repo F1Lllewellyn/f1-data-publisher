@@ -1,0 +1,80 @@
+{
+  "authority_fingerprints": {
+    "latest/combined_source_manifest.json": "8371496297f07253f4d522570a42e2e1ca383b80d1af9fd01b511c597622dcbf",
+    "latest/data_readiness.json": "219ef9e7e5c85907d411cb6d5c70f1d0ff88d02043a988fbb9303d00ccdca60e",
+    "latest/latest_manifest.json": "70a560f8a8c01f5dd8c34edac45f815847d54c4fe7cd27b8c2533eb140815810",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/forecast_bundle_ledger_snapshot.json": "6185f781b2a5a8d29c7fbce57167a6d8df51204661430f038adbbe6b7193b17a",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/sandbox_workbook_update_plan.json": "50c006def42f16ec8d1759b8d335393fb1c46783ee20b6541bc45d885f0fca94",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/source_readiness_manifest.json": "5fafcddf6745fab9742fdd694f5e9cee8d423948f5051cee0d9a77e521c91dba",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.csv": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.json": "e4929e66d2265d8adb89ff155deae1484e8fc7147ade60160d01431eed7f8951"
+  },
+  "commit_allowed": true,
+  "created_utc": "2026-12-08T20:58:34.277762+00:00",
+  "diagnostic_publish_allowed": true,
+  "downstream_eligible": false,
+  "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+  "governance": {
+    "canonical_workbook_overwrite": false,
+    "delete_authority": false,
+    "promotion_allowed": false,
+    "stable_engine": "Engine_2026-06-07_STABLE",
+    "stable_engine_modified": false
+  },
+  "material_change": true,
+  "meeting_key": 1302,
+  "outputs": [
+    {
+      "bytes": 1026,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/sandbox_workbook_update_plan_applied.json",
+      "sha256": "353f9d4cbd4b7b09f221159afd7fd3abdac86b011d06583cd5d37dccbdf1c569"
+    },
+    {
+      "bytes": 414,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/refreshed_workbook_kpi_readiness.csv",
+      "sha256": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7"
+    },
+    {
+      "bytes": 11184,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261208T205834Z.xlsx",
+      "sha256": "15f82bc72ee7835b417cbd77ce07e09b4990bc7cc488873c5a588fc9a972584d"
+    },
+    {
+      "bytes": 868,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/upstream_latest_manifest_snapshot.json",
+      "sha256": "7c5ec133ceff096221e8b60847c0052546cd11213f5459e58a651d45f8a4e352"
+    },
+    {
+      "bytes": 1613,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/upstream_data_readiness_snapshot.json",
+      "sha256": "17029f422e7b01def0b9d0932b377c11807030af96138df7f5d42cc4afbd11eb"
+    },
+    {
+      "bytes": 753,
+      "path": "history/workbook_kpi_refresh_applier/20261208T205834Z/upstream_combined_source_manifest_snapshot.json",
+      "sha256": "4863d8a3aa183c4e23e12562920a96f68d9c91592432f19652d865432061969f"
+    }
+  ],
+  "readiness_quality": "blocked_manual_review_required_source",
+  "run_id": "20261208T205834Z",
+  "session_key": 11436,
+  "session_name": "Race",
+  "session_type": "Race",
+  "source_artifacts": [
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/sandbox_workbook_update_plan.json",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.json",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/forecast_bundle_ledger_snapshot.json"
+  ],
+  "source_manifest_pointer": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/source_readiness_manifest.json",
+  "source_processor_root": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436",
+  "source_status": "needs_manual_review",
+  "warnings": [
+    "diagnostic_only_source_status=needs_manual_review",
+    "readiness_requires_manual_review",
+    "readiness_blocking_issues",
+    "required_source_evidence_unverified",
+    "required_source_status_needs_manual_review",
+    "readiness_quality_blocked_manual_review_required_source"
+  ]
+}

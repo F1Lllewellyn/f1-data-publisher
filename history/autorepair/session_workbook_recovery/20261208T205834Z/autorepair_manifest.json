@@ -1,0 +1,28 @@
+{
+  "commit_allowed": true,
+  "created_utc": "2026-12-08T20:58:35.142673+00:00",
+  "outputs": [
+    {
+      "bytes": 13110,
+      "path": "history/autorepair/session_workbook_recovery/20261208T205834Z/autorepair_status.json",
+      "sha256": "fedf1d1ce455ffc8c832d037450e31a0426f1351c6257d8d096a033b46311c2a"
+    },
+    {
+      "bytes": 1039,
+      "path": "history/autorepair/session_workbook_recovery/20261208T205834Z/autorepair_report.md",
+      "sha256": "16cdb32c8723d306135e0f4d3450cb484de5ea01a318355542bbfa2a3ea32ac6"
+    },
+    {
+      "bytes": 13110,
+      "path": "latest/autorepair/session_workbook_recovery/autorepair_status.json",
+      "sha256": "fedf1d1ce455ffc8c832d037450e31a0426f1351c6257d8d096a033b46311c2a"
+    },
+    {
+      "bytes": 1039,
+      "path": "latest/autorepair/session_workbook_recovery/autorepair_report.md",
+      "sha256": "16cdb32c8723d306135e0f4d3450cb484de5ea01a318355542bbfa2a3ea32ac6"
+    }
+  ],
+  "run_id": "20261208T205834Z",
+  "sandbox_only": true
+}
