@@ -1,0 +1,12 @@
+endpoint,status,rows,driver_count,max_lap_number
+openf1_sessions,clean,1,0,
+openf1_drivers,clean,22,22,
+openf1_laps,clean,1157,22,58.0
+openf1_intervals,clean,26151,22,
+openf1_position,clean,605,22,
+openf1_pit,clean,36,20,42.0
+openf1_stints,clean,58,22,
+openf1_race_control,clean,163,11,58.0
+openf1_weather,clean,151,0,
+openf1_session_result,clean,22,22,
+openf1_starting_grid,needs_manual_review,22,22,
