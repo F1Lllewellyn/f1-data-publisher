@@ -1,0 +1,67 @@
+{
+  "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+  "forecast_state_changed": false,
+  "material_readiness_improved": true,
+  "needs_manual_review": true,
+  "overall_status": "needs_manual_review",
+  "race_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
+  "readiness_quality": "blocked_manual_review_required_source",
+  "schema_version": "data_readiness_v2_session_processor",
+  "session": {
+    "date_end": "2026-12-06T15:00:00+00:00",
+    "date_start": "2026-12-06T13:00:00+00:00",
+    "gate": "race_result",
+    "meeting_key": 1302,
+    "session_key": 11436,
+    "session_name": "Race",
+    "session_type": "Race"
+  },
+  "source_needs_manual_review": true,
+  "sources": {
+    "openf1_drivers": {
+      "rows": 22,
+      "status": "clean"
+    },
+    "openf1_intervals": {
+      "rows": 26151,
+      "status": "clean"
+    },
+    "openf1_laps": {
+      "rows": 1157,
+      "status": "clean"
+    },
+    "openf1_pit": {
+      "rows": 36,
+      "status": "clean"
+    },
+    "openf1_position": {
+      "rows": 605,
+      "status": "clean"
+    },
+    "openf1_race_control": {
+      "rows": 163,
+      "status": "clean"
+    },
+    "openf1_session_result": {
+      "rows": 22,
+      "status": "clean"
+    },
+    "openf1_sessions": {
+      "rows": 1,
+      "status": "clean"
+    },
+    "openf1_starting_grid": {
+      "rows": 22,
+      "status": "needs_manual_review"
+    },
+    "openf1_stints": {
+      "rows": 58,
+      "status": "clean"
+    },
+    "openf1_weather": {
+      "rows": 151,
+      "status": "clean"
+    }
+  },
+  "updated_utc": "2026-12-06T17:52:05.508639Z"
+}
