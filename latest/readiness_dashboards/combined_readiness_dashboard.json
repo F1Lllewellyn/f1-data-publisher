@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T01:40:10Z",
+  "generated_at_utc": "2026-12-11T17:12:38Z",
   "status": "dashboard_refreshed",
   "source_status": "needs_manual_review",
   "source_backed": false,
@@ -25,12 +25,12 @@
     "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/source_readiness_manifest.json": "5fafcddf6745fab9742fdd694f5e9cee8d423948f5051cee0d9a77e521c91dba",
     "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.csv": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7",
     "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.json": "e4929e66d2265d8adb89ff155deae1484e8fc7147ade60160d01431eed7f8951",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/sandbox_workbook_update_plan_applied.json": "353f9d4cbd4b7b09f221159afd7fd3abdac86b011d06583cd5d37dccbdf1c569",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/refreshed_workbook_kpi_readiness.csv": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261210T201055Z.xlsx": "4fecdd34f0a691254f938e8fa773dcb19204342c9e8eaa00a454d338876c1fe7",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/upstream_latest_manifest_snapshot.json": "7c5ec133ceff096221e8b60847c0052546cd11213f5459e58a651d45f8a4e352",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/upstream_data_readiness_snapshot.json": "17029f422e7b01def0b9d0932b377c11807030af96138df7f5d42cc4afbd11eb",
-    "history/workbook_kpi_refresh_applier/20261210T201055Z/upstream_combined_source_manifest_snapshot.json": "4863d8a3aa183c4e23e12562920a96f68d9c91592432f19652d865432061969f"
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/sandbox_workbook_update_plan_applied.json": "353f9d4cbd4b7b09f221159afd7fd3abdac86b011d06583cd5d37dccbdf1c569",
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/refreshed_workbook_kpi_readiness.csv": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7",
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261211T101311Z.xlsx": "171b4b505dfc63c95d8fa017cee0384d55e6d3027451ac3c447e6f09ce767e0a",
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_latest_manifest_snapshot.json": "7c5ec133ceff096221e8b60847c0052546cd11213f5459e58a651d45f8a4e352",
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_data_readiness_snapshot.json": "17029f422e7b01def0b9d0932b377c11807030af96138df7f5d42cc4afbd11eb",
+    "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_combined_source_manifest_snapshot.json": "4863d8a3aa183c4e23e12562920a96f68d9c91592432f19652d865432061969f"
   },
   "readiness_reasons": [
     "required_source_status_needs_manual_review",
@@ -46,7 +46,7 @@
   "session_schedule_verified": true,
   "event_name": "United Arab Emirates - Yas Marina - Yas Marina Circuit",
   "session_name": "Race",
-  "workbook_artifact": "history/workbook_kpi_refresh_applier/20261210T201055Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261210T201055Z.xlsx",
+  "workbook_artifact": "history/workbook_kpi_refresh_applier/20261211T101311Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261211T101311Z.xlsx",
   "workbook_manifest": "latest/workbook_kpi_refresh_applier/workbook_kpi_refresh_manifest.json",
   "session_manifest": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/source_readiness_manifest.json",
   "autorepair_report": null,
