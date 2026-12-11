@@ -1,0 +1,15 @@
+{
+  "canonical_workbook_modified": false,
+  "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
+  "latest_session_data_processor_manifest": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/source_readiness_manifest.json",
+  "overall_status": "needs_manual_review",
+  "producer": "session_data_processor_loop_v1",
+  "promotion_allowed": false,
+  "schema_version": "latest_manifest_v2_session_processor",
+  "session_key": 11436,
+  "session_name": "Race",
+  "session_schedule_sha256": "db52844fa1e6f271954e830c85961cd22461f5e7f039d47986f3c5e19ba5b30a",
+  "session_schedule_snapshot": "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/session_schedule_snapshot.json",
+  "stable_engine_modified": false,
+  "updated_utc": "2026-12-06T17:52:05.508453Z"
+}
