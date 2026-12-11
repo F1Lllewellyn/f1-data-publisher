@@ -10,7 +10,7 @@
     "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/race_11436/workbook_kpi_readiness.json": "e4929e66d2265d8adb89ff155deae1484e8fc7147ade60160d01431eed7f8951"
   },
   "commit_allowed": true,
-  "created_utc": "2026-12-11T10:13:11.769198+00:00",
+  "created_utc": "2026-12-11T18:04:51.945282+00:00",
   "diagnostic_publish_allowed": true,
   "downstream_eligible": false,
   "event_id": "2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit",
@@ -26,37 +26,37 @@
   "outputs": [
     {
       "bytes": 1026,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/sandbox_workbook_update_plan_applied.json",
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/sandbox_workbook_update_plan_applied.json",
       "sha256": "353f9d4cbd4b7b09f221159afd7fd3abdac86b011d06583cd5d37dccbdf1c569"
     },
     {
       "bytes": 414,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/refreshed_workbook_kpi_readiness.csv",
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/refreshed_workbook_kpi_readiness.csv",
       "sha256": "3baf678f7f73aaeed6596867825d94039848033f993c3c5cc1e26af922c0e8e7"
     },
     {
-      "bytes": 11182,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261211T101311Z.xlsx",
-      "sha256": "171b4b505dfc63c95d8fa017cee0384d55e6d3027451ac3c447e6f09ce767e0a"
+      "bytes": 11184,
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261211T180451Z.xlsx",
+      "sha256": "803a8334096f906e9313c649ffbb0fc7d3b9fd52c19f72409b78e5f3a9b7ecb4"
     },
     {
       "bytes": 868,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_latest_manifest_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/upstream_latest_manifest_snapshot.json",
       "sha256": "7c5ec133ceff096221e8b60847c0052546cd11213f5459e58a651d45f8a4e352"
     },
     {
       "bytes": 1613,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_data_readiness_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/upstream_data_readiness_snapshot.json",
       "sha256": "17029f422e7b01def0b9d0932b377c11807030af96138df7f5d42cc4afbd11eb"
     },
     {
       "bytes": 753,
-      "path": "history/workbook_kpi_refresh_applier/20261211T101311Z/upstream_combined_source_manifest_snapshot.json",
+      "path": "history/workbook_kpi_refresh_applier/20261211T180451Z/upstream_combined_source_manifest_snapshot.json",
       "sha256": "4863d8a3aa183c4e23e12562920a96f68d9c91592432f19652d865432061969f"
     }
   ],
   "readiness_quality": "blocked_manual_review_required_source",
-  "run_id": "20261211T101311Z",
+  "run_id": "20261211T180451Z",
   "session_key": 11436,
   "session_name": "Race",
   "session_type": "Race",
