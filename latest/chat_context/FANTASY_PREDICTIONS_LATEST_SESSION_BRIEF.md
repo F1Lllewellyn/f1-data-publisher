@@ -1,6 +1,6 @@
 # Fantasy Predictions Latest Session Brief
 
-Generated UTC: 2026-12-10T08:17:24Z
+Generated UTC: 2026-12-11T01:40:10Z
 Event: United Arab Emirates - Yas Marina - Yas Marina Circuit
 Session: Race
 Source status: needs_manual_review
