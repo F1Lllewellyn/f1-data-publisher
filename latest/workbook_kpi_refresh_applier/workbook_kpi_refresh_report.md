@@ -6,8 +6,8 @@ Pass with warnings
 
 ## Run
 
-- Run ID: `20261213T013549Z`
-- Created UTC: `2026-12-13T01:35:49.241475+00:00`
+- Run ID: `20261213T074454Z`
+- Created UTC: `2026-12-13T07:44:54.917604+00:00`
 - Source status: `needs_manual_review`
 - Readiness quality: `blocked_manual_review_required_source`
 - Material change: `True`
@@ -25,12 +25,12 @@ Pass with warnings
 
 ## Outputs
 
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/sandbox_workbook_update_plan_applied.json` (353f9d4cbd4b...)
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/refreshed_workbook_kpi_readiness.csv` (3baf678f7f73...)
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261213T013549Z.xlsx` (4c75590b1091...)
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/upstream_latest_manifest_snapshot.json` (7c5ec133ceff...)
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/upstream_data_readiness_snapshot.json` (17029f422e7b...)
-- `history/workbook_kpi_refresh_applier/20261213T013549Z/upstream_combined_source_manifest_snapshot.json` (4863d8a3aa18...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/sandbox_workbook_update_plan_applied.json` (353f9d4cbd4b...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/refreshed_workbook_kpi_readiness.csv` (3baf678f7f73...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/F1_Workbook_KPI_SANDBOX_Refresh_United_Arab_Emirates_-_Yas_Marina_-_Yas_Marina_Circuit_Race_20261213T074454Z.xlsx` (b1177b1c57e1...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/upstream_latest_manifest_snapshot.json` (7c5ec133ceff...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/upstream_data_readiness_snapshot.json` (17029f422e7b...)
+- `history/workbook_kpi_refresh_applier/20261213T074454Z/upstream_combined_source_manifest_snapshot.json` (4863d8a3aa18...)
 
 ## Governance
 
