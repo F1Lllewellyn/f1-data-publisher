@@ -1,0 +1,32 @@
+{
+  "status": "no_action",
+  "reason": "no_driver_session_summary_csv_with_required_schema",
+  "searched_root": ".",
+  "candidate_count": 4652,
+  "candidate_examples": [
+    "latest/session_data_processor/2026_1299_brazil_s_o_paulo_interlagos/practice_3_11407/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1299_brazil_s_o_paulo_interlagos/practice_2_11406/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1299_brazil_s_o_paulo_interlagos/race_11412/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1299_brazil_s_o_paulo_interlagos/qualifying_11408/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1299_brazil_s_o_paulo_interlagos/practice_1_11405/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1294_spain_madrid_madring/practice_1_11362/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1294_spain_madrid_madring/practice_2_11363/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1294_spain_madrid_madring/race_11369/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1294_spain_madrid_madring/qualifying_11365/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1294_spain_madrid_madring/practice_3_11364/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/practice_2_11422/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/qualifying_11424/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1301_qatar_lusail_lusail/race_11428/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1298_mexico_mexico_city_mexico_city/qualifying_11400/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1298_mexico_mexico_city_mexico_city/practice_2_11398/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1298_mexico_mexico_city_mexico_city/race_11404/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1298_mexico_mexico_city_mexico_city/practice_3_11399/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1298_mexico_mexico_city_mexico_city/practice_1_11397/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/practice_2_11430/workbook_kpi_readiness.csv",
+    "latest/session_data_processor/2026_1302_united_arab_emirates_yas_marina_yas_marina_circuit/qualifying_11432/workbook_kpi_readiness.csv"
+  ],
+  "stable_engine_modified": false,
+  "canonical_workbook_overwrite": false,
+  "promotion_allowed": false,
+  "created_utc": "2026-12-14T08:25:16.978713+00:00"
+}
