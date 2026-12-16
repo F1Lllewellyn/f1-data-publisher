@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       deferred: ${{ steps.extract.outputs.deferred }}
+      partial: ${{ steps.extract.outputs.partial }}
 
     steps:
       - name: Checkout repo
@@ -44,6 +45,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install requests pandas pyarrow tqdm python-dateutil numpy tabulate
+
+      - name: Restore previous resumable raw checkpoint
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u)" -ge 4 ]; then exit 0; fi
+          python scripts/openf1/openf1_restore_checkpoint.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --artifact-name "${CHECKPOINT_ARTIFACT}-${YEAR}-resume" \
+            --output-dir "$OUTPUT_DIR"
 
       - name: Extract and build checkpoint with live-session defer guard
         id: extract
@@ -63,12 +75,21 @@ jobs:
             --mode "$MODE" \
             --fetch-mode "$FETCH_MODE" \
             --output-dir "$OUTPUT_DIR" \
+            --latest-meeting-only \
             --request-sleep 0.35 \
             --warning-threshold 0.80 \
-            --strict-threshold 0.90 2>&1 | tee "$LOG"
+            --strict-threshold 0.90 \
+            --max-collection-minutes 18 2>&1 | tee "$LOG"
           status=${PIPESTATUS[0]}
           if [ "$status" -eq 0 ]; then
             echo "deferred=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$status" -eq 75 ]; then
+            # Own run budget exhausted after saving new cells: resumable, not complete.
+            echo "deferred=false" >> "$GITHUB_OUTPUT"
+            echo "partial=true" >> "$GITHUB_OUTPUT"
+            echo 'PARTIAL_CHECKPOINT_BUDGET_DEFERRED: progress saved; next run resumes; validation skipped' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           python scripts/ops/f1_openf1_live_restriction_guard_v27.py \
@@ -84,6 +105,15 @@ jobs:
           fi
           echo "deferred=false" >> "$GITHUB_OUTPUT"
           exit "$status"
+
+      - name: Upload resumable raw checkpoint for the next run
+        uses: actions/upload-artifact@v6
+        if: ${{ always() && steps.extract.outputs.deferred != 'true' && github.ref == 'refs/heads/main' }}
+        with:
+          name: ${{ env.CHECKPOINT_ARTIFACT }}-${{ env.YEAR }}-resume
+          path: ${{ env.OUTPUT_DIR }}/raw/
+          retention-days: 60
+          if-no-files-found: ignore
 
       - name: Upload extraction checkpoint artifact
         uses: actions/upload-artifact@v6
@@ -108,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     needs: extract_and_checkpoint
-    if: ${{ needs.extract_and_checkpoint.outputs.deferred != 'true' }}
+    if: ${{ needs.extract_and_checkpoint.outputs.deferred != 'true' && needs.extract_and_checkpoint.outputs.partial != 'true' }}
 
     steps:
       - name: Checkout repo
