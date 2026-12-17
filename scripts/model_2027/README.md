@@ -8,9 +8,20 @@ wired into live forecast publishing, and nothing touches
 - Rev 4 factor split (HA-2026-12-17-008), approved by Matt, DR-2026-12-17-010.
 - Matt, 2026-12-17 02:33 UTC, on Codex finding C1: 2026 rounds 12-23 stay
   **sealed** from all fitting and selection. They are run once, at the
-  pre-registered point, and reported as a **diagnostic only**. Locked 2027
-  races are the only confirmatory evidence. The harness refuses sealed rounds
-  unless the exact one-shot token in `model2027_data_v1.py` is passed.
+  pre-registered point, and reported as a **diagnostic only**, labelled
+  `SEALED_DIAGNOSTIC_POST_SELECTION_CONTAMINATED`. Locked 2027 races are the
+  only confirmatory evidence.
+- Sealed rounds never enter any fit, prior or feature history, including
+  when a later sealed round is the target (`available_before` and
+  `quali_history_before` exclude them; `assert_no_sealed` guards every fit).
+  For a sealed target the models are therefore frozen at round 11, and the
+  pre-weekend order comes from the last open round.
+- Running the diagnostic needs the token **and** a committed
+  `data/model_2027/sealed_diagnostic/FREEZE_v1.json` (exact code commit,
+  snapshot hashes, model, rounds, release point) that the run must match.
+  The run claims `RECEIPT_v1.json` with exclusive create, refuses a second
+  run and refuses to overwrite output. Neither file exists yet: the
+  diagnostic is not authorised.
 - Development set: static years 2022-2025 plus 2026 rounds 1-11, rolling origin.
 - Pre-registered challenger layer order (rev 1 P3): team pace, power-unit
   reliability, teammate gap, track-type affinity. A layer stays only if the
@@ -33,6 +44,14 @@ wired into live forecast publishing, and nothing touches
 | Season race-points order | pre_weekend, post_fp3 | derived from the above | Yes | Yes |
 | Previous season final standings | pre_weekend round 1 fallback | Jolpica driverStandings | Yes | Yes |
 | Past results for fitting beta and p_dnf | all | Jolpica results | Only races with result + 24 h <= gate are used (checked fail-closed) | Yes |
+
+Every retrospective output carries `evidence_class: RETROSPECTIVE_RECONSTRUCTION`
+and the availability assumptions below in its metadata. None of these gates is
+demonstrated as-of: there are no contemporaneous receipts.
+
+Scoring fails closed: a forecast must cover exactly the event roster, once per
+driver. A mismatch is counted as a failed opportunity in the denominator
+(`n_opportunities`, `n_failed`), never partially scored.
 
 Known limitations, disclosed:
 - The entrant roster is taken from the official result, so a driver withdrawn

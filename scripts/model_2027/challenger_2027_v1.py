@@ -11,7 +11,7 @@ import random
 import statistics
 
 import baseline_2027_grid_v1 as base
-from model2027_data_v1 import available_before
+from model2027_data_v1 import assert_no_sealed, available_before, quali_history_before
 
 MODEL_ID = "Challenger_2027_v1"
 ENGINE_LANE = "challenger_2027"
@@ -49,8 +49,11 @@ class Practice:
     """Frozen OpenF1 practice snapshot, hash-checked, mapped to Jolpica events."""
 
     def __init__(self, path):
-        with open(os.path.join(path, "OPENF1_MANIFEST.json")) as f:
-            man = json.load(f)
+        with open(os.path.join(path, "OPENF1_MANIFEST.json"), "rb") as f:
+            raw_man = f.read()
+        man = json.loads(raw_man)
+        self.manifest_sha256 = hashlib.sha256(raw_man).hexdigest()
+        self.files_sha256 = {k: v["sha256"] for k, v in man["files"].items()}
         self.sessions = []
         for name, meta in man["files"].items():
             with open(os.path.join(path, name), "rb") as f:
@@ -133,10 +136,11 @@ def _team_quali_deficit(event):
 
 
 def _prior_2026(event, all_events, gate_time, use_quali_time=True):
-    evs = [e for e in all_events if e.season == DYNAMIC_SEASON and e.race_time < event.race_time]
-    if use_quali_time:
-        return [e for e in evs if e.quali_available_at <= gate_time]
-    return available_before(evs, gate_time)
+    evs = [e for e in all_events if e.season == DYNAMIC_SEASON]
+    out = quali_history_before(evs, gate_time, event.race_time) if use_quali_time else \
+        [e for e in available_before(evs, gate_time) if e.race_time < event.race_time]
+    assert_no_sealed(out, "challenger feature history")
+    return out
 
 
 def feat_team_pace(event, gate, all_events, practice):
@@ -209,6 +213,7 @@ def feat_track_affinity(event, gate, all_events):
 def pu_dnf(event, gate, all_events, p_field):
     gt = event.gate_times[gate]
     prior = [e for e in available_before(all_events, gt) if e.season == DYNAMIC_SEASON]
+    assert_no_sealed(prior, "PU reliability history")
     starts, dnfs = {}, {}
     for e in prior:
         for x in e.entrants:
@@ -331,6 +336,7 @@ def forecast(event, gate, all_events, standings_lookup, layers, practice, n_sims
                 continue  # e.g. sprint weekends have no post_fp3 gate to learn from
             train.append((base.gate_order(e, gate, all_events, standings_lookup),
                           features(e, gate, all_events, names, practice), e))
+    assert_no_sealed([e for _, _, e in train], "challenger gamma fit")
     gammas = fit_gammas(beta, names, train)
     order = base.gate_order(event, gate, all_events, standings_lookup)
     feats = features(event, gate, all_events, names, practice)

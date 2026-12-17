@@ -28,7 +28,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import baseline_2027_grid_v1 as base  # noqa: E402
-from model2027_data_v1 import DEV_ROUNDS, DEV_SEASON, GATES, Snapshot, check_unsealed  # noqa: E402
+from model2027_data_v1 import (  # noqa: E402
+    AVAILABILITY_ASSUMPTIONS, DEV_SEASON, EVIDENCE_CLASS, GATES, RosterMismatchError, Snapshot,
+    check_unsealed, claim_sealed_diagnostic)
 
 TARGETS = (("win", 1), ("top3", 3), ("top10", 10))
 EPS = 1e-6
@@ -39,9 +41,28 @@ def outcomes(event):
     return {x.driver: x.position for x in event.entrants}
 
 
-def score_event(probs, event):
+def validate_roster(order, probs, event):
+    """Fail closed unless the forecast covers exactly the event roster, once each."""
+    roster = [x.driver for x in event.entrants]
+    problems = []
+    if len(set(roster)) != len(roster):
+        problems.append("duplicate driver in result roster")
+    if order is not None and len(set(order)) != len(order):
+        problems.append("duplicate driver in forecast order")
+    missing = sorted(set(roster) - set(probs))
+    extra = sorted(set(probs) - set(roster))
+    if missing:
+        problems.append(f"missing from forecast: {missing}")
+    if extra:
+        problems.append(f"not in roster: {extra}")
+    if problems:
+        raise RosterMismatchError(f"{event}: " + "; ".join(problems))
+
+
+def score_event(probs, event, order=None):
+    validate_roster(order, probs, event)
     pos = outcomes(event)
-    drivers = [d for d in probs if d in pos]
+    drivers = list(probs)
     n = len(drivers)
     brier_sum = 0.0
     ll = {t: 0.0 for t, _ in TARGETS}
@@ -100,11 +121,19 @@ def _jsonable(o):
     raise TypeError(type(o))
 
 
-def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS):
+def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS, diag_dir=None):
     snap = Snapshot(snapshot_dir)
     events = snap.events()
     targets = [e for e in events if e.season == DEV_SEASON and e.round in rounds]
-    check_unsealed(targets, unseal_token)
+    sealed = check_unsealed(targets, unseal_token)
+    scope = "SEALED_DIAGNOSTIC_POST_SELECTION_CONTAMINATED" if sealed else "DEVELOPMENT"
+    binding = {"model": base.MODEL_ID, "code_commit": git_sha(), "snapshot_manifest_sha256": snap.manifest_sha256,
+               "rounds": sorted(rounds), "n_sims": n_sims}
+    receipt = None
+    if sealed:
+        if os.path.exists(out_dir):
+            raise RuntimeError(f"sealed diagnostic output dir already exists, refusing to overwrite: {out_dir}")
+        receipt = claim_sealed_diagnostic(binding, diag_dir)
     os.makedirs(out_dir, exist_ok=True)
     rows, forecasts = [], []
     for e in targets:
@@ -122,16 +151,26 @@ def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS):
             row = {"season": e.season, "round": e.round, "circuit": e.circuit, "gate": gate, "applicable": True,
                    "sprint": e.sprint, "beta": fc["params"]["beta"], "p_dnf": fc["params"]["p_dnf"],
                    "coherence": coherence(fc["probs"])}
-            row["baseline"] = score_event(fc["probs"], e)
-            row["floor_uniform"] = score_event(floor_uniform(fc["order"]), e)
-            row["floor_order"] = score_event(floor_order(fc["order"]), e)
+            try:
+                row["baseline"] = score_event(fc["probs"], e, fc["order"])
+                row["floor_uniform"] = score_event(floor_uniform(fc["order"]), e, fc["order"])
+                row["floor_order"] = score_event(floor_order(fc["order"]), e, fc["order"])
+            except RosterMismatchError as err:
+                # Counted as a failed opportunity, never silently dropped or partially scored.
+                row = {k: row[k] for k in ("season", "round", "circuit", "gate")}
+                row.update(applicable=True, failed=True, failure=str(err))
             rows.append(row)
     summary = {}
     for gate in GATES:
-        gr = [r for r in rows if r["gate"] == gate and r["applicable"]]
-        if not gr:
+        opp = [r for r in rows if r["gate"] == gate and r["applicable"]]
+        gr = [r for r in opp if not r.get("failed")]
+        if not opp:
             continue
-        s = {"n_events": len(gr)}
+        s = {"n_opportunities": len(opp), "n_failed": len(opp) - len(gr), "n_events": len(gr),
+             "failures": [r["failure"] for r in opp if r.get("failed")]}
+        if not gr:
+            summary[gate] = s
+            continue
         for m in ("baseline", "floor_uniform", "floor_order"):
             s[m] = {k: sum(r[m][k] for r in gr) / len(gr) for k in gr[0][m] if k != "n_drivers"}
         for floor in ("floor_uniform", "floor_order"):
@@ -139,10 +178,15 @@ def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS):
             s[f"baseline_minus_{floor}"] = paired_bootstrap(deltas, base.seed_for("boot", gate, floor))
         summary[gate] = s
     meta = {"model": base.MODEL_ID, "engine_lane": base.ENGINE_LANE, "status": base.STATUS,
-            "code_commit": git_sha(), "snapshot_manifest_sha256": snap.manifest_sha256,
+            "code_commit": binding["code_commit"], "snapshot_manifest_sha256": snap.manifest_sha256,
+            "snapshot_files_sha256": {k: v["sha256"] for k, v in snap.manifest["files"].items()},
             "snapshot_dir": os.path.basename(os.path.normpath(snapshot_dir)),
             "rounds": sorted(rounds), "season": DEV_SEASON, "n_sims": n_sims,
-            "scope": "DEVELOPMENT" if set(rounds) <= set(DEV_ROUNDS) else "SEALED_DIAGNOSTIC",
+            "scope": scope, "evidence_class": EVIDENCE_CLASS,
+            "availability_assumptions": AVAILABILITY_ASSUMPTIONS,
+            "gate_definitions": {"pre_weekend": "FP1 start", "post_fp3": "FP3 start + 1 h (none on sprint weekends)",
+                                 "post_qualifying": "race start - 30 min"},
+            "sealed_receipt": receipt,
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     report = {"meta": meta, "summary": summary, "events": rows}
     with open(os.path.join(out_dir, "baseline_replay_scorecard.json"), "w") as f:

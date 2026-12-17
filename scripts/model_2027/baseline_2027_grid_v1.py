@@ -7,10 +7,13 @@ Plain-language summary
         season points order, then last season's final standings, then car number.
   * Finishing order among cars that finish follows a Plackett-Luce model with
     one decay parameter beta: strength = rank ** (-beta) (power law).
-    The power-law form was chosen over exp(-beta * (rank - 1)) on 2022-2025
-    data only, before any 2026 race was scored: log-likelihood -2775.3 vs
-    -2834.6 over 92 races (pole won 55% of them; the exponential form gave
-    pole only ~15%).
+    The power-law form was chosen over exp(-beta * (rank - 1)) by likelihood
+    on 2022-2025 data: -2775.3 vs -2834.6 over 92 races (pole won 55% of them;
+    the exponential form gave pole only ~15%). Selection history, disclosed:
+    the exponential form had already been scored on 2026 development rounds
+    1-11 (post_qualifying 0.285 vs 0.274 for the power law) before the switch,
+    so the choice was not blind to development scores. Rounds 12-23 were not
+    scored by either form.
   * Every car has the same chance of not finishing, p_dnf.
   * 10,000 seeded simulations turn that into P(win), P(top 3), P(top 10) and an
     expected finishing position, so the three columns sum to exactly 1, 3, 10.
@@ -37,7 +40,7 @@ import hashlib
 import math
 import random
 
-from model2027_data_v1 import DEV_SEASON, available_before
+from model2027_data_v1 import DEV_SEASON, assert_no_sealed, available_before
 
 MODEL_ID = "Baseline_2027_Grid_v1"
 ENGINE_LANE = "baseline_2027"
@@ -61,6 +64,7 @@ def prior_order(event, all_events, standings_lookup):
     """Pre-weekend order known at the gate, with the pre-registered fallback chain."""
     gate = event.gate_times["pre_weekend"]
     past = [e for e in available_before(all_events, gate) if e.season == event.season]
+    assert_no_sealed(past, "pre-weekend order history")
     chain = []
     if past:
         last = past[-1]
@@ -146,6 +150,7 @@ def fit_params(event, gate, all_events, standings_lookup):
     """Rolling-origin fit for one (event, gate). Returns params plus the training provenance."""
     gate_time = event.gate_times[gate]
     train = available_before(all_events, gate_time)
+    assert_no_sealed(train, "baseline fit")
     static_train = [e for e in train if e.season >= STATIC_FIRST_SEASON]
     ranked = [finishing_ranks(e, gate_order(e, gate, all_events, standings_lookup)) for e in static_train]
     beta = fit_beta(ranked)

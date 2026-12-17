@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import baseline_2027_grid_v1 as base  # noqa: E402
 import challenger_2027_v1 as ch  # noqa: E402
 import replay_2027_v1 as rp  # noqa: E402
-from model2027_data_v1 import DEV_ROUNDS, DEV_SEASON, GATES, Snapshot, check_unsealed  # noqa: E402
+from model2027_data_v1 import (  # noqa: E402
+    AVAILABILITY_ASSUMPTIONS, DEV_ROUNDS, DEV_SEASON, EVIDENCE_CLASS, GATES, Snapshot, check_unsealed)
 
 
 def run(snapshot_dir, practice_dir, out_dir, rounds=DEV_ROUNDS, n_sims=base.N_SIMS):
@@ -41,7 +42,7 @@ def run(snapshot_dir, practice_dir, out_dir, rounds=DEV_ROUNDS, n_sims=base.N_SI
                 fc = base.forecast(e, gate, events, snap.final_standings, n_sims=n_sims)
             if fc is None:
                 continue
-            out[e.round] = rp.score_event(fc["probs"], e)
+            out[e.round] = rp.score_event(fc["probs"], e, fc["order"])  # fails closed on roster mismatch
             fcs.append(fc)
         return out, fcs
 
@@ -69,8 +70,13 @@ def run(snapshot_dir, practice_dir, out_dir, rounds=DEV_ROUNDS, n_sims=base.N_SI
                                  "final_mean_primary": sum(s["primary_brier"] for s in cur_scores.values()) / len(cur_scores)}
         final_forecasts += cur_fcs
     report["meta"] = {"model": ch.MODEL_ID, "status": ch.STATUS, "code_commit": rp.git_sha(),
-                      "snapshot_manifest_sha256": snap.manifest_sha256, "rounds": sorted(rounds),
-                      "scope": "DEVELOPMENT", "n_sims": n_sims,
+                      "snapshot_manifest_sha256": snap.manifest_sha256,
+                      "snapshot_files_sha256": {k: v["sha256"] for k, v in snap.manifest["files"].items()},
+                      "practice_manifest_sha256": practice.manifest_sha256,
+                      "practice_files_sha256": practice.files_sha256,
+                      "baseline_model": base.MODEL_ID, "layer_order": list(ch.LAYER_ORDER),
+                      "rounds": sorted(rounds), "scope": "DEVELOPMENT", "evidence_class": EVIDENCE_CLASS,
+                      "availability_assumptions": AVAILABILITY_ASSUMPTIONS, "n_sims": n_sims,
                       "preregistration": "scripts/model_2027/PREREGISTRATION_Challenger_2027_v1.md",
                       "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     with open(os.path.join(out_dir, "challenger_selection_report.json"), "w") as f:

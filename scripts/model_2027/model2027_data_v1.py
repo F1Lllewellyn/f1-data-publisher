@@ -35,6 +35,23 @@ class SealedDataError(RuntimeError):
     """Raised when code tries to use a sealed 2026 second-half event."""
 
 
+class RosterMismatchError(RuntimeError):
+    """Raised when a forecast's driver list is not exactly the event's roster."""
+
+
+# Every retrospective output is a reconstruction: rosters, grids and result
+# timing come from the frozen post-season snapshot, not contemporaneous receipts.
+EVIDENCE_CLASS = "RETROSPECTIVE_RECONSTRUCTION"
+AVAILABILITY_ASSUMPTIONS = {
+    "roster": "entrants of the official race result (not a roster frozen at the gate)",
+    "grid": "official starting grid in the result, assumed known at race start - 30 min",
+    "race_result": "assumed available 24 h after race start (heuristic, no receipt)",
+    "qualifying": "assumed available 2 h after qualifying start (heuristic, no receipt)",
+    "practice": "OpenF1 laps fetched 2026-12-17, used only for sessions ended before the gate",
+    "sealed": "2026 rounds 12-23 never enter any fit, prior or feature history (DR-2026-12-17-011)",
+}
+
+
 class SnapshotIntegrityError(RuntimeError):
     pass
 
@@ -49,10 +66,57 @@ def is_sealed(season, rnd):
 
 
 def check_unsealed(events, unseal_token=None):
-    """Fail closed if any event is in the sealed block, unless the exact token is passed."""
+    """Fail closed if any event is in the sealed block, unless the exact token is passed.
+
+    The token alone never runs the diagnostic: replay also needs a committed
+    freeze file and claims a one-shot receipt (see claim_sealed_diagnostic).
+    """
     sealed = [(e.season, e.round) for e in events if is_sealed(e.season, e.round)]
     if sealed and unseal_token != UNSEAL_TOKEN:
         raise SealedDataError(f"sealed 2026 events requested: {sealed}")
+    return sealed
+
+
+def assert_no_sealed(events, where):
+    """Hard guard for every fitted dependency and feature history."""
+    bad = [(e.season, e.round) for e in events if is_sealed(e.season, e.round)]
+    if bad:
+        raise SealedDataError(f"sealed events reached {where}: {bad}")
+
+
+SEALED_DIAG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                               "data", "model_2027", "sealed_diagnostic")
+FREEZE_FILE = "FREEZE_v1.json"
+RECEIPT_FILE = "RECEIPT_v1.json"
+
+
+def claim_sealed_diagnostic(binding, diag_dir=None):
+    """One-shot custody for the sealed diagnostic.
+
+    Requires a committed FREEZE_v1.json (written and reviewed before the
+    pre-registered release point) whose binding matches this run exactly, and
+    creates RECEIPT_v1.json with O_EXCL so a second evaluation fails closed.
+    The receipt must be committed with the outputs; a receipt already in the
+    repository blocks every later run.
+    """
+    d = diag_dir or SEALED_DIAG_DIR
+    fpath, rpath = os.path.join(d, FREEZE_FILE), os.path.join(d, RECEIPT_FILE)
+    if os.path.exists(rpath):
+        raise SealedDataError(f"sealed diagnostic already executed: {rpath}")
+    if not os.path.exists(fpath):
+        raise SealedDataError(f"no freeze file at {fpath}: the sealed diagnostic is not authorised")
+    with open(fpath) as f:
+        freeze = json.load(f)
+    for k, v in freeze.get("binding", {}).items():
+        if binding.get(k) != v:
+            raise SealedDataError(f"freeze mismatch on {k}: frozen {v!r}, run {binding.get(k)!r}")
+    if dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(freeze["release_not_before_utc"]):
+        raise SealedDataError("before the pre-registered release point")
+    fd = os.open(rpath, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"binding": binding, "claimed_utc": dt.datetime.now(dt.timezone.utc).isoformat()},
+                  f, indent=2, sort_keys=True)
+    return rpath
 
 
 class Entrant:
@@ -174,5 +238,16 @@ def _laptime(txt):
 
 
 def available_before(events, gate_time):
-    """Events whose official results were available before gate_time (as-of rule)."""
-    return [e for e in events if e.result_available_at <= gate_time]
+    """History usable at gate_time: results available before it, never a sealed event.
+
+    This is the only accessor models use for past races, so sealed 2026 rounds
+    can never enter a fit, prior or feature history, including when a later
+    sealed round is the target.
+    """
+    return [e for e in events if e.result_available_at <= gate_time and not is_sealed(e.season, e.round)]
+
+
+def quali_history_before(events, gate_time, before_race_time):
+    """Past qualifying sessions usable at gate_time (sealed events excluded)."""
+    return [e for e in events if e.race_time < before_race_time and e.quali_available_at <= gate_time
+            and not is_sealed(e.season, e.round)]
