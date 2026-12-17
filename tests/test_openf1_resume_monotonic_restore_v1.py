@@ -32,7 +32,11 @@ def cell(endpoint, sk, dn):
     return f"{endpoint}/session_key={sk}/driver_number={dn}/chunk_0000.parquet"
 
 
-def make_zip(cells, lineage=None, payload=b"PAR1"):
+def make_zip(cells, lineage=None, payload=b"PAR1", certify=True):
+    """Build a resume artifact. A given lineage is certified with the real final
+    inventory of `cells` (as openf1_run_truth_summary writes it) unless certify=False."""
+    if lineage is not None and certify:
+        lineage = dict(lineage, final_cells=len(cells), final_cells_sha256=restore.inventory_sha256(cells))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for c in cells:
@@ -228,7 +232,7 @@ class RunTruthTests(unittest.TestCase):
     def test_outcomes_are_distinct(self):
         ok = {"status": "RESTORED"}
         cases = [
-            (ok, {"status": "EXTRACTION_CHECKPOINT_COMPLETE"}, "COMPLETE"),
+            (ok, {"status": "EXTRACTION_CHECKPOINT_COMPLETE"}, "COMPLETE_COVERAGE_UNVERIFIED"),
             (ok, {"status": "PARTIAL_CHECKPOINT_BUDGET_DEFERRED", "budget_block_reason": "run_time_budget_exhausted"},
              "DEFERRED_WITH_CHECKPOINT"),
             (ok, {"status": "FAIL_PROVIDER_HOLD", "budget_block_reason": "provider_rate_limited_http_429"}, "PROVIDER_429_FAIL"),
