@@ -36,8 +36,9 @@ jobs:
   capture:
     runs-on: ubuntu-24.04
     # Longest window is the race: 15 min before to 210 min after the start,
-    # plus up to 40 min of early admission.
-    timeout-minutes: 290
+    # plus up to 40 min of early admission, plus up to 45 min for the Drive
+    # second copy (its own budget stops it cleanly before this limit).
+    timeout-minutes: 340
     env:
       SESSION_ID: ${{ inputs.session_id }}
       REPLICA: ${{ inputs.replica }}
@@ -77,6 +78,7 @@ jobs:
       # is configured. The relay URL and secret are never printed.
       - name: Second copy to Drive through the Apps Script relay (read-back SHA-256 verified)
         if: always()
+        timeout-minutes: 50
         env:
           GDRIVE_RELAY_URL: ${{ secrets.GDRIVE_RELAY_URL }}
           GDRIVE_RELAY_SECRET: ${{ secrets.GDRIVE_RELAY_SECRET }}
@@ -85,7 +87,7 @@ jobs:
             --input-dir _runtime/f1_2027_capture \
             --session-id "$SESSION_ID" --replica "$REPLICA" \
             --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            --drill-anchor "$DRILL_ANCHOR" \
+            --drill-anchor "$DRILL_ANCHOR" --budget-seconds 2700 \
             --report _runtime/f1_2027_drive_copy/report.json
       - name: Keep the Drive copy report
         if: always()

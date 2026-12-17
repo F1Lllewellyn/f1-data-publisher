@@ -60,7 +60,9 @@ jobs:
           ALERT_MENTION: '@F1Lllewellyn'
         run: |
           set -euo pipefail
-          TITLE="[F1-2027-CAPTURE-MISSED] $SESSION_ID"
+          TITLE=$(python scripts/live_capture/f1_2027_capture_watchdog_v1.py alert-title \
+                    --session-id "$SESSION_ID" --report _runtime/f1_2027_watchdog/report.json) \
+            || TITLE="[F1-2027-CAPTURE-MISSED] $SESSION_ID"
           if gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$TITLE"; then
             echo "issue already open"; exit 0
           fi

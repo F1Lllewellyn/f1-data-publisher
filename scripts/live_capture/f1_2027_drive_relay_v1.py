@@ -1,27 +1,34 @@
 #!/usr/bin/env python3
 """Second copy of a capture to the owner's Google Drive through the Apps Script relay.
 
-Bundles the capture output directory into one deterministic ZIP, splits it
-into parts of at most 10 MiB, POSTs each part to the relay and accepts a part
-only when the relay's read-back SHA-256 and size equal the local ones. A
-small JSON manifest (whole-bundle hash, part hashes, Drive file ids,
-reassembly) is uploaded last and verified the same way.
+`copy` streams the capture output directory into one deterministic ZIP on
+disk, splits it into parts of at most 10 MiB read one at a time, POSTs each
+part to the relay and accepts a part only when the relay's receipt is exactly
+well-formed and its read-back SHA-256, size, name and folder equal the local
+ones. A JSON manifest (ordered parts with Drive ids, whole-bundle hash, and a
+per-file hash list of the originals) is uploaded last and verified the same
+way. A time budget stops cleanly before the job deadline.
 
-The relay URL and secret come from GDRIVE_RELAY_URL / GDRIVE_RELAY_SECRET and
-are never printed or written to the report. The GitHub artifact stays the
-first copy; this is the second.
+`reassemble` rebuilds the bundle from downloaded parts strictly in manifest
+order, checks every hash, and can compare the originals with the first copy
+(the GitHub capture artifact).
+
+The relay URL and secret come from GDRIVE_RELAY_URL / GDRIVE_RELAY_SECRET.
+They are never printed or written anywhere, and no text from a relay reply is
+stored except validated ids, hashes and known error codes.
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -29,103 +36,252 @@ import zipfile
 
 PART_BYTES = 10 * 1024 * 1024
 ATTEMPTS = 4
+HTTP_TIMEOUT_S = 120
+DEFAULT_BUDGET_S = 45 * 60
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,200}$")
+DRIVE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,200}$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 FIXED_TIME = (2027, 1, 1, 0, 0, 0)
+SCHEMA = "f1-2027-drive-copy-v1"
+KNOWN_RELAY_ERRORS = {"RELAY_NOT_CONFIGURED", "UNAUTHORIZED", "BAD_ACTION", "BAD_REQUEST",
+                      "SIZE_MISMATCH", "RECEIVED_SHA_MISMATCH",
+                      "NAME_EXISTS_WITH_OTHER_BYTES", "RELAY_ERROR"}
 
 
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def sha256_file(path: Path) -> tuple[str, int]:
+    h, n = hashlib.sha256(), 0
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+            n += len(block)
+    return h.hexdigest(), n
 
 
-def bundle(input_dir: Path) -> bytes:
-    """Deterministic ZIP of every file under input_dir (sorted, fixed times)."""
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(p for p in input_dir.rglob("*") if p.is_file()):
-            info = zipfile.ZipInfo(path.relative_to(input_dir).as_posix(), FIXED_TIME)
+def original_files(input_dir: Path):
+    """Sorted list of {path, bytes, sha256} for every file under input_dir."""
+    out = []
+    for path in sorted(p for p in input_dir.rglob("*") if p.is_file()):
+        digest, size = sha256_file(path)
+        out.append({"path": path.relative_to(input_dir).as_posix(), "bytes": size, "sha256": digest})
+    return out
+
+
+def write_bundle(input_dir: Path, files, dest: Path) -> None:
+    """Deterministic ZIP (sorted names, fixed times), streamed file by file."""
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
+        for item in files:
+            info = zipfile.ZipInfo(item["path"], FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            zf.writestr(info, path.read_bytes())
-    return buf.getvalue()
+            with open(input_dir / item["path"], "rb") as src, zf.open(info, "w", force_zip64=True) as dst:
+                shutil.copyfileobj(src, dst, 1 << 20)
 
 
-def split(data: bytes, size: int | None = None):
-    size = size or PART_BYTES
-    return [data[i:i + size] for i in range(0, len(data), size)] or [b""]
-
-
-def post_json(url: str, payload: dict, timeout: int = 300) -> dict:
+def post_json(url: str, payload: dict, timeout: int = HTTP_TIMEOUT_S) -> dict:
     """POST JSON; Apps Script answers with a 302 that urllib follows as a GET."""
     req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(resp.read(1 << 20).decode("utf-8"))
 
 
-def put(url, secret, folder, name, data, *, post=None, sleep=None):
-    """Upload one file; returns (ok, evidence). Retries transport errors only."""
+def receipt_problem(got, *, name, folder, want_sha, want_bytes):
+    """None if the relay receipt is exactly what a verified save must return."""
+    if not isinstance(got, dict) or got.get("ok") is not True:
+        return "RECEIPT_NOT_OK"
+    if got.get("name") != name or got.get("folder") != folder:
+        return "RECEIPT_NAME_OR_FOLDER_MISMATCH"
+    for key in ("file_id", "folder_id"):
+        if not isinstance(got.get(key), str) or not DRIVE_ID_RE.match(got[key]):
+            return "RECEIPT_BAD_DRIVE_ID"
+    if not isinstance(got.get("sha256"), str) or not HEX64_RE.match(got["sha256"]):
+        return "RECEIPT_BAD_SHA"
+    if type(got.get("bytes")) is not int:
+        return "RECEIPT_BAD_SIZE"
+    if got["sha256"] != want_sha or got["bytes"] != want_bytes:
+        return "READBACK_MISMATCH"
+    if not isinstance(got.get("reused"), bool):
+        return "RECEIPT_MALFORMED"
+    return None
+
+
+def put(url, secret, folder, name, data, *, post=None, sleep=None, deadline=None, clock=None):
+    """Upload one object; returns (ok, evidence). Retries transport errors only."""
     post = post or post_json
     sleep = sleep or time.sleep
-    want = sha256(data)
+    clock = clock or time.monotonic
+    want = hashlib.sha256(data).hexdigest()
     payload = {"action": "put", "secret": secret, "folder": folder, "name": name,
                "bytes": len(data), "sha256": want,
                "data_b64": base64.b64encode(data).decode("ascii")}
     last = "NO_ATTEMPT"
     for attempt in range(1, ATTEMPTS + 1):
+        if deadline is not None and clock() >= deadline:
+            return False, {"name": name, "error": "DEADLINE_REACHED", "attempts": attempt - 1}
         try:
             got = post(url, payload)
         except (urllib.error.URLError, OSError, ValueError) as exc:
-            last = "TRANSPORT_" + type(exc).__name__   # no text: it can echo the URL
-            sleep(min(60, 5 * 2 ** attempt))
+            last = "TRANSPORT_" + type(exc).__name__   # never exception text: it can echo the URL
+            if attempt < ATTEMPTS:
+                sleep(min(30, 5 * 2 ** (attempt - 1)))
             continue
-        if not isinstance(got, dict) or not got.get("ok"):
-            err = got.get("error") if isinstance(got, dict) else None
-            return False, {"name": name, "error": str(err or "BAD_RELAY_REPLY")[:80], "attempts": attempt}
-        if got.get("sha256") != want or got.get("bytes") != len(data) or not got.get("file_id"):
-            return False, {"name": name, "error": "READBACK_MISMATCH", "attempts": attempt,
-                           "local_sha256": want, "drive_sha256": got.get("sha256"),
-                           "local_bytes": len(data), "drive_bytes": got.get("bytes")}
-        return True, {"name": name, "drive_file_id": str(got["file_id"]), "bytes": len(data),
-                      "sha256": want, "readback_sha256": got["sha256"],
-                      "reused_existing": bool(got.get("reused")), "attempts": attempt}
+        if isinstance(got, dict) and got.get("ok") is False:
+            err = got.get("error")
+            code = err if isinstance(err, str) and err in KNOWN_RELAY_ERRORS else "RELAY_ERROR_UNRECOGNISED"
+            return False, {"name": name, "error": code, "attempts": attempt}
+        problem = receipt_problem(got, name=name, folder=folder, want_sha=want, want_bytes=len(data))
+        if problem:
+            ev = {"name": name, "error": problem, "attempts": attempt, "local_sha256": want,
+                  "local_bytes": len(data)}
+            if isinstance(got, dict) and isinstance(got.get("sha256"), str) and HEX64_RE.match(got["sha256"]):
+                ev["drive_sha256"] = got["sha256"]
+            return False, ev
+        return True, {"name": name, "drive_file_id": got["file_id"], "drive_folder_id": got["folder_id"],
+                      "bytes": len(data), "sha256": want, "readback_sha256": got["sha256"],
+                      "reused_existing": got["reused"], "attempts": attempt}
     return False, {"name": name, "error": last, "attempts": ATTEMPTS}
 
 
 def copy(input_dir: Path, *, session_id, replica, run_id, attempt, drill, url, secret,
-         post=None, sleep=None) -> dict:
-    base = {"schema": "f1-2027-drive-copy-v1", "session_id": session_id, "replica": replica,
-            "run_id": run_id, "run_attempt": attempt, "drill": drill,
+         post=None, sleep=None, budget_s=DEFAULT_BUDGET_S, clock=None, workdir=None) -> dict:
+    clock = clock or time.monotonic
+    deadline = clock() + budget_s
+    base = {"schema": SCHEMA, "session_id": session_id, "replica": replica,
+            "run_id": str(run_id), "run_attempt": str(attempt), "drill": drill,
             "copy_role": "SECOND_COPY_GITHUB_ARTIFACT_IS_FIRST"}
-    files = [p for p in input_dir.rglob("*") if p.is_file()] if input_dir.is_dir() else []
-    if not files:
-        return {**base, "status": "NOTHING_TO_COPY"}
+    has_files = input_dir.is_dir() and any(p.is_file() for p in input_dir.rglob("*"))
+    if not has_files:
+        # Live: no originals means no second copy; never a quiet success.
+        return {**base, "status": "HOLD_DRILL_NO_ORIGINALS" if drill else "FAIL_NO_ORIGINALS_TO_COPY"}
     if not url or not secret:
         return {**base, "status": "HOLD_DRILL_RELAY_NOT_CONFIGURED" if drill
                 else "FAIL_DRIVE_COPY_NOT_CONFIGURED"}
     stem = f"f1-2027-capture-{session_id}-{replica}-{run_id}-{attempt}"
     if not NAME_RE.match(stem + ".zip.part000") or not NAME_RE.match(session_id):
         return {**base, "status": "FAIL_DRIVE_COPY_BAD_NAME"}
-    data = bundle(input_dir)
-    parts = split(data)
-    uploaded = []
-    for index, chunk in enumerate(parts):
-        ok, ev = put(url, secret, session_id, f"{stem}.zip.part{index:03d}", chunk, post=post, sleep=sleep)
-        uploaded.append(ev)
-        if not ok:
-            return {**base, "status": "FAIL_DRIVE_COPY", "bundle_sha256": sha256(data), "parts": uploaded}
-    manifest = {**base, "bundle_name": stem + ".zip", "bundle_bytes": len(data),
-                "bundle_sha256": sha256(data),
-                "files_in_bundle": sorted(p.relative_to(input_dir).as_posix() for p in files),
-                "parts": [{k: e[k] for k in ("name", "drive_file_id", "bytes", "sha256")} for e in uploaded],
-                "reassemble": f"cat {stem}.zip.part* > {stem}.zip && sha256sum {stem}.zip"}
+    files = original_files(input_dir)
+    with tempfile.TemporaryDirectory(dir=workdir) as tmp:
+        bundle = Path(tmp) / (stem + ".zip")
+        write_bundle(input_dir, files, bundle)
+        bundle_sha, bundle_bytes = sha256_file(bundle)
+        base.update(bundle_name=bundle.name, bundle_bytes=bundle_bytes, bundle_sha256=bundle_sha,
+                    files_in_bundle=files)
+        uploaded, ids, folder_ids = [], set(), set()
+
+        def accept(ok, ev):
+            if not ok:
+                return False
+            if ev["drive_file_id"] in ids:
+                ev.update(error="DUPLICATE_DRIVE_FILE_ID")
+                return False
+            ids.add(ev["drive_file_id"])
+            folder_ids.add(ev["drive_folder_id"])
+            if len(folder_ids) != 1:
+                ev.update(error="DRIVE_FOLDER_CHANGED")
+                return False
+            return True
+
+        with open(bundle, "rb") as fh:
+            index = 0
+            while True:
+                chunk = fh.read(PART_BYTES)
+                if not chunk and index:
+                    break
+                name = f"{stem}.zip.part{index:03d}"
+                ok, ev = put(url, secret, session_id, name, chunk, post=post, sleep=sleep,
+                             deadline=deadline, clock=clock)
+                ev["index"] = index
+                uploaded.append(ev)
+                if not accept(ok, ev):
+                    status = "FAIL_DRIVE_COPY_DEADLINE" if ev.get("error") == "DEADLINE_REACHED" else "FAIL_DRIVE_COPY"
+                    return {**base, "status": status, "parts": uploaded}
+                index += 1
+                if len(chunk) < PART_BYTES:
+                    break
+    manifest = {**base,
+                "parts": [{k: e[k] for k in ("index", "name", "drive_file_id", "bytes", "sha256")}
+                          for e in uploaded],
+                "drive_folder_id": next(iter(folder_ids)),
+                "reassemble": "python scripts/live_capture/f1_2027_drive_relay_v1.py reassemble "
+                              "--manifest <this file> --parts-dir <downloaded parts> --out <bundle.zip>"}
     mbytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
-    ok, mev = put(url, secret, session_id, stem + ".drive-manifest.json", mbytes, post=post, sleep=sleep)
-    status = "DRIVE_COPY_VERIFIED" if ok else "FAIL_DRIVE_COPY"
-    return {**base, "status": status, "bundle_name": stem + ".zip", "bundle_bytes": len(data),
-            "bundle_sha256": sha256(data), "parts": uploaded, "manifest": mev}
+    ok, mev = put(url, secret, session_id, stem + ".drive-manifest.json", mbytes, post=post,
+                  sleep=sleep, deadline=deadline, clock=clock)
+    ok = accept(ok, mev)
+    if ok:
+        status = "DRIVE_COPY_VERIFIED"
+    else:
+        status = "FAIL_DRIVE_COPY_DEADLINE" if mev.get("error") == "DEADLINE_REACHED" else "FAIL_DRIVE_COPY"
+    return {**base, "status": status, "parts": uploaded, "manifest": mev,
+            "drive_folder_id": next(iter(folder_ids)) if folder_ids else None}
+
+
+def reassemble(manifest: dict, parts_dir: Path, out: Path, first_copy_zip: Path | None = None) -> dict:
+    """Rebuild the bundle strictly in manifest order and verify every hash."""
+    parts = manifest.get("parts") if isinstance(manifest, dict) else None
+    if not isinstance(parts, list) or not parts:
+        return {"status": "FAIL_MANIFEST_INVALID"}
+    if [p.get("index") for p in parts] != list(range(len(parts))):
+        return {"status": "FAIL_MANIFEST_ORDER"}
+    if len({p.get("name") for p in parts}) != len(parts) or len({p.get("drive_file_id") for p in parts}) != len(parts):
+        return {"status": "FAIL_MANIFEST_DUPLICATES"}
+    whole = hashlib.sha256()
+    with open(out, "wb") as dst:
+        for p in parts:
+            if not isinstance(p.get("name"), str) or not NAME_RE.match(p["name"]):
+                return {"status": "FAIL_MANIFEST_INVALID"}
+            path = parts_dir / p["name"]
+            if not path.is_file():
+                return {"status": "FAIL_PART_MISSING", "part": p["name"]}
+            data = path.read_bytes()
+            if len(data) != p.get("bytes") or hashlib.sha256(data).hexdigest() != p.get("sha256"):
+                return {"status": "FAIL_PART_HASH", "part": p["name"]}
+            whole.update(data)
+            dst.write(data)
+    if whole.hexdigest() != manifest.get("bundle_sha256"):
+        return {"status": "FAIL_BUNDLE_HASH"}
+    inside = zip_file_hashes(out)
+    expected = {f["path"]: f["sha256"] for f in manifest.get("files_in_bundle") or []}
+    if inside != expected:
+        return {"status": "FAIL_BUNDLE_CONTENTS"}
+    result = {"status": "REASSEMBLED_VERIFIED", "bundle_sha256": whole.hexdigest(), "files": len(inside)}
+    if first_copy_zip is not None:
+        first = zip_file_hashes(first_copy_zip)
+        same = sorted((Path(k).name, v) for k, v in first.items()) == sorted((Path(k).name, v) for k, v in inside.items())
+        result["matches_first_copy"] = same
+        if not same:
+            result["status"] = "FAIL_DIFFERS_FROM_FIRST_COPY"
+    return result
+
+
+def zip_file_hashes(path: Path) -> dict:
+    out = {}
+    with zipfile.ZipFile(path) as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            h = hashlib.sha256()
+            with zf.open(info) as src:
+                for block in iter(lambda: src.read(1 << 20), b""):
+                    h.update(block)
+            out[info.filename] = h.hexdigest()
+    return out
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["reassemble"]:
+        ap = argparse.ArgumentParser(description="Rebuild and verify a Drive second copy")
+        ap.add_argument("--manifest", type=Path, required=True)
+        ap.add_argument("--parts-dir", type=Path, required=True)
+        ap.add_argument("--out", type=Path, required=True)
+        ap.add_argument("--first-copy", type=Path)
+        args = ap.parse_args(argv[1:])
+        result = reassemble(json.loads(args.manifest.read_text()), args.parts_dir, args.out, args.first_copy)
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["status"] == "REASSEMBLED_VERIFIED" else 2
+    if argv[:1] == ["copy"]:
+        argv = argv[1:]
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--input-dir", type=Path, required=True)
     ap.add_argument("--session-id", required=True)
@@ -133,12 +289,20 @@ def main(argv=None):
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--attempt", required=True)
     ap.add_argument("--drill-anchor", default="")
+    ap.add_argument("--budget-seconds", type=int, default=DEFAULT_BUDGET_S)
     ap.add_argument("--report", type=Path, required=True)
     args = ap.parse_args(argv)
-    result = copy(args.input_dir, session_id=args.session_id, replica=args.replica,
-                  run_id=args.run_id, attempt=args.attempt, drill=bool(args.drill_anchor),
-                  url=os.environ.get("GDRIVE_RELAY_URL", ""),
-                  secret=os.environ.get("GDRIVE_RELAY_SECRET", ""))
+    try:
+        result = copy(args.input_dir, session_id=args.session_id, replica=args.replica,
+                      run_id=args.run_id, attempt=args.attempt, drill=bool(args.drill_anchor),
+                      url=os.environ.get("GDRIVE_RELAY_URL", ""),
+                      secret=os.environ.get("GDRIVE_RELAY_SECRET", ""),
+                      budget_s=args.budget_seconds)
+    except Exception as exc:  # noqa: BLE001 - report the class only, never text
+        result = {"schema": SCHEMA, "session_id": args.session_id, "replica": args.replica,
+                  "run_id": args.run_id, "run_attempt": args.attempt,
+                  "drill": bool(args.drill_anchor), "status": "FAIL_DRIVE_COPY_CRASH",
+                  "error_category": type(exc).__name__}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: result.get(k) for k in ("status", "bundle_bytes", "bundle_sha256")}))

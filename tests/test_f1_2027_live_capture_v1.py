@@ -656,6 +656,99 @@ class WatchdogTests(unittest.TestCase):
             handler.redirect_request(req, None, 302, "", {}, "http://blob.example.net/y")
 
 
+def drive_report_zip(capture_zip, **over):
+    """A drive-copy report artifact whose file list matches the capture artifact."""
+    with zipfile.ZipFile(io.BytesIO(capture_zip)) as z:
+        files = [{"path": n, "bytes": len(z.read(n)), "sha256": hashlib.sha256(z.read(n)).hexdigest()}
+                 for n in z.namelist()]
+    report = {"schema": "f1-2027-drive-copy-v1", "session_id": "2027_bahrain_race", "replica": "a",
+              "run_id": "11", "run_attempt": "1", "status": "DRIVE_COPY_VERIFIED",
+              "files_in_bundle": files, "bundle_sha256": "ab" * 32,
+              "drive_folder_id": "FOLDERID0123", "parts": [{"index": 0}],
+              "manifest": {"drive_file_id": "MANIFESTID01"}}
+    report.update(over)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("report.json", json.dumps(report))
+    return buf.getvalue()
+
+
+class SecondCopyCustodyTests(unittest.TestCase):
+    """Codex D1: a complete first copy never implies a second copy."""
+
+    capture = WatchdogTests.capture
+    setUp = WatchdogTests.setUp
+    fetcher = WatchdogTests.fetcher
+    assess = WatchdogTests.assess
+
+    DRIVE = "f1-2027-drive-copy-2027_bahrain_race-a-11-1"
+
+    def test_missing_second_copy_fails_custody_not_coverage(self):
+        r = self.assess([(self.name_a, self.zip_a)])
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")      # first copy unchanged
+        self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
+        self.assertEqual(r["verified"][0]["second_copy"], "MISSING")
+        self.assertEqual(wd.alert_title(r, "2027_bahrain_race"), "[F1-2027-CAPTURE-CUSTODY] 2027_bahrain_race")
+        body = wd.alert_body(r, session_id="2027_bahrain_race", drill=False, watchdog_run_url="u",
+                             runs_base_url="r", report_artifact="a", mention="@F1Lllewellyn")
+        self.assertIn("NO verified Drive second copy", body)
+        self.assertIn("second copy `MISSING`", body)
+
+    def test_verified_second_copy(self):
+        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, drive_report_zip(self.zip_a))])
+        self.assertEqual(r["custody_status"], "SECOND_COPY_VERIFIED")
+        self.assertEqual(r["verified"][0]["second_copy_manifest_file_id"], "MANIFESTID01")
+        self.assertEqual(wd.alert_title(r, "s"), "[F1-2027-CAPTURE-MISSED] s")
+
+    def test_failed_crashed_mismatched_or_foreign_reports_never_verify(self):
+        cases = {
+            "FAILED": drive_report_zip(self.zip_a, status="FAIL_DRIVE_COPY"),
+            "FAILED ": drive_report_zip(self.zip_a, status="FAIL_DRIVE_COPY_CRASH"),
+            "UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY": drive_report_zip(
+                self.zip_a, files_in_bundle=[{"path": "x", "bytes": 1, "sha256": "00" * 32}]),
+            "UNVERIFIED_REPORT_IDENTITY": drive_report_zip(self.zip_a, run_attempt="2"),
+            "UNVERIFIED_REPORT_SCHEMA": drive_report_zip(self.zip_a, schema="other"),
+            "UNVERIFIED_RECEIPT": drive_report_zip(self.zip_a, manifest={}),
+        }
+        for want, blob in cases.items():
+            r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, blob)])
+            self.assertEqual(r["verified"][0]["second_copy"], want.strip(), want)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", want)
+        good = drive_report_zip(self.zip_a)
+        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, good, "sha256:" + "0" * 64)])
+        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_DIGEST")
+        bad = io.BytesIO()
+        with zipfile.ZipFile(bad, "w") as z:
+            z.writestr("other.json", "{}")
+        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, bad.getvalue())])
+        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_LAYOUT")
+
+    def test_one_of_two_replicas_without_second_copy_fails_custody(self):
+        b = dict(self.manifest, replica="b", github_run_id="13")
+        zip_b = make_zip(b, self.raw, self.cps)
+        art = [(self.name_a, self.zip_a), (self.DRIVE, drive_report_zip(self.zip_a)),
+               ("f1-2027-capture-2027_bahrain_race-b-13-1", zip_b)]
+        r = self.assess(art, runs=[run_entry(), run_entry(13)])
+        self.assertEqual(r["status"], "OK_COMPLETE_WINDOW_RETAINED")
+        self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
+
+    def test_custody_status_rules(self):
+        self.assertEqual(wd.custody_status([], False), "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS")
+        hold = [{"second_copy": "HOLD_DRILL_NOT_CONFIGURED"}]
+        self.assertEqual(wd.custody_status(hold, True), "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED")
+        self.assertEqual(wd.custody_status(hold, False), "FAIL_SECOND_COPY_NOT_VERIFIED")
+
+    def test_custody_failure_makes_watchdog_exit_nonzero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "r.json"
+            with mock.patch.object(wd, "assess", return_value={
+                    "status": "OK_COMPLETE_SINGLE_REPLICA",
+                    "custody_status": "FAIL_SECOND_COPY_NOT_VERIFIED"}), \
+                    mock.patch("sys.stdout", io.StringIO()):
+                code = wd.main(["watchdog", "--session-id", "2027_bahrain_race", "--report", str(rep)])
+        self.assertEqual(code, 2)
+
+
 class BackstopTests(unittest.TestCase):
     NOW = "2027-03-13T00:00:00Z"
 

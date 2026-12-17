@@ -50,10 +50,10 @@ function doPost(e) {
       lock.releaseLock();
     }
     var back = DriveApp.getFileById(file.getId()).getBlob().getBytes();  // read-back
-    return reply_({ok: true, file_id: file.getId(), name: name, folder: sub,
-                   bytes: back.length, sha256: sha256_(back), reused: reused});
+    return reply_({ok: true, file_id: file.getId(), folder_id: file.getParents().next().getId(),
+                   name: name, folder: sub, bytes: back.length, sha256: sha256_(back), reused: reused});
   } catch (err) {
-    return reply_({ok: false, error: 'RELAY_ERROR', detail: String(err).slice(0, 200)});
+    return reply_({ok: false, error: 'RELAY_ERROR'});  // no error text: it could echo inputs
   }
 }
 
@@ -80,8 +80,9 @@ function reply_(obj) {
 
 /**
  * Run ONCE from the editor (Run > setup). Creates the Drive folder
- * "F1 Capture Originals" (or keeps the one already set) and a random secret,
- * then prints the secret in the Execution log for GitHub.
+ * "F1 Capture Originals" (or keeps the one already set) and a random secret.
+ * Nothing secret is logged: read RELAY_SECRET under Project Settings >
+ * Script Properties, paste it into GitHub, and do not copy it anywhere else.
  */
 function setup() {
   var props = PropertiesService.getScriptProperties();
@@ -92,5 +93,5 @@ function setup() {
     props.setProperty('RELAY_SECRET', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
   }
   Logger.log('Folder: https://drive.google.com/drive/folders/' + props.getProperty('FOLDER_ID'));
-  Logger.log('GitHub secret GDRIVE_RELAY_SECRET = ' + props.getProperty('RELAY_SECRET'));
+  Logger.log('Secret is set. Read it under Project Settings > Script Properties (RELAY_SECRET).');
 }

@@ -270,6 +270,103 @@ def verify_artifact(zip_bytes, record, run=None, ident=None, *, calendar_digest=
     return True, result, process_complete and labelled_complete, facts
 
 
+DRIVE_COPY_SCHEMA = "f1-2027-drive-copy-v1"
+
+
+def drive_copy_artifact_name(session_id, ident, run_id):
+    return f"f1-2027-drive-copy-{session_id}-{ident['replica']}-{run_id}-{ident['attempt']}"
+
+
+def zip_member_hashes(zip_bytes):
+    """{basename: sha256} of every file in a ZIP; None if unreadable or ambiguous."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
+            out = {}
+            for info in archive.infolist():
+                if info.is_dir():
+                    continue
+                base = info.filename.split("/")[-1]
+                if base in out:
+                    return None
+                out[base] = hashlib.sha256(archive.read(info)).hexdigest()
+            return out
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return None
+
+
+def second_copy_state(fetch, arts, record, run_id, ident, capture_zip):
+    """Custody of the Drive second copy for one verified first copy.
+
+    VERIFIED only when the same run/attempt kept a drive-copy report that says
+    DRIVE_COPY_VERIFIED, names this session/replica/run/attempt, carries a
+    manifest receipt with a Drive id, and lists exactly the same original files
+    (name and SHA-256) as the verified GitHub capture artifact.
+    """
+    want = drive_copy_artifact_name(record["session_id"], ident, run_id)
+    found = [a for a in arts if isinstance(a, dict) and a.get("name") == want]
+    if len(found) != 1 or found[0].get("expired") or type(found[0].get("id")) is not int:
+        return {"second_copy": "MISSING" if not found else "UNVERIFIED_REPORT_ARTIFACT"}
+    art = found[0]
+    ev = {"second_copy_report_artifact_id": art["id"]}
+    digest = art.get("digest")
+    try:
+        blob = fetch(f"actions/artifacts/{art['id']}/zip")
+    except (urllib.error.HTTPError, OSError, ValueError):
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_UNAVAILABLE"}
+    if not (isinstance(digest, str) and DIGEST_RE.fullmatch(digest)) or \
+            digest != "sha256:" + hashlib.sha256(blob).hexdigest():
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_DIGEST"}
+    try:
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            names = [n for n in archive.namelist() if n.split("/")[-1] == "report.json"]
+            if len(names) != 1:
+                return {**ev, "second_copy": "UNVERIFIED_REPORT_LAYOUT"}
+            report = json.loads(archive.read(names[0]))
+    except (zipfile.BadZipFile, ValueError, OSError):
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_LAYOUT"}
+    if not isinstance(report, dict) or report.get("schema") != DRIVE_COPY_SCHEMA:
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_SCHEMA"}
+    if (report.get("session_id"), report.get("replica"), report.get("run_id"), report.get("run_attempt")) != \
+            (record["session_id"], ident["replica"], str(run_id), str(ident["attempt"])):
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_IDENTITY"}
+    status = report.get("status")
+    ev["second_copy_report_status"] = status if isinstance(status, str) and re.fullmatch(r"[A-Z_]{1,60}", status) else "MALFORMED"
+    if status == "HOLD_DRILL_RELAY_NOT_CONFIGURED":
+        return {**ev, "second_copy": "HOLD_DRILL_NOT_CONFIGURED"}
+    if status != "DRIVE_COPY_VERIFIED":
+        return {**ev, "second_copy": "FAILED"}
+    manifest = report.get("manifest")
+    if not (isinstance(manifest, dict) and isinstance(manifest.get("drive_file_id"), str)
+            and isinstance(report.get("drive_folder_id"), str) and report.get("parts")):
+        return {**ev, "second_copy": "UNVERIFIED_RECEIPT"}
+    listed = report.get("files_in_bundle")
+    first = zip_member_hashes(capture_zip)
+    try:
+        second = {f["path"].split("/")[-1]: f["sha256"] for f in listed}
+        if len(second) != len(listed):
+            second = None
+    except (TypeError, KeyError, AttributeError):
+        second = None
+    if first is None or second is None or first != second:
+        return {**ev, "second_copy": "UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY"}
+    ev.update(second_copy_bundle_sha256=report.get("bundle_sha256"),
+              second_copy_drive_folder_id=report.get("drive_folder_id"),
+              second_copy_manifest_file_id=manifest["drive_file_id"])
+    return {**ev, "second_copy": "VERIFIED"}
+
+
+def custody_status(verified, drill):
+    """Second-copy custody across the verified first copies."""
+    if not verified:
+        return "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS"
+    states = [v.get("second_copy") for v in verified]
+    if all(s == "VERIFIED" for s in states):
+        return "SECOND_COPY_VERIFIED"
+    if drill and all(s in ("VERIFIED", "HOLD_DRILL_NOT_CONFIGURED") for s in states):
+        return "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED"
+    return "FAIL_SECOND_COPY_NOT_VERIFIED"
+
+
 def calendar_digest_at(fetch, sha, cache):
     """SHA-256 of the calendar file at the capture's commit."""
     if sha not in cache:
@@ -311,11 +408,16 @@ def assess(record, now, *, fetch=github_get):
                 entry.update(reason="RUN_EVIDENCE_UNAVAILABLE", complete_window=False)
                 rejected.append(entry)
                 continue
+            zip_bytes = fetch(f"actions/artifacts/{art['id']}/zip")
             ok, reason, complete, facts = verify_artifact(
-                fetch(f"actions/artifacts/{art['id']}/zip"), record, run, ident,
+                zip_bytes, record, run, ident,
                 calendar_digest=digest, attempt_evidence=attempt,
                 catalog_digest=art.get("digest"))
             entry.update(reason=reason, complete_window=complete, **facts)
+            if ok:
+                # Second copy is custody, judged separately: it never changes
+                # first-copy coverage, and first-copy success never implies it.
+                entry.update(second_copy_state(fetch, arts, record, run_id, ident, zip_bytes))
             (verified if ok else rejected).append(entry)
     complete_chains = sorted({v["replica"] for v in verified
                               if v["complete_window"] and v["replica"] in CHAINS})
@@ -335,7 +437,8 @@ def assess(record, now, *, fetch=github_get):
         status = "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE"
     else:
         status = "FAIL_MISSED_CAPTURE_WINDOW"
-    return {"status": status, "session_id": record["session_id"],
+    custody = custody_status(verified, drill)
+    return {"status": status, "custody_status": custody, "session_id": record["session_id"],
             "window_start_utc": record["window_start_utc"],
             "window_end_utc": record["window_end_utc"],
             "verified": verified, "rejected": rejected,
@@ -420,7 +523,29 @@ STATUS_MEANING = {
         "so whether bytes were retained is UNKNOWN. This is not proof of a miss.",
     "FAIL_WATCHDOG_ERROR":
         "The watchdog itself failed, so whether bytes were retained is UNKNOWN.",
+    "OK_COMPLETE_WINDOW_RETAINED":
+        "The first copy (GitHub artifact) covers the complete window on both chains.",
+    "OK_COMPLETE_SINGLE_REPLICA":
+        "The first copy (GitHub artifact) covers the complete window on one replica only.",
 }
+
+CUSTODY_MEANING = {
+    "SECOND_COPY_VERIFIED": "Every verified original also has a verified Drive second copy.",
+    "FAIL_SECOND_COPY_NOT_VERIFIED":
+        "At least one verified original has NO verified Drive second copy, so these originals "
+        "are held in one place only. The first copy itself is not affected.",
+    "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED": "Drill: the Drive relay is not configured yet.",
+    "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS": "No verified originals, so no second copy to check.",
+}
+
+
+def alert_title(report, session_id):
+    """Custody-only failures get their own title so they are never read as a missed capture."""
+    report = report if isinstance(report, dict) else {}
+    status, custody = str(report.get("status") or ""), str(report.get("custody_status") or "")
+    if status.startswith("OK_") and custody.startswith("FAIL_"):
+        return f"[F1-2027-CAPTURE-CUSTODY] {session_id}"
+    return f"[F1-2027-CAPTURE-MISSED] {session_id}"
 
 
 def _artifact_line(entry, run_url, verified):
@@ -470,6 +595,15 @@ def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, re
         lines += [_artifact_line(r, runs_base_url, False) for r in rejected]
     if status == "FAIL_MISSED_CAPTURE_WINDOW" and not verified and not rejected:
         lines += ["", "No capture artifact for this session was found at all."]
+    custody = report.get("custody_status")
+    if isinstance(custody, str) and custody:
+        lines += ["", f"Second copy (Drive) custody: `{custody}`. "
+                  + CUSTODY_MEANING.get(custody, "Unrecognised custody state; treat as NOT verified.")]
+        for v in verified:
+            lines.append(f"- replica {v.get('replica')} run {v.get('run_id')}: second copy "
+                         f"`{v.get('second_copy', 'NOT_CHECKED')}`"
+                         + (f", Drive manifest id `{v['second_copy_manifest_file_id']}`"
+                            if v.get("second_copy") == "VERIFIED" else ""))
     lines += ["", f"Watchdog run: {watchdog_run_url}",
               f"Full report: artifact `{report_artifact}` of that run (report.json)."]
     return "\n".join(lines) + "\n"
@@ -477,12 +611,19 @@ def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, re
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=["watchdog", "backstop", "alert-body"])
+    ap.add_argument("command", choices=["watchdog", "backstop", "alert-body", "alert-title"])
     ap.add_argument("--session-id", default="")
     ap.add_argument("--drill-anchor", default="")
     ap.add_argument("--calendar", type=Path, default=cal.DEFAULT_CALENDAR)
     ap.add_argument("--report", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.command == "alert-title":
+        try:
+            report = json.loads(args.report.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = None
+        sys.stdout.write(alert_title(report, args.session_id) + "\n")
+        return 0
     if args.command == "alert-body":
         try:
             report = json.loads(args.report.read_text(encoding="utf-8"))
@@ -516,7 +657,8 @@ def main(argv=None):
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(f"## F1 2027 capture {args.command}\n\n`{result['status']}`\n")
     # PARTIAL is never green: bytes are kept but the window was not covered.
-    return 2 if result["status"].startswith(("FAIL_", "PARTIAL_")) else 0
+    custody = result.get("custody_status", "")
+    return 2 if result["status"].startswith(("FAIL_", "PARTIAL_")) or custody.startswith("FAIL_") else 0
 
 
 if __name__ == "__main__":
