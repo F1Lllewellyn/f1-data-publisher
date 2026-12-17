@@ -5,6 +5,14 @@ OpenF1 high-frequency extraction checkpoint runner.
 Runs the expensive OpenF1 extraction/build stage and uploads a checkpoint before
 reporting. In race/post-race mode, if the normal feature mart is empty despite
 successful extraction, it invokes a robust public-data fallback feature builder.
+
+Budget semantics (exit codes):
+  0  EXTRACTION_CHECKPOINT_COMPLETE - every selected cell is present.
+  75 PARTIAL_CHECKPOINT_BUDGET_DEFERRED - this run's own request/time budget ran
+     out after new cells were saved; the checkpoint is uploaded so the next run
+     resumes. Validation must not run on a partial checkpoint.
+  1  FAIL_* - provider/auth/transport HOLD (e.g. HTTP 429), ground-truth HOLD, or
+     a budget stop that saved nothing new. These remain actionable failures.
 """
 
 import argparse
@@ -25,9 +33,36 @@ from openf1_high_frequency_auto_ingest import (  # noqa: E402
     extract_raw,
     build_feature_mart,
     build_metrics,
+    fetch_race_ground_truth,
 )
 
 from openf1_feature_fallback import build_feature_mart_fallback  # noqa: E402
+
+EXIT_PARTIAL_BUDGET_DEFERRED = 75
+RUN_BUDGET_REASONS = {"run_time_budget_exhausted", "run_request_budget_exhausted"}
+GROUND_TRUTH_MODES = {"prerace", "all"}
+
+
+def budget_reason(client):
+    budget = getattr(client, "budget", None)
+    return getattr(budget, "block_reason", None)
+
+
+def classify_extraction(manifest, block_reason):
+    """Return (status, exit_code, counts) for an extraction manifest."""
+    statuses = manifest["status"].astype(str) if manifest is not None and "status" in manifest.columns else pd.Series(dtype=str)
+    counts = {
+        "fetched_this_run": int(statuses.isin(["ok", "not_found"]).sum()),
+        "reused_from_checkpoint": int((statuses == "skipped_existing").sum()),
+        "held_or_failed": int(statuses.str.startswith("failed").sum()),
+    }
+    if block_reason is None and counts["held_or_failed"] == 0:
+        return "EXTRACTION_CHECKPOINT_COMPLETE", 0, counts
+    if block_reason in RUN_BUDGET_REASONS and counts["fetched_this_run"] > 0:
+        return "PARTIAL_CHECKPOINT_BUDGET_DEFERRED", EXIT_PARTIAL_BUDGET_DEFERRED, counts
+    if block_reason in RUN_BUDGET_REASONS:
+        return "FAIL_BUDGET_NO_PROGRESS", 1, counts
+    return "FAIL_PROVIDER_HOLD", 1, counts
 
 
 def filter_recent_sessions(sessions: pd.DataFrame, recent_days: int) -> pd.DataFrame:
@@ -74,6 +109,12 @@ def main():
     p.add_argument("--strict-threshold", type=float, default=0.90)
     p.add_argument("--recent-days", type=int, default=0)
     p.add_argument("--latest-meeting-only", action="store_true")
+    p.add_argument(
+        "--max-collection-minutes",
+        type=float,
+        default=None,
+        help="Stricter provider-collection time bound for this process (cannot exceed the accepted 24 minutes).",
+    )
     args = p.parse_args()
 
     output_dir = Path(args.output_dir)
@@ -81,7 +122,8 @@ def main():
         (output_dir / sub).mkdir(parents=True, exist_ok=True)
 
     token = os.environ.get("OPENF1_TOKEN", "").strip()
-    client = OpenF1Client(token=token, sleep_seconds=args.request_sleep)
+    max_elapsed = None if args.max_collection_minutes is None else args.max_collection_minutes * 60.0
+    client = OpenF1Client(token=token, sleep_seconds=args.request_sleep, max_elapsed_seconds=max_elapsed)
 
     sessions = discover_sessions(client, args.year, args.mode, event_filter=args.event_filter)
     original_session_count = len(sessions)
@@ -111,6 +153,28 @@ def main():
         print(json.dumps(summary, indent=2))
         return
 
+    # Ground truth is small (one request per completed race in scope). Fetch it
+    # first so a long extraction can never starve it, and fail before spending
+    # the provider budget if it is held.
+    race_gt = None
+    if args.mode in GROUND_TRUTH_MODES:
+        meeting_keys = sessions["meeting_key"].dropna().unique().tolist() if "meeting_key" in sessions.columns else None
+        try:
+            race_gt = fetch_race_ground_truth(client, args.year, meeting_keys=meeting_keys)
+        except RuntimeError as exc:
+            summary = {
+                "status": "FAIL_GROUND_TRUTH_PROVIDER_HOLD",
+                "year": args.year,
+                "mode": args.mode,
+                "reason": str(exc),
+                "budget_block_reason": budget_reason(client),
+                "selected_session_count": len(sessions),
+                "generated_utc": datetime.now(timezone.utc).isoformat(),
+            }
+            (output_dir / "manifests" / "extraction_checkpoint_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            print(json.dumps(summary, indent=2))
+            raise
+
     session_drivers, manifest = extract_raw(client, sessions, output_dir, args.fetch_mode)
 
     fallback_feature_builder_used = False
@@ -125,7 +189,7 @@ def main():
             fm = fm_fallback
             fallback_feature_builder_used = True
 
-    build_metrics(output_dir, args.mode, fm, client, args.year)
+    build_metrics(output_dir, args.mode, fm, client, args.year, race_gt=race_gt)
 
     policy = {
         "year": args.year,
@@ -151,8 +215,15 @@ def main():
 
     feature_rows = 0 if fm is None or fm.empty else len(fm)
 
+    block_reason = budget_reason(client)
+    status, exit_code, cell_counts = classify_extraction(manifest, block_reason)
+
     summary = {
-        "status": "EXTRACTION_CHECKPOINT_COMPLETE",
+        "status": status,
+        "budget_block_reason": block_reason,
+        "cells_fetched_this_run": cell_counts["fetched_this_run"],
+        "cells_reused_from_checkpoint": cell_counts["reused_from_checkpoint"],
+        "cells_held_or_failed": cell_counts["held_or_failed"],
         "year": args.year,
         "mode": args.mode,
         "event_filter": args.event_filter,
@@ -170,7 +241,9 @@ def main():
     (output_dir / "manifests" / "extraction_checkpoint_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(json.dumps(summary, indent=2))
-    print(f"Checkpoint complete. Output: {output_dir}")
+    print(f"Checkpoint {status}. Output: {output_dir}")
+    if exit_code:
+        sys.exit(exit_code)
 
 
 if __name__ == "__main__":

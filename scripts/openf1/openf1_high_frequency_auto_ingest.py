@@ -61,12 +61,18 @@ def dt_to_openf1(dt):
 
 
 class OpenF1Client:
-    def __init__(self, token="", sleep_seconds=0.35, max_retries=5):
+    def __init__(self, token="", sleep_seconds=0.35, max_retries=5, max_elapsed_seconds=None):
         from publish_openf1_lightweight_source_closure import NormalRequestBudget
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
         # Reuse the accepted policy, including process handover, dual windows,
         # whole-run bounds and a latched provider failure. Never retry per driver.
-        self.budget = NormalRequestBudget(clock=time.monotonic, sleeper=time.sleep)
+        # An optional elapsed bound may only be stricter than the accepted default.
+        budget_kwargs = {}
+        if max_elapsed_seconds is not None:
+            budget_kwargs["max_elapsed_seconds"] = float(max_elapsed_seconds)
+        self.budget = NormalRequestBudget(clock=time.monotonic, sleeper=time.sleep, **budget_kwargs)
+        if self.budget.max_elapsed_seconds > NormalRequestBudget(clock=lambda: 0.0, sleeper=lambda _s: None).max_elapsed_seconds:
+            raise ValueError("max_elapsed_seconds_may_only_tighten_budget")
         self.sleep_seconds = sleep_seconds
         self.max_retries = max_retries
 
@@ -137,12 +143,20 @@ def discover_sessions(client, year, mode, event_filter=""):
     return completed.sort_values(sort_cols).reset_index(drop=True)
 
 
-def get_drivers(client, session_key):
+def get_drivers_with_meta(client, session_key):
+    """Return (driver_numbers or None, meta). None means the request was HELD or failed."""
     rows, meta = client.get("drivers", {"session_key": int(session_key)})
-    df = pd.DataFrame(rows or [])
+    if rows is None:
+        return None, meta
+    df = pd.DataFrame(rows)
     if df.empty or "driver_number" not in df.columns:
-        return []
-    return sorted(df["driver_number"].dropna().astype(int).unique().tolist())
+        return [], meta
+    return sorted(df["driver_number"].dropna().astype(int).unique().tolist()), meta
+
+
+def get_drivers(client, session_key):
+    drivers, _meta = get_drivers_with_meta(client, session_key)
+    return drivers or []
 
 
 def fetch_endpoint_driver(client, endpoint, session_key, driver_number, fetch_mode):
@@ -164,7 +178,17 @@ def extract_raw(client, sessions, output_dir, fetch_mode):
 
     for _, s in tqdm(sessions.iterrows(), total=len(sessions), desc="drivers"):
         sk = int(s["session_key"])
-        drivers = get_drivers(client, sk)
+        drivers, drivers_meta = get_drivers_with_meta(client, sk)
+        if drivers is None:
+            # Never record a held/failed driver discovery as "zero drivers".
+            rows.append({
+                "endpoint": "drivers", "meeting_key": s.get("meeting_key"), "session_key": sk,
+                "session_name": s.get("session_name"), "session_type": s.get("session_type"),
+                "country_name": s.get("country_name"), "driver_number": "",
+                "rows": 0, "file_path": "", "status": f"failed: {drivers_meta}",
+                "status_code": drivers_meta.get("status_code", ""),
+            })
+            drivers = []
         session_drivers[sk] = drivers
         for dn in drivers:
             driver_rows.append({
@@ -184,11 +208,15 @@ def extract_raw(client, sessions, output_dir, fetch_mode):
             for dn in tqdm(session_drivers.get(sk, []), desc=f"{endpoint} sk={sk}", leave=False):
                 out_path = raw_dir / endpoint / f"session_key={sk}" / f"driver_number={dn}" / "chunk_0000.parquet"
 
+                existing_rows = None
                 if out_path.exists():
                     try:
-                        n = len(pd.read_parquet(out_path))
+                        existing_rows = len(pd.read_parquet(out_path))
                     except Exception:
-                        n = ""
+                        # A restored/partial file that cannot be read is refetched, never trusted.
+                        out_path.unlink()
+                if existing_rows is not None:
+                    n = existing_rows
                     rows.append({
                         "endpoint": endpoint, "meeting_key": s.get("meeting_key"), "session_key": sk,
                         "session_name": s.get("session_name"), "session_type": s.get("session_type"),
@@ -396,13 +424,19 @@ def compute_driver_session_risk(fm):
     return ds
 
 
-def fetch_race_ground_truth(client, year):
+def fetch_race_ground_truth(client, year, meeting_keys=None):
+    """Fetch completed race/sprint results; fail closed if any result request is held."""
     sessions = discover_sessions(client, year, "race")
+    if meeting_keys is not None and "meeting_key" in sessions.columns:
+        wanted = {str(k) for k in meeting_keys}
+        sessions = sessions[sessions["meeting_key"].astype(str).isin(wanted)].copy()
     rows = []
     for _, s in tqdm(sessions.iterrows(), total=len(sessions), desc="race truth"):
         sk = int(s["session_key"])
         data, meta = client.get("session_result", {"session_key": sk})
-        df = pd.DataFrame(data or [])
+        if data is None:
+            raise RuntimeError(f"Could not fetch session_result for session_key={sk}: {meta}")
+        df = pd.DataFrame(data)
         if df.empty:
             continue
         df["session_key"] = sk
@@ -414,7 +448,7 @@ def fetch_race_ground_truth(client, year):
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 
-def build_metrics(output_dir, mode, fm, client, year):
+def build_metrics(output_dir, mode, fm, client, year, race_gt=None):
     metrics_dir = output_dir / "metrics"
     metrics_dir.mkdir(exist_ok=True)
     ds = compute_driver_session_risk(fm)
@@ -423,7 +457,8 @@ def build_metrics(output_dir, mode, fm, client, year):
     if mode not in ["prerace", "all"]:
         return
 
-    race_gt = fetch_race_ground_truth(client, year)
+    if race_gt is None:
+        race_gt = fetch_race_ground_truth(client, year)
     race_gt.to_csv(output_dir / "manifests" / "race_session_result_ground_truth.csv", index=False)
     if race_gt.empty or ds.empty:
         return
