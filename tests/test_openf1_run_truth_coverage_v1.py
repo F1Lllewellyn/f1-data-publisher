@@ -412,6 +412,25 @@ class IndependentInventoryTests(unittest.TestCase):
         self.assertEqual(len(digests[0]), 64)
         self.assertNotEqual(digests[0], digests[1])
 
+    def test_malformed_selected_session_holds_not_silently_dropped(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS)
+            with open(Path(td) / "manifests" / "completed_sessions_selected.csv", "a", newline="") as fh:
+                csv.writer(fh).writerow([1, "9001.5"])
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["malformed_selection_rows"], 1)
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCONSISTENT")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
+            self.assertEqual(code, 1)
+
+    def test_all_malformed_selection_is_not_reported_empty(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS, selected=("abc",))
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCONSISTENT")
+            self.assertEqual(data["coverage_reason"], "malformed_session_selection")
+            self.assertEqual(code, 1)
+
     def test_no_sessions_selected_is_empty_not_complete(self):
         with tempfile.TemporaryDirectory() as td:
             write_run(td, CUM, {"status": "NO_COMPLETED_SESSIONS_SELECTED"}, None, [], roster=False, selected=())
@@ -476,6 +495,31 @@ class CellContentIdentityTests(unittest.TestCase):
             r[0]["status"] = "failed: {'status_code': 500}"
         code, data = self.one_bad(mutate_rows=mutate)
         self.assertEqual(data["missing_reasons"], {"missing:status_failed": 1})
+
+    # Codex delta review 2026-12-17 05:27 Toronto, finding B1-R2: exact integer identity.
+    def test_fractional_keys_in_content_are_rejected_not_truncated(self):
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, session_key=9000.75)),
+                             "missing:identity_mismatch")
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, driver_number=1.75)),
+                             "missing:identity_mismatch")
+
+    def test_lossless_float_keys_in_content_are_accepted(self):
+        code, data = self.one_bad(write_bad=lambda p: write_parquet(p, session_key=9000.0, driver_number=1.0))
+        self.assertEqual((code, data["coverage_verdict"]), (0, "VERIFIED"))
+
+    def test_fractional_manifest_count_is_rejected(self):
+        self.assert_rejected(*self.one_bad(mutate_rows=lambda r: r[0].update(rows="5.9")), "missing:row_count_mismatch")
+
+    def test_lossless_manifest_count_is_accepted(self):
+        code, data = self.one_bad(mutate_rows=lambda r: r[0].update(rows="5.0"))
+        self.assertEqual((code, data["coverage_verdict"]), (0, "VERIFIED"))
+
+    def test_key_parser_never_rounds(self):
+        for good, want in ((9000, 9000), (9000.0, 9000), ("9000", 9000), ("9000.0", 9000), (" 7 ", 7)):
+            self.assertEqual(truth._key_int(good), want)
+        for bad in (9000.75, 1.75, "5.9", True, False, float("nan"), float("inf"), "", None, "abc", "1e3"):
+            with self.subTest(value=bad):
+                self.assertIsNone(truth._key_int(bad))
 
     def test_skipped_existing_with_verified_file_counts(self):
         code, data = self.one_bad(mutate_rows=lambda r: r[0].update(status="skipped_existing"))

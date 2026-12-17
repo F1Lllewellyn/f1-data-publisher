@@ -29,7 +29,9 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -76,11 +78,31 @@ def raw_cell_paths(raw_dir):
     return sorted(r for r in rels if MEMBER_RE.match(r))
 
 
+_INT_TEXT = re.compile(r"^[+-]?\d+(?:\.0+)?$")
+
+
 def _key_int(value):
-    try:
-        return int(float(value))
-    except (TypeError, ValueError):
+    """Exact integer for an ID or count, or None. Never rounds or truncates.
+
+    Accepts ints and lossless integer spellings ("9000", "9000.0", 9000.0, as
+    CSV and pandas write them). Rejects booleans, fractional, non-finite,
+    blank and non-numeric values.
+    """
+    if isinstance(value, bool) or value is None:
         return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value.is_integer() else None
+    if hasattr(value, "item") and not isinstance(value, (str, bytes)):  # numpy scalar
+        try:
+            return _key_int(value.item())
+        except (TypeError, ValueError):
+            return None
+    text = str(value).strip()
+    if not _INT_TEXT.match(text):
+        return None
+    return int(text.split(".", 1)[0])
 
 
 def _read_csv(path):
@@ -152,7 +174,8 @@ def _unknown(reason):
     return {"coverage_status": "INVENTORY_UNKNOWN", "coverage_reason": reason, "expected_cells": None,
             "present_cells": None, "confirmed_empty_cells": None, "missing_cells": None,
             "selected_sessions": None, "sessions_without_roster": None, "duplicate_rows": None,
-            "out_of_universe_rows": None, "malformed_rows": None, "missing_reasons": None,
+            "out_of_universe_rows": None, "malformed_rows": None, "malformed_selection_rows": None,
+            "missing_reasons": None,
             "missing_examples": None, "inventory_sha256": None}
 
 
@@ -179,11 +202,22 @@ def inventory_coverage(output_dir):
     if selection is None:
         return _unknown("no_session_selection_manifest")
     selected, seen = [], set()
+    selection_malformed = 0
     for row in selection:
         sk = _key_int(row.get("session_key"))
-        if sk is not None and sk not in seen:
+        if sk is None:
+            # A selected session whose key cannot be read exactly would silently shrink
+            # the universe. It is counted and holds the verdict (INCONSISTENT).
+            selection_malformed += 1
+        elif sk not in seen:
             seen.add(sk)
             selected.append(sk)
+    if not selected and selection_malformed:
+        bad = _unknown(None)
+        bad.update(coverage_status="INVENTORY_INCONSISTENT", coverage_reason="malformed_session_selection",
+                   selected_sessions=0, malformed_rows=selection_malformed,
+                   malformed_selection_rows=selection_malformed)
+        return bad
     if not selected:
         empty = _unknown(None)
         empty.update(coverage_status="INVENTORY_EMPTY", coverage_reason="no_sessions_selected",
@@ -201,7 +235,7 @@ def inventory_coverage(output_dir):
         return _unknown("pyarrow_unavailable_cannot_read_cells")
 
     roster = {sk: set() for sk in selected}
-    malformed = out_of_universe = 0
+    malformed, out_of_universe = selection_malformed, 0
     for row in roster_rows:
         sk, dn = _key_int(row.get("session_key")), _key_int(row.get("driver_number"))
         if sk is None or dn is None:
@@ -287,6 +321,7 @@ def inventory_coverage(output_dir):
         "duplicate_rows": duplicates,
         "out_of_universe_rows": out_of_universe,
         "malformed_rows": malformed,
+        "malformed_selection_rows": selection_malformed,
         # Digest of the scoped universe and each cell's state, so a reviewer can
         # recompute exactly what was judged.
         "inventory_sha256": hashlib.sha256("\n".join(sorted(states)).encode("utf-8")).hexdigest(),
