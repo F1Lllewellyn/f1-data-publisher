@@ -70,3 +70,28 @@ jobs:
           path: _runtime/f1_2027_capture/**
           if-no-files-found: warn
           retention-days: 90
+      # Second copy (rule: originals always have a second copy). Runs after the
+      # artifact is kept, so a Drive problem can never cost the first copy. A
+      # live session without a verified Drive copy fails this job, which sends
+      # the "Run failed" email. Drills hold instead of failing until the relay
+      # is configured. The relay URL and secret are never printed.
+      - name: Second copy to Drive through the Apps Script relay (read-back SHA-256 verified)
+        if: always()
+        env:
+          GDRIVE_RELAY_URL: ${{ secrets.GDRIVE_RELAY_URL }}
+          GDRIVE_RELAY_SECRET: ${{ secrets.GDRIVE_RELAY_SECRET }}
+        run: |
+          python scripts/live_capture/f1_2027_drive_relay_v1.py \
+            --input-dir _runtime/f1_2027_capture \
+            --session-id "$SESSION_ID" --replica "$REPLICA" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --drill-anchor "$DRILL_ANCHOR" \
+            --report _runtime/f1_2027_drive_copy/report.json
+      - name: Keep the Drive copy report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1-2027-drive-copy-${{ inputs.session_id }}-${{ inputs.replica }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _runtime/f1_2027_drive_copy/**
+          if-no-files-found: warn
+          retention-days: 90

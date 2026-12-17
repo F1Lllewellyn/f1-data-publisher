@@ -731,6 +731,11 @@ class WorkflowGuardTests(unittest.TestCase):
             if path.name == "f1-2027-live-capture.yml":
                 self.assertIn("inputs.drill_anchor == '' && secrets.F1_USERNAME || ''", body)
                 self.assertIn("inputs.drill_anchor == '' && secrets.F1_PASSWORD || ''", body)
+                # Drive relay secrets reach only the second-copy step (drills too:
+                # synthetic bytes only). Provider credentials never reach drills.
+                rest = body.replace("secrets.F1_USERNAME", "").replace("secrets.F1_PASSWORD", "")
+                rest = rest.replace("secrets.GDRIVE_RELAY_URL", "").replace("secrets.GDRIVE_RELAY_SECRET", "")
+                self.assertNotIn("secrets.", rest)
             else:
                 self.assertNotIn("secrets.", body, path.name)
             self.assertIn("persist-credentials: false", body)
