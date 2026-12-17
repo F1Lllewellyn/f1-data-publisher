@@ -23,6 +23,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -104,6 +105,10 @@ def parse_artifact_name(name, session_id):
 
 
 CALENDAR_PATH = "configs/live_capture/f1_2027_session_calendar.json"
+DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
+EVIDENCE_UNAVAILABLE = {"RUN_EVIDENCE_UNAVAILABLE", "RUN_EVIDENCE_MISSING",
+                        "ARTIFACT_DIGEST_MISSING_OR_MALFORMED", "ATTEMPT_EVIDENCE_MISSING",
+                        "CALENDAR_DIGEST_UNAVAILABLE"}
 START_TOLERANCE_S = 120       # same slack the capture applies
 GROWTH_GAP_WARN_S = 300       # feed silence longer than this is reported
 
@@ -133,6 +138,16 @@ def verify_artifact(zip_bytes, record, run=None, ident=None, *, calendar_digest=
     means the provider feed was complete; that is reported separately.
     """
     facts = {}
+    if run is not None or ident is not None:
+        # Fail closed: on the run-bound path, external evidence is required.
+        if run is None or ident is None:
+            return False, "RUN_EVIDENCE_MISSING", False, facts
+        if not (isinstance(catalog_digest, str) and DIGEST_RE.fullmatch(catalog_digest)):
+            return False, "ARTIFACT_DIGEST_MISSING_OR_MALFORMED", False, facts
+        if not isinstance(attempt_evidence, dict):
+            return False, "ATTEMPT_EVIDENCE_MISSING", False, facts
+        if not isinstance(calendar_digest, str) or not calendar_digest:
+            return False, "CALENDAR_DIGEST_UNAVAILABLE", False, facts
     if catalog_digest is not None:
         local = "sha256:" + hashlib.sha256(zip_bytes).hexdigest()
         facts["zip_sha256"] = local
@@ -186,11 +201,12 @@ def verify_artifact(zip_bytes, record, run=None, ident=None, *, calendar_digest=
             return False, "ATTEMPT_OUT_OF_RANGE", False, facts
         if manifest.get("github_sha") != run.get("head_sha"):
             return False, "COMMIT_MISMATCH", False, facts
-        if attempt_evidence is not None:
-            if (attempt_evidence.get("run_attempt") != ident["attempt"]
-                    or attempt_evidence.get("head_sha") != run.get("head_sha")
-                    or attempt_evidence.get("status") != "completed"):
-                return False, "ATTEMPT_EVIDENCE_MISMATCH", False, facts
+        if (attempt_evidence.get("id") != run.get("id")
+                or attempt_evidence.get("run_attempt") != ident["attempt"]
+                or attempt_evidence.get("head_sha") != run.get("head_sha")
+                or attempt_evidence.get("path") != CAPTURE_WORKFLOW_PATH
+                or attempt_evidence.get("status") != "completed"):
+            return False, "ATTEMPT_EVIDENCE_MISMATCH", False, facts
     result = manifest.get("result")
     if result not in {"CAPTURED_ORIGINAL_BYTES", "CAPTURED_ORIGINAL_BYTES_PARTIAL"}:
         return False, "RESULT_NOT_CAPTURED", False, facts
@@ -314,6 +330,9 @@ def assess(record, now, *, fetch=github_get):
         status = "PARTIAL_ORIGINAL_BYTES_RETAINED"
     elif truncated:
         status = "FAIL_CATALOG_TRUNCATED"
+    elif any(r["reason"] in EVIDENCE_UNAVAILABLE for r in rejected):
+        # Not proof of a miss either: the external evidence was absent.
+        status = "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE"
     else:
         status = "FAIL_MISSED_CAPTURE_WINDOW"
     return {"status": status, "session_id": record["session_id"],

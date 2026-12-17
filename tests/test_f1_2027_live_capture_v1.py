@@ -425,7 +425,10 @@ class WatchdogTests(unittest.TestCase):
                 run_id, n = int(path.split("/")[2]), int(path.split("/")[4])
                 ev = (attempts or {}).get((run_id, n))
                 if ev is None:
-                    ev = {"run_attempt": n, "head_sha": by_id[run_id]["head_sha"], "status": "completed"}
+                    ev = {"id": run_id, "run_attempt": n, "head_sha": by_id[run_id]["head_sha"],
+                          "path": ".github/workflows/f1-2027-live-capture.yml", "status": "completed"}
+                elif ev == "NULL":
+                    ev = None
                 return json.dumps(ev).encode()
             if path.startswith("actions/runs/"):
                 run_id = int(path.split("/")[2])
@@ -532,9 +535,35 @@ class WatchdogTests(unittest.TestCase):
         self.assertEqual(r["rejected"][0]["reason"], "ARTIFACT_DIGEST_MISMATCH")
 
     def test_attempt_evidence_must_match(self):
-        r = self.assess([(self.name_a, self.zip_a)],
-                        attempts={(11, 1): {"run_attempt": 1, "head_sha": "zzz", "status": "completed"}})
-        self.assertEqual(r["rejected"][0]["reason"], "ATTEMPT_EVIDENCE_MISMATCH")
+        good = {"id": 11, "run_attempt": 1, "head_sha": "abc123",
+                "path": ".github/workflows/f1-2027-live-capture.yml", "status": "completed"}
+        for over in ({"head_sha": "zzz"}, {"id": 99}, {"run_attempt": 2},
+                     {"path": ".github/workflows/other.yml"}, {"status": "in_progress"}):
+            with self.subTest(over=over):
+                r = self.assess([(self.name_a, self.zip_a)], attempts={(11, 1): dict(good, **over)})
+                self.assertEqual(r["rejected"][0]["reason"], "ATTEMPT_EVIDENCE_MISMATCH")
+        r = self.assess([(self.name_a, self.zip_a)], attempts={(11, 1): good})
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")   # valid control
+
+    def test_codex_a1r_missing_external_evidence_fails_closed(self):
+        """Codex delta review 2026-12-17 07:27Z (A1-R): an omitted catalog
+        digest or a JSON-null attempt response was accepted as green."""
+        for dg in (None, "", "sha256:XYZ", "md5:" + "0" * 32, 5):
+            with self.subTest(digest=dg):
+                r = self.assess([(self.name_a, self.zip_a, dg)])
+                self.assertEqual(r["rejected"][0]["reason"], "ARTIFACT_DIGEST_MISSING_OR_MALFORMED")
+                self.assertEqual(r["status"], "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE")
+        for ev in ("NULL", [], "text"):
+            with self.subTest(attempt=ev):
+                r = self.assess([(self.name_a, self.zip_a)], attempts={(11, 1): ev})
+                self.assertEqual(r["rejected"][0]["reason"], "ATTEMPT_EVIDENCE_MISSING")
+                self.assertEqual(r["status"], "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE")
+        # Direct calls on the run-bound path also fail closed.
+        run, ident = run_entry(), {"replica": "a", "run_id": 11, "attempt": 1}
+        ok, reason, _, _ = wd.verify_artifact(self.zip_a, self.record, run, ident)
+        self.assertEqual((ok, reason), (False, "ARTIFACT_DIGEST_MISSING_OR_MALFORMED"))
+        ok, reason, _, _ = wd.verify_artifact(self.zip_a, self.record, run, None)
+        self.assertEqual((ok, reason), (False, "RUN_EVIDENCE_MISSING"))
 
     def test_calendar_revised_since_capture_rejected(self):
         r = self.assess([(self.name_a, self.zip_a)], calendar=CALENDAR_BYTES + b" ")
