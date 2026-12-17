@@ -830,6 +830,20 @@ class AlertBodyTests(unittest.TestCase):
             self.assertIn("UNKNOWN", out.getvalue())
             self.assertFalse((Path(tmp) / "none.json").exists())
 
+    def test_mention_goes_first_and_only_if_valid(self):
+        report = {"status": "FAIL_MISSED_CAPTURE_WINDOW", "verified": [], "rejected": []}
+        args = dict(session_id="s", drill=True, watchdog_run_url="u", runs_base_url="r",
+                    report_artifact="a")
+        text = wd.alert_body(report, mention="@F1Lllewellyn", **args)
+        self.assertTrue(text.startswith("@F1Lllewellyn capture alert"))
+        for bad in ("", "F1Lllewellyn", "@a b", "@-x", "@" + "a" * 40, "@x\n@y"):
+            self.assertNotIn("capture alert, please look", wd.alert_body(report, mention=bad, **args), bad)
+
+    def test_workflow_mentions_owner_in_alert_and_fallback(self):
+        body = (WORKFLOWS / "f1-2027-live-capture-watchdog.yml").read_text()
+        self.assertIn("ALERT_MENTION: '@F1Lllewellyn'", body)
+        self.assertIn('"$ALERT_MENTION" "$SESSION_ID"', body)
+
     def test_workflow_uses_status_specific_body(self):
         body = (WORKFLOWS / "f1-2027-live-capture-watchdog.yml").read_text()
         self.assertNotIn("No verified original bytes were found for this window", body)

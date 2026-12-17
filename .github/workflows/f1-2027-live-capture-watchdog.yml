@@ -55,6 +55,9 @@ jobs:
           retention-days: 90
       - name: Open a capture alert issue (status-specific text)
         if: failure()
+        env:
+          # Bot-started runs do not email their own failures; a mention does (A5-R).
+          ALERT_MENTION: '@F1Lllewellyn'
         run: |
           set -euo pipefail
           TITLE="[F1-2027-CAPTURE-MISSED] $SESSION_ID"
@@ -67,6 +70,6 @@ jobs:
             python scripts/live_capture/f1_2027_capture_watchdog_v1.py alert-body \
             --session-id "$SESSION_ID" --drill-anchor "$DRILL_ANCHOR" \
             --report _runtime/f1_2027_watchdog/report.json > _alert_body.md \
-            || printf 'Session `%s`: watchdog failed and the alert text could not be built; retention UNKNOWN.\nRun: %s/%s/actions/runs/%s\n' \
-                 "$SESSION_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > _alert_body.md
+            || printf '%s capture alert, please look.\n\nSession `%s`: watchdog failed and the alert text could not be built; retention UNKNOWN.\nRun: %s/%s/actions/runs/%s\n' \
+                 "$ALERT_MENTION" "$SESSION_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > _alert_body.md
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -F body=@_alert_body.md

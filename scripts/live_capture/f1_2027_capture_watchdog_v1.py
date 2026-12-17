@@ -435,14 +435,24 @@ def _artifact_line(entry, run_url, verified):
     return "- " + ", ".join(fields)
 
 
-def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, report_artifact):
-    """Issue text that says exactly what the report shows was, or was not, retained."""
+MENTION_RE = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
+
+
+def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, report_artifact,
+               mention=""):
+    """Issue text that says exactly what the report shows was, or was not, retained.
+
+    A valid @-mention goes first: GitHub emails a mentioned user even when the
+    issue is opened by github-actions[bot], which a bot-started run's own
+    failure email does not (A5-R, Matt 2026-12-17 "Tag me in alerts").
+    """
     status = report.get("status") if isinstance(report, dict) else None
     status = status if isinstance(status, str) and status else "UNKNOWN"
     kind = ("DRILL (synthetic recorder, no provider data; an expected-negative drill "
             "outcome is not an outage)" if drill else "LIVE session")
-    lines = [f"Session `{session_id}`: {kind}.", "",
-             f"Watchdog status: `{status}`.", ""]
+    lines = [f"{mention} capture alert, please look.", ""] if MENTION_RE.match(mention or "") else []
+    lines += [f"Session `{session_id}`: {kind}.", "",
+              f"Watchdog status: `{status}`.", ""]
     if status == "UNKNOWN":
         lines.append("The watchdog report is missing or unreadable, so whether bytes were "
                      "retained is UNKNOWN (infrastructure failure, not proof of a miss).")
@@ -485,7 +495,8 @@ def main(argv=None):
             report, session_id=args.session_id, drill=bool(args.drill_anchor),
             watchdog_run_url=f"{server}/{repo}/actions/runs/{run_id}",
             runs_base_url=f"{server}/{repo}/actions/runs",
-            report_artifact=os.environ.get("REPORT_ARTIFACT", "")))
+            report_artifact=os.environ.get("REPORT_ARTIFACT", ""),
+            mention=os.environ.get("ALERT_MENTION", "")))
         return 0
     now = dt.datetime.now(dt.timezone.utc)
     try:
