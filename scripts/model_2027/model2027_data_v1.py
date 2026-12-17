@@ -91,6 +91,10 @@ class Event:
             # post_qualifying: final grid is known shortly before the race.
             "post_qualifying": self.race_time - dt.timedelta(minutes=30),
         }
+        self.quali_time = _dt(q["date"], q.get("time")) if q else self.race_time - dt.timedelta(days=1)
+        # Qualifying times count as available 2 h after qualifying starts.
+        self.quali_available_at = self.quali_time + dt.timedelta(hours=2)
+        self.quali = {}  # driverId -> best of Q1/Q2/Q3 in seconds (filled by Snapshot.events)
         self.entrants = [Entrant(r) for r in (result or {}).get("Results", [])]
         self.result_available_at = self.race_time + RESULT_AVAILABILITY_DELAY
 
@@ -137,10 +141,18 @@ class Snapshot:
         out = []
         for y in self.seasons():
             res = {int(r["round"]): r for r in self.load(f"results_{y}.json")}
+            qname = f"qualifying_{y}.json"
+            qual = {int(r["round"]): r for r in self.load(qname)} if qname in self.manifest["files"] else {}
             for s in self.load(f"schedule_{y}.json"):
                 rnd = int(s["round"])
                 if rnd in res:
-                    out.append(Event(y, s, res[rnd]))
+                    ev = Event(y, s, res[rnd])
+                    for row in qual.get(rnd, {}).get("QualifyingResults", []):
+                        best = [_laptime(row.get(k)) for k in ("Q1", "Q2", "Q3")]
+                        best = [b for b in best if b]
+                        if best:
+                            ev.quali[row["Driver"]["driverId"]] = min(best)
+                    out.append(ev)
         out.sort(key=lambda e: e.race_time)
         return out
 
@@ -149,6 +161,16 @@ class Snapshot:
         if not lists:
             return []
         return [d["Driver"]["driverId"] for d in lists[0]["DriverStandings"]]
+
+
+def _laptime(txt):
+    if not txt or ":" not in txt:
+        return None
+    m, sec = txt.split(":")
+    try:
+        return int(m) * 60 + float(sec)
+    except ValueError:
+        return None
 
 
 def available_before(events, gate_time):

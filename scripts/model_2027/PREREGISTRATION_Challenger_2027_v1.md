@@ -64,3 +64,12 @@ instead of the utility. 10,000 seeded simulations, same target semantics as the 
 ## Not in v1
 Weather, safety-car and other static circuit factors, energy/start factors (from
 Miami 2026 on), driver wet skill: later challengers, each under its own pre-registration.
+
+## Amendment 1 (2026-12-17, before any challenger score; after inspecting feature values only)
+Inspecting the long-run component at Suzuka 2026 (no outcomes, no scores) showed
+FP3 "long runs" are mostly qualifying preparation and produce 7-9% team deficits.
+Changes to the weekend long-run component only:
+- Practice 3 is excluded.
+- A session counts only if at least 8 teams have a long-run value.
+- Per-session team deficits are capped at 5%.
+Nothing else changes. Disclosed as a pre-scoring amendment.
