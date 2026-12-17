@@ -37,6 +37,14 @@ jobs:
         run: |
           python scripts/live_capture/f1_2027_capture_watchdog_v1.py backstop \
             --report _runtime/f1_2027_backstop/report.json
+      - name: Keep the backstop report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1-2027-backstop-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _runtime/f1_2027_backstop/**
+          if-no-files-found: warn
+          retention-days: 90
       - name: Re-arm missing chains
         if: always()
         run: |
