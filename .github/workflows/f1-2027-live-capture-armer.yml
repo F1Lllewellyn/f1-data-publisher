@@ -111,18 +111,22 @@ jobs:
             sleep $((attempt * 20))
           done
           echo "::error::capture dispatch failed for $SESSION_ID"; exit 1
-      - name: Dispatch missed-window watchdog
+      - name: Dispatch missed-window watchdog or terminal custody check
+        # watchdog: +30 min, first copy (custody may still be PENDING).
+        # custody_check: +120 min, same watchdog in phase "terminal", where a
+        # Drive copy that is missing or not finished is a tagged failure.
         id: dispatch_watchdog
-        if: ${{ steps.plan.outputs.action == 'watchdog' }}
+        if: ${{ steps.plan.outputs.action == 'watchdog' || steps.plan.outputs.action == 'custody_check' }}
         env:
           SESSION_ID: ${{ steps.plan.outputs.session_id }}
+          PHASE: ${{ steps.plan.outputs.action == 'custody_check' && 'terminal' || 'first' }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3; do
             if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-watchdog.yml/dispatches" \
                  -f ref="$REF" -f "inputs[session_id]=$SESSION_ID" \
-                 -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
-              echo "dispatched watchdog $SESSION_ID"; exit 0
+                 -f "inputs[drill_anchor]=$DRILL_ANCHOR" -f "inputs[phase]=$PHASE"; then
+              echo "dispatched watchdog $SESSION_ID phase $PHASE"; exit 0
             fi
             sleep $((attempt * 20))
           done
@@ -131,8 +135,8 @@ jobs:
         # Runs even if a dispatch failed, so one failure cannot end the chain.
         # After a failed dispatch the cursor is NOT advanced: the successor
         # retries the same action (after 5 min) until it succeeds or the action
-        # expires (capture: window end; watchdog: 12 h). This job still fails,
-        # which sends the failure email.
+        # expires (capture: window end; watchdog: 12 h). This job still fails
+        # (visible in Actions). It sends no email: successors are bot-started.
         if: ${{ always() && steps.plan.outputs.action != '' && steps.plan.outputs.action != 'dormant' }}
         env:
           PLANNED_CURSOR: ${{ steps.plan.outputs.cursor }}

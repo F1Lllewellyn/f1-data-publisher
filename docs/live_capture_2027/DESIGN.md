@@ -48,8 +48,23 @@ That lets a run start its own successor.
 4. **Missed-window alert** (`f1-2027-live-capture-watchdog.yml`). This fails
    unless at least one artifact's bytes match its manifest hash and were
    first observed inside the window. On failure it opens a
-   `[F1-2027-CAPTURE-MISSED]` issue. The job failure also sends GitHub's
-   failure email, which Matt's Gmail filter files under F1/Actions-failure.
+   `[F1-2027-CAPTURE-MISSED]` issue that @-mentions Matt; that mention is
+   the alert. Correction 2026-12-17: GitHub's "Run failed" email goes only
+   to whoever started the run, and these runs are started by
+   github-actions[bot], so no failure email is sent (past runs: owner 2/2,
+   bot 0/6). Second-copy failures open a `[F1-2027-CAPTURE-CUSTODY]` issue.
+   **Drive second copy (PR #398).** Each capture run, once its GitHub
+   artifact is kept, starts a separate `f1-2027-live-capture-drive-copy.yml`
+   run that copies that exact artifact to Drive (45-min budget, 60-min job).
+   The +30 watchdog reports a copy still running as
+   `PENDING_SECOND_COPY_IN_PROGRESS` (not a pass). Each chain also
+   dispatches the watchdog again **120 minutes after the window** (phase
+   `terminal`, Matt 2026-12-17 "Add the later check"). There a copy that is
+   missing, queued, stuck, cancelled, failed, from unreviewed code or with an
+   inconsistent receipt fails custody and opens a tagged
+   `[F1-2027-CAPTURE-CUSTODY]` issue, independently of the copy run's own
+   alert job. The first-copy download in the copy run is capped at 256 MiB
+   (watchdog `MAX_ZIP`); a larger artifact fails the copy and is reported.
    If only one replica verifies, it reports `OK_SINGLE_REPLICA_ONLY`.
 5. **Backstop** (`f1-2027-live-capture-backstop.yml`). This is the only cron,
    and it needs to be right within days, not minutes. It re-arms a missing
@@ -115,8 +130,8 @@ proof needs the merge. After merging:
    `OK_ORIGINAL_BYTES_RETAINED`, then both chains dormant.
 2. **Negative drill.** Cancel one chain's capture during the window. Its
    watchdog must still pass on the other replica (`OK_SINGLE_REPLICA_ONLY`).
-   Then cancel both, and expect a `[F1-2027-CAPTURE-MISSED]` issue and a
-   failure email.
+   Then cancel both, and expect a `[F1-2027-CAPTURE-MISSED]` issue whose
+   @-mention reaches Matt's Gmail (no "Run failed" email: bot-started run).
 3. **Backstop.** Dispatch it by hand. Off-season it should report `OK` and
    start no chain.
 

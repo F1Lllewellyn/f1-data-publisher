@@ -43,6 +43,11 @@ CLOSE_AFTER_MIN = {
 CAPTURE_LEAD_MIN = 10        # dispatch capture this long before window opens
 WATCHDOG_DELAY_MIN = 30      # check custody this long after window closes
 WATCHDOG_VALID_HOURS = 12    # a late chain still runs a missed watchdog
+# Second, terminal check of the Drive second copy (Matt 2026-12-17 16:35Z,
+# "Add the later check"): long enough after the window for the 45-min relay
+# budget, the 60-min copy job and queueing; anything not finished by then is
+# reported as a custody failure, independently of the copy run's own alert.
+CUSTODY_CHECK_DELAY_MIN = 120
 REARM_HORIZON = dt.timedelta(hours=5, minutes=20)   # hosted job limit is 6 h
 DORMANT_AFTER = dt.timedelta(days=4)                # backstop cron re-arms
 
@@ -208,6 +213,9 @@ def actions(records):
         wd = we + dt.timedelta(minutes=WATCHDOG_DELAY_MIN)
         acts.append({"at": wd, "kind": "watchdog", "session_id": r["session_id"],
                      "valid_until": wd + dt.timedelta(hours=WATCHDOG_VALID_HOURS)})
+        cc = we + dt.timedelta(minutes=CUSTODY_CHECK_DELAY_MIN)
+        acts.append({"at": cc, "kind": "custody_check", "session_id": r["session_id"],
+                     "valid_until": cc + dt.timedelta(hours=WATCHDOG_VALID_HOURS)})
     acts.sort(key=action_key)
     return acts
 
