@@ -1,0 +1,62 @@
+name: F1 2027 Live Capture Backstop
+
+# Cron here is only a backstop with days of slack: the chain goes dormant
+# when nothing is due within 4 days, and this re-arms it. It also fails
+# (and opens an issue) if a chain broke while a session was near, or if a
+# session starting within 14 days is still unverified in the calendar.
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: f1-2027-backstop
+  cancel-in-progress: false
+
+jobs:
+  backstop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check calendar health and chain liveness
+        id: check
+        run: |
+          python scripts/live_capture/f1_2027_capture_watchdog_v1.py backstop \
+            --report _runtime/f1_2027_backstop/report.json
+      - name: Re-arm missing chains
+        if: always()
+        run: |
+          set -euo pipefail
+          [ -f _runtime/f1_2027_backstop/report.json ] || exit 0
+          REPORT=_runtime/f1_2027_backstop/report.json
+          RESTART_CURSOR=$(python -c "import json;print(json.load(open('$REPORT')).get('restart_cursor',''))")
+          for chain in $(python -c "import json;print(' '.join(json.load(open('$REPORT')).get('missing_chains',[])))"); do
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-armer.yml/dispatches" \
+              -f ref="$REF" -f "inputs[chain]=$chain" -f "inputs[cursor]=$RESTART_CURSOR" -f "inputs[drill_anchor]="
+            echo "re-armed chain $chain" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Open a backstop issue
+        if: failure()
+        run: |
+          set -euo pipefail
+          STATUS=$(python -c "import json;print(json.load(open('_runtime/f1_2027_backstop/report.json')).get('status','UNKNOWN'))" 2>/dev/null || echo UNKNOWN)
+          TITLE="[F1-2027-CAPTURE-BACKSTOP] $STATUS"
+          if gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$TITLE"; then
+            echo "issue already open"; exit 0
+          fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" \
+            -f body="Backstop status: \`$STATUS\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."

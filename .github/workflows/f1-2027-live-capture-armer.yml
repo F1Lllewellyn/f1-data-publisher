@@ -1,0 +1,133 @@
+name: F1 2027 Live Capture Armer
+
+# Self re-arming dispatch chain. GitHub cron proved unfit to start captures
+# (Qatar 2026: every scheduled run began after its session ended, 0 bytes),
+# so nothing here waits for cron. Each run sleeps until the next calendar
+# action (at most 5 h 20 min), dispatches it, then dispatches its own
+# successor. workflow_dispatch events sent with GITHUB_TOKEN always create
+# runs. Two chains (a, b) run independently; each starts its own capture
+# replica. Off-season the chain goes dormant and the backstop re-arms it.
+# Design: docs/live_capture_2027/DESIGN.md
+run-name: F1 2027 armer chain ${{ inputs.chain }} ${{ inputs.drill_anchor != '' && 'DRILL' || 'season' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: Arming chain
+        required: true
+        type: choice
+        options: [a, b]
+      cursor:
+        description: Last action this chain executed (leave empty to start)
+        required: false
+        default: ''
+        type: string
+      drill_anchor:
+        description: UTC anchor (YYYY-MM-DDTHH:MM:00Z) for a no-provider drill; empty for the season
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: f1-2027-armer-${{ inputs.chain }}-${{ inputs.drill_anchor }}
+  cancel-in-progress: false
+
+jobs:
+  arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      CHAIN: ${{ inputs.chain }}
+      CURSOR: ${{ inputs.cursor }}
+      DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+      GH_TOKEN: ${{ github.token }}
+      REF: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Plan the next calendar action
+        id: plan
+        run: |
+          set -euo pipefail
+          python scripts/live_capture/f1_2027_calendar_v1.py plan \
+            --cursor "$CURSOR" --drill-anchor "$DRILL_ANCHOR" > plan.json
+          cat plan.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("plan.json"))
+          print("action=" + p["action"])
+          print("at_utc=" + p["at_utc"])
+          print("session_id=" + p.get("session_id", ""))
+          print("cursor=" + p["cursor"])
+          PY
+      - name: Sleep until the action time
+        if: ${{ steps.plan.outputs.action != 'dormant' }}
+        env:
+          AT_UTC: ${{ steps.plan.outputs.at_utc }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, os, time
+          at = dt.datetime.fromisoformat(os.environ["AT_UTC"].replace("Z", "+00:00"))
+          wait = (at - dt.datetime.now(dt.timezone.utc)).total_seconds()
+          print(f"sleeping {max(0, int(wait))} s until {os.environ['AT_UTC']}", flush=True)
+          if wait > 0:
+              time.sleep(min(wait, 5 * 3600 + 25 * 60))
+          PY
+      - name: Dispatch capture replica
+        if: ${{ steps.plan.outputs.action == 'capture' }}
+        env:
+          SESSION_ID: ${{ steps.plan.outputs.session_id }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture.yml/dispatches" \
+                 -f ref="$REF" -f "inputs[session_id]=$SESSION_ID" \
+                 -f "inputs[replica]=$CHAIN" -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
+              echo "dispatched capture $SESSION_ID replica $CHAIN"; exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "::error::capture dispatch failed for $SESSION_ID"; exit 1
+      - name: Dispatch missed-window watchdog
+        if: ${{ steps.plan.outputs.action == 'watchdog' }}
+        env:
+          SESSION_ID: ${{ steps.plan.outputs.session_id }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-watchdog.yml/dispatches" \
+                 -f ref="$REF" -f "inputs[session_id]=$SESSION_ID" \
+                 -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
+              echo "dispatched watchdog $SESSION_ID"; exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "::error::watchdog dispatch failed for $SESSION_ID"; exit 1
+      - name: Re-arm this chain
+        # Runs even if a dispatch failed, so one failure cannot end the chain.
+        if: ${{ always() && steps.plan.outputs.action != '' && steps.plan.outputs.action != 'dormant' }}
+        env:
+          NEXT_CURSOR: ${{ steps.plan.outputs.cursor }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-armer.yml/dispatches" \
+                 -f ref="$REF" -f "inputs[chain]=$CHAIN" -f "inputs[cursor]=$NEXT_CURSOR" \
+                 -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
+              echo "re-armed chain $CHAIN at cursor $NEXT_CURSOR"; exit 0
+            fi
+            sleep $((attempt * 30))
+          done
+          echo "::error::chain $CHAIN could not re-arm; backstop will restore it"; exit 1
+      - name: Record dormancy
+        if: ${{ steps.plan.outputs.action == 'dormant' }}
+        run: echo "Chain $CHAIN dormant; no verified action within 4 days. The backstop re-arms it." >> "$GITHUB_STEP_SUMMARY"

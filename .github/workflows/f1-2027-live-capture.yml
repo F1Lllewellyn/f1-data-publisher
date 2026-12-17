@@ -1,0 +1,72 @@
+name: F1 2027 Live Capture
+
+# Dispatched by the arming chain about ten minutes before a verified session
+# window opens. Records the whole window (not 5-minute slices) and retains the
+# original bytes, observation checkpoints and custody manifest. Drill sessions
+# use a synthetic recorder and never receive credentials.
+run-name: F1 2027 capture ${{ inputs.session_id }} replica ${{ inputs.replica }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: Calendar session id, e.g. 2027_bahrain_race
+        required: true
+        type: string
+      replica:
+        description: Replica label
+        required: true
+        default: manual
+        type: choice
+        options: [a, b, manual]
+      drill_anchor:
+        description: Drill anchor (empty for the season)
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f1-2027-capture-${{ inputs.session_id }}-${{ inputs.replica }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    # Longest window is the race: 15 min before to 210 min after the start,
+    # plus up to 40 min of early admission.
+    timeout-minutes: 290
+    env:
+      SESSION_ID: ${{ inputs.session_id }}
+      REPLICA: ${{ inputs.replica }}
+      DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install the accepted authenticated recorder
+        if: ${{ inputs.drill_anchor == '' }}
+        run: python -m pip install 'fastf1==3.9.2' 'requests>=2.31'
+      - name: Capture original bytes for the verified window
+        env:
+          FASTF1_AUTH_METHOD: password
+          F1_USERNAME: ${{ inputs.drill_anchor == '' && secrets.F1_USERNAME || '' }}
+          F1_PASSWORD: ${{ inputs.drill_anchor == '' && secrets.F1_PASSWORD || '' }}
+        run: |
+          python scripts/live_capture/f1_2027_live_capture_v1.py \
+            --session-id "$SESSION_ID" --replica "$REPLICA" \
+            --drill-anchor "$DRILL_ANCHOR" \
+            --output-dir _runtime/f1_2027_capture
+      - name: Retain original bytes and custody manifest, including failures
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1-2027-capture-${{ inputs.session_id }}-${{ inputs.replica }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _runtime/f1_2027_capture/**
+          if-no-files-found: warn
+          retention-days: 90
