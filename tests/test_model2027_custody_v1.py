@@ -66,51 +66,30 @@ class TestSealedNeverTrains(unittest.TestCase):
             data.assert_no_sealed([e for e in self.events if e.season == 2026 and e.round == 15], "x")
 
 
-class TestOneShotCustody(unittest.TestCase):
-    def setUp(self):
-        self.d = tempfile.mkdtemp()
-        self.binding = {"model": "m", "code_commit": "abc", "snapshot_manifest_sha256": "h", "rounds": [12],
-                        "n_sims": 10}
+class TestSealedDiagnosticDisabled(unittest.TestCase):
+    """Codex C1-R2: the diagnostic is a hard HOLD; no token or file can unlock it."""
 
-    def _freeze(self, binding=None, release="2026-01-01T00:00:00+00:00"):
-        with open(os.path.join(self.d, data.FREEZE_FILE), "w") as f:
-            json.dump({"binding": binding or self.binding, "release_not_before_utc": release}, f)
+    def test_no_unlock_path_exists(self):
+        for name in ("UNSEAL_TOKEN", "claim_sealed_diagnostic", "FREEZE_FILE", "RECEIPT_FILE"):
+            self.assertFalse(hasattr(data, name), name)
 
-    def test_no_freeze_refused(self):
+    def test_replay_refuses_sealed_even_with_old_token_and_freeze_file(self):
+        tmp = tempfile.mkdtemp()
+        with open(os.path.join(tmp, "FREEZE_v1.json"), "w") as f:
+            json.dump({"binding": {}, "release_not_before_utc": "2000-01-01T00:00:00+00:00"}, f)
+        out = os.path.join(tmp, "diag")
         with self.assertRaises(data.SealedDataError):
-            data.claim_sealed_diagnostic(self.binding, self.d)
-
-    def test_second_run_refused_and_receipt_not_overwritten(self):
-        self._freeze()
-        path = data.claim_sealed_diagnostic(self.binding, self.d)
-        with open(path) as f:
-            first = f.read()
-        with self.assertRaises(data.SealedDataError):
-            data.claim_sealed_diagnostic(self.binding, self.d)
-        with open(path) as f:
-            self.assertEqual(f.read(), first)
-
-    def test_binding_mismatch_refused(self):
-        self._freeze()
-        other = dict(self.binding, code_commit="different")
-        with self.assertRaises(data.SealedDataError):
-            data.claim_sealed_diagnostic(other, self.d)
-
-    def test_before_release_point_refused(self):
-        future = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=30)).isoformat()
-        self._freeze(release=future)
-        with self.assertRaises(data.SealedDataError):
-            data.claim_sealed_diagnostic(self.binding, self.d)
-
-    def test_token_alone_cannot_run_replay(self):
-        out = os.path.join(tempfile.mkdtemp(), "diag")
-        with self.assertRaises(data.SealedDataError):
-            replay.run(SNAP, (12,), out, unseal_token=data.UNSEAL_TOKEN, n_sims=10, diag_dir=self.d)
+            replay.run(SNAP, (13,), out, unseal_token="I_AM_THE_PREREGISTERED_ONE_SHOT_2026_H2_DIAGNOSTIC", n_sims=10)
         self.assertFalse(os.path.exists(out))
 
-    def test_repo_has_no_freeze_or_receipt_yet(self):
-        self.assertFalse(os.path.exists(os.path.join(data.SEALED_DIAG_DIR, data.FREEZE_FILE)))
-        self.assertFalse(os.path.exists(os.path.join(data.SEALED_DIAG_DIR, data.RECEIPT_FILE)))
+    def test_selection_refuses_sealed(self):
+        import select_challenger_2027_v1 as sel
+        with self.assertRaises(data.SealedDataError):
+            sel.run(SNAP, PRAC, tempfile.mkdtemp(), rounds=(12,), n_sims=10)
+
+    def test_mixed_dev_and_sealed_request_refused(self):
+        with self.assertRaises(data.SealedDataError):
+            replay.run(SNAP, (11, 12), tempfile.mkdtemp(), n_sims=10)
 
 
 class TestRosterFailClosed(unittest.TestCase):
@@ -135,6 +114,26 @@ class TestRosterFailClosed(unittest.TestCase):
     def test_duplicate_in_order_rejected(self):
         with self.assertRaises(data.RosterMismatchError):
             replay.score_event(self.probs, self.e, self.order + [self.order[0]])
+
+    def test_order_not_matching_roster_rejected(self):
+        wrong = self.order[:-1] + ["other"]
+        with self.assertRaises(data.RosterMismatchError):
+            replay.score_event(self.probs, self.e, wrong)
+        with self.assertRaises(data.RosterMismatchError):
+            replay.score_event(self.probs, self.e, self.order[:-1])
+
+    def test_selection_path_rejects_inconsistent_order(self):
+        import select_challenger_2027_v1 as sel
+        real = ch.forecast
+
+        def bad_order(*a, **k):
+            fc = real(*a, **k)
+            if fc is not None:
+                fc["order"] = fc["order"][:-1] + ["other"]
+            return fc
+        with mock.patch.object(ch, "forecast", bad_order):
+            with self.assertRaises(data.RosterMismatchError):
+                sel.run(SNAP, PRAC, tempfile.mkdtemp(), rounds=(2,), n_sims=20)
 
     def test_complete_roster_scores_all_drivers(self):
         self.assertEqual(replay.score_event(self.probs, self.e, self.order)["n_drivers"], len(self.e.entrants))

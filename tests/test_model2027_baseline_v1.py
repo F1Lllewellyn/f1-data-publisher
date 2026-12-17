@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "model_2027"))
 import baseline_2027_grid_v1 as base  # noqa: E402
 import replay_2027_v1 as replay  # noqa: E402
 from model2027_data_v1 import (  # noqa: E402
-    SEALED_ROUNDS, UNSEAL_TOKEN, SealedDataError, Snapshot, SnapshotIntegrityError, available_before,
+    SEALED_ROUNDS, SealedDataError, Snapshot, SnapshotIntegrityError, available_before,
     check_unsealed)
 
 SNAP = os.path.join(ROOT, "data", "model_2027", "snapshots", "jolpica_2026-12-17")
@@ -39,16 +39,14 @@ class TestModel2027Baseline(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-    def test_sealed_rounds_refused_by_default(self):
+    def test_sealed_rounds_refused_with_no_override(self):
         sealed = [e for e in self.events if e.season == 2026 and e.round in SEALED_ROUNDS]
         self.assertEqual(len(sealed), 12)
-        with self.assertRaises(SealedDataError):
-            check_unsealed(sealed)
-        with self.assertRaises(SealedDataError):
-            check_unsealed(sealed, "wrong-token")
-        check_unsealed(sealed, UNSEAL_TOKEN)  # only the exact token passes
-        with self.assertRaises(SealedDataError):
-            replay.run(SNAP, (12,), tempfile.mkdtemp(), n_sims=10)
+        for tok in (None, "wrong-token", "I_AM_THE_PREREGISTERED_ONE_SHOT_2026_H2_DIAGNOSTIC"):
+            with self.assertRaises(SealedDataError):
+                check_unsealed(sealed, tok)
+            with self.assertRaises(SealedDataError):
+                replay.run(SNAP, (12,), tempfile.mkdtemp(), unseal_token=tok, n_sims=10)
 
     def test_dev_training_never_sees_sealed_or_future_results(self):
         for e in self.dev:
@@ -88,26 +86,64 @@ class TestModel2027Baseline(unittest.TestCase):
         self.assertLess(short["top10"], 7.0)  # E[min(10, Bin(20, 0.3))] is about 6
         self.assertGreater(short["top10"], 5.0)
 
-    def test_non_classified_car_is_a_miss_even_inside_top10(self):
-        e = [x for x in self.dev if any(not y.classified and y.position <= 10 for y in x.entrants)]
-        e = e[0] if e else None
-        if e is None:  # synthetic: force a retired car into P10
-            e = self.dev[0]
-            import copy
-            e = copy.deepcopy(e)
-            x = sorted(e.entrants, key=lambda y: y.position)[9]
-            x.position_text = "R"
-        x = [y for y in e.entrants if not y.classified and y.position <= 10][0]
-        probs = replay.floor_uniform([y.driver for y in e.entrants])
-        probs[x.driver] = {"p_win": 0.0, "p_top3": 0.0, "p_top10": 0.0, "exp_pos": float(x.position)}
-        hit = dict(probs)
-        hit[x.driver] = {"p_win": 0.0, "p_top3": 0.0, "p_top10": 1.0, "exp_pos": float(x.position)}
-        self.assertLess(replay.score_event(probs, e)["primary_brier"], replay.score_event(hit, e)["primary_brier"])
+    def _synthetic_event(self, status_by_pos):
+        """Copy of dev round 1 with chosen (positionText, status) at given official ranks."""
+        import copy
+        e = copy.deepcopy(self.dev[0])
+        for x in e.entrants:
+            if x.position in status_by_pos:
+                x.position_text, x.status = status_by_pos[x.position]
+        fin = sorted((x for x in e.entrants if x.finished), key=lambda x: x.position)
+        e.finisher_rank = {x.driver: i for i, x in enumerate(fin, start=1)}
+        return e
+
+    def test_numeric_retired_dns_dsq_are_misses_inside_top10(self):
+        for ptext_status in (("8", "Retired"), ("8", "Disqualified"), ("8", "Engine"), ("W", "Did not start"),
+                             ("D", "Disqualified"), ("R", "Lapped")):
+            e = self._synthetic_event({8: ptext_status})
+            x = [y for y in e.entrants if y.position == 8][0]
+            self.assertFalse(x.finished, ptext_status)
+            probs = replay.floor_uniform([y.driver for y in e.entrants])
+            miss = dict(probs, **{x.driver: {"p_win": 0.0, "p_top3": 0.0, "p_top10": 0.0, "exp_pos": 8.0}})
+            hit = dict(probs, **{x.driver: {"p_win": 0.0, "p_top3": 0.0, "p_top10": 1.0, "exp_pos": 8.0}})
+            self.assertLess(replay.score_event(miss, e)["primary_brier"], replay.score_event(hit, e)["primary_brier"])
+            # the official P11 car moves up to finisher rank 10 and becomes a top-10 hit
+            p11 = [y for y in e.entrants if y.position == 11][0]
+            if p11.finished:
+                self.assertEqual(e.finisher_rank[p11.driver], 10)
+
+    def test_lapped_and_plus_laps_are_finishers(self):
+        e = self._synthetic_event({9: ("9", "Lapped"), 10: ("10", "+2 Laps")})
+        self.assertTrue(all(y.finished for y in e.entrants if y.position in (9, 10)))
+
+    def test_real_dev_numeric_retirements_are_non_finishers(self):
+        cases = {(6, "sainz"), (7, "leclerc"), (7, "antonelli"), (7, "bearman"), (9, "max_verstappen")}
+        found = {(e.round, x.driver) for e in self.dev for x in e.entrants
+                 if x.position_text.isdigit() and x.status == "Retired"}
+        self.assertEqual(found, cases)
+        for e in self.dev:
+            for x in e.entrants:
+                if (e.round, x.driver) in cases:
+                    self.assertFalse(x.finished)
+                    self.assertNotIn(x.driver, e.finisher_rank)
+            fin = [x for x in e.entrants if x.finished]
+            self.assertEqual(sorted(e.finisher_rank.values()), list(range(1, len(fin) + 1)))
+            # beta-fit finishing order and DNF count use the same definition
+            self.assertEqual(len(base.finishing_ranks(e, base.grid_order(e))), len(fin))
+
+    def test_unknown_classification_holds(self):
+        import model2027_data_v1 as data
+        row = {"Driver": {"driverId": "x"}, "Constructor": {"constructorId": "y"}, "grid": "1", "position": "1",
+               "positionText": "?", "status": "Finished", "number": "1"}
+        with self.assertRaises(data.OutcomeHoldError):
+            data.Entrant(row)
+        with self.assertRaises(data.OutcomeHoldError):
+            data.Entrant(dict(row, positionText="1", status=""))
 
     def test_dnf_rate_uses_no_pre_2026_history(self):
         r1 = base.fit_params(self.dev[0], "post_qualifying", self.events, self.snap.final_standings)
         self.assertEqual(r1["p_dnf"], 0.5)  # Jeffreys prior, no 2026 starts yet
-        self.assertEqual(r1["dnf_starts_2026"], 0)
+        self.assertEqual(r1["dnf_opportunities_2026"], 0)
 
     def test_seeded_determinism(self):
         e = self.dev[0]
@@ -119,11 +155,10 @@ class TestModel2027Baseline(unittest.TestCase):
         for e in self.dev:
             pos = sorted(x.position for x in e.entrants)
             self.assertEqual(pos, list(range(1, len(pos) + 1)), e)
-            # non-classified cars sit after every classified car
-            cls = [x.position for x in e.entrants if x.classified]
-            non = [x.position for x in e.entrants if not x.classified]
-            if non:
-                self.assertLess(max(cls), min(non))
+            # exactly min(K, finishers) hits exist for each target
+            n_fin = len(e.finisher_rank)
+            for k in (1, 3, 10):
+                self.assertEqual(sum(r <= k for r in e.finisher_rank.values()), min(k, n_fin))
 
     def test_post_fp3_not_applicable_on_sprint_weekends(self):
         for e in self.dev:

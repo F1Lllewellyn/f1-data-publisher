@@ -28,12 +28,17 @@ gate time.
   * p_dnf is dynamic (rev 4 FLAG, 12.9% -> 19.7%): it learns from 2026 only,
     with a neutral Jeffreys Beta(0.5, 0.5) regulariser (DR-2026-12-17-014,
     replacing the earlier one-race 2022-2025 prior). In the 2026 replay this
-    makes round 1 use p_dnf = 0.5; in 2027 a full 2026 season is available.
+    makes round 1 use p_dnf = 0.5. Whether sealed 2026 rounds 12-23 may ever
+    train 2027 forecasts is not decided here: it is an open item for the 2027
+    prospective pre-registration (Matt's decision).
+  * A "finisher" (DR-2026-12-17-013) needs a numeric official rank AND a
+    finishing status; a retired car with a numeric rank is a non-finisher in
+    targets, in the beta fit and in the DNF rate.
 
 Target semantics (DR-2026-12-17-013, Matt, Codex option A): win / top 3 /
-top 10 mean a classified finish in position 1 / <= 3 / <= 10. Retired,
+top 10 mean a finish in position 1 / <= 3 / <= 10 among finishers. Retired,
 withdrawn, disqualified and other non-classified cars are misses for all three,
-whatever their official rank. When fewer than K cars are classified, the
+whatever their official rank. When fewer than K cars finish, the
 expected top-K mass is below K, so P(top 10) sums to E[min(10, finishers)].
 The simulation follows the same rule. exp_pos still uses the full official
 order (non-classified cars last) as a secondary measure.
@@ -169,7 +174,7 @@ def fit_params(event, gate, all_events, standings_lookup):
         "beta": beta,
         "p_dnf": round(p_dnf, 6),
         "dnf_prior": "Jeffreys Beta(0.5,0.5), 2026 starts only",
-        "dnf_starts_2026": len(dyn),
+        "dnf_opportunities_2026": len(dyn),  # entrants incl. DNS, not literal starts
         "train_events_static": [list(e.key) for e in static_train],
         "train_events_dynamic": sorted({tuple(e.key) for e in train if e.season >= DYNAMIC_FIRST_SEASON}),
         "latest_result_used_utc": max((e.result_available_at for e in train), default=None),

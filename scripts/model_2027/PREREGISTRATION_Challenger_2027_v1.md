@@ -85,3 +85,14 @@ DR-2026-12-17-013 and DR-2026-12-17-014). Both apply to the baseline and the cha
 The selection procedure was re-run unchanged under these definitions. Because the
 first selection's scores were already known, this re-run is disclosed as a repeat
 on the same development rounds, not an independent test.
+
+## Amendment 3 (2026-12-17, implementation correction after Codex 10:27 UTC review)
+No new rule. DR-2026-12-17-013 was implemented too loosely: a retired car with a numeric
+official rank still counted as a finisher. A finisher now needs a numeric rank AND a
+finishing status (Finished, Lapped, +N Lap(s)), and top-K hits use rank among finishers.
+This affects 5 retirements in development rounds 1-11 (R6 sainz, R7 leclerc, antonelli,
+bearman, R9 max_verstappen), all outside the top 10, through the beta fit, the DNF rate
+and the PU layer. Selection was re-run unchanged (v3 runs). This is the third look at the
+same development rounds; earlier v1 and v2 outputs are kept unchanged.
+The sealed diagnostic is disabled outright (hard HOLD) until a reviewed custody design and
+Matt's execution authorisation exist.

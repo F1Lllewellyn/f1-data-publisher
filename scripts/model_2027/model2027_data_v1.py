@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 
 GATES = ("pre_weekend", "post_fp3", "post_qualifying")
 
@@ -21,7 +22,6 @@ GATES = ("pre_weekend", "post_fp3", "post_qualifying")
 DEV_SEASON = 2026
 DEV_ROUNDS = tuple(range(1, 12))
 SEALED_ROUNDS = tuple(range(12, 24))
-UNSEAL_TOKEN = "I_AM_THE_PREREGISTERED_ONE_SHOT_2026_H2_DIAGNOSTIC"
 
 # A race result counts as available to a later gate only after this delay,
 # so provisional classifications and same-day stewarding are not used.
@@ -48,7 +48,8 @@ AVAILABILITY_ASSUMPTIONS = {
     "race_result": "assumed available 24 h after race start (heuristic, no receipt)",
     "qualifying": "assumed available 2 h after qualifying start (heuristic, no receipt)",
     "practice": "OpenF1 laps fetched 2026-12-17, used only for sessions ended before the gate",
-    "sealed": "2026 rounds 12-23 never enter any fit, prior or feature history (DR-2026-12-17-011)",
+    "sealed": "2026 rounds 12-23 never enter any fit, prior or feature history (DR-2026-12-17-011); diagnostic disabled (HOLD)",
+    "outcome": "finisher = numeric rank AND status Finished/Lapped/+N Lap(s); hits use rank among finishers (DR-2026-12-17-013)",
 }
 
 
@@ -66,14 +67,17 @@ def is_sealed(season, rnd):
 
 
 def check_unsealed(events, unseal_token=None):
-    """Fail closed if any event is in the sealed block, unless the exact token is passed.
+    """Hard HOLD: sealed 2026 rounds can never be forecast or scored by this code.
 
-    The token alone never runs the diagnostic: replay also needs a committed
-    freeze file and claims a one-shot receipt (see claim_sealed_diagnostic).
+    Codex C1-R2 (2026-12-17 10:27 UTC): the earlier token + local freeze/receipt
+    path could be bypassed (empty binding, per-clone receipt). The diagnostic is
+    therefore disabled outright. Re-enabling it needs a separately designed and
+    reviewed custody mechanism and Matt's execution authorisation. The
+    unseal_token argument is accepted only so old callers fail loudly.
     """
     sealed = [(e.season, e.round) for e in events if is_sealed(e.season, e.round)]
-    if sealed and unseal_token != UNSEAL_TOKEN:
-        raise SealedDataError(f"sealed 2026 events requested: {sealed}")
+    if sealed:
+        raise SealedDataError(f"sealed 2026 events requested {sealed}: the sealed diagnostic is disabled (HOLD)")
     return sealed
 
 
@@ -84,39 +88,12 @@ def assert_no_sealed(events, where):
         raise SealedDataError(f"sealed events reached {where}: {bad}")
 
 
-SEALED_DIAG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                               "data", "model_2027", "sealed_diagnostic")
-FREEZE_FILE = "FREEZE_v1.json"
-RECEIPT_FILE = "RECEIPT_v1.json"
+FINISH_STATUS = re.compile(r"^(Finished|Lapped|\+\d+ Laps?)$")
+KNOWN_POSITION_TEXT = re.compile(r"^(\d+|R|W|D|N|E|F)$")
 
 
-def claim_sealed_diagnostic(binding, diag_dir=None):
-    """One-shot custody for the sealed diagnostic.
-
-    Requires a committed FREEZE_v1.json (written and reviewed before the
-    pre-registered release point) whose binding matches this run exactly, and
-    creates RECEIPT_v1.json with O_EXCL so a second evaluation fails closed.
-    The receipt must be committed with the outputs; a receipt already in the
-    repository blocks every later run.
-    """
-    d = diag_dir or SEALED_DIAG_DIR
-    fpath, rpath = os.path.join(d, FREEZE_FILE), os.path.join(d, RECEIPT_FILE)
-    if os.path.exists(rpath):
-        raise SealedDataError(f"sealed diagnostic already executed: {rpath}")
-    if not os.path.exists(fpath):
-        raise SealedDataError(f"no freeze file at {fpath}: the sealed diagnostic is not authorised")
-    with open(fpath) as f:
-        freeze = json.load(f)
-    for k, v in freeze.get("binding", {}).items():
-        if binding.get(k) != v:
-            raise SealedDataError(f"freeze mismatch on {k}: frozen {v!r}, run {binding.get(k)!r}")
-    if dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(freeze["release_not_before_utc"]):
-        raise SealedDataError("before the pre-registered release point")
-    fd = os.open(rpath, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    with os.fdopen(fd, "w") as f:
-        json.dump({"binding": binding, "claimed_utc": dt.datetime.now(dt.timezone.utc).isoformat()},
-                  f, indent=2, sort_keys=True)
-    return rpath
+class OutcomeHoldError(RuntimeError):
+    """Raised when an official classification field is outside the known vocabulary."""
 
 
 class Entrant:
@@ -130,11 +107,20 @@ class Entrant:
         self.position = int(row["position"])  # official order, 1..N, always present
         self.position_text = row["positionText"]
         self.status = row.get("status", "")
+        if not KNOWN_POSITION_TEXT.match(self.position_text) or not self.status:
+            # Unknown classification: HOLD rather than guess (Codex 10:27 UTC).
+            raise OutcomeHoldError(f"{self.driver}: positionText={self.position_text!r} status={self.status!r}")
         self.number = int(row.get("number") or 0)
 
     @property
-    def classified(self):
-        return self.position_text.isdigit()
+    def finished(self):
+        """DR-2026-12-17-013: a finisher needs BOTH a numeric official rank and a
+        finishing status (Finished, Lapped, +N Lap(s)). Retired, withdrawn,
+        disqualified and any other status are misses whatever their rank."""
+        return self.position_text.isdigit() and bool(FINISH_STATUS.match(self.status))
+
+    # Back-compatible name used across the models: means "finished" under DR-013.
+    classified = finished
 
 
 class Event:
@@ -161,6 +147,10 @@ class Event:
         self.quali = {}  # driverId -> best of Q1/Q2/Q3 in seconds (filled by Snapshot.events)
         self.entrants = [Entrant(r) for r in (result or {}).get("Results", [])]
         self.result_available_at = self.race_time + RESULT_AVAILABILITY_DELAY
+        # Rank among finishers only (DR-013): a retired car with a numeric rank
+        # does not take a finishing place from the cars behind it.
+        fin = sorted((x for x in self.entrants if x.finished), key=lambda x: x.position)
+        self.finisher_rank = {x.driver: i for i, x in enumerate(fin, start=1)}
 
     @property
     def key(self):

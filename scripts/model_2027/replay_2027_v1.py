@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import baseline_2027_grid_v1 as base  # noqa: E402
 from model2027_data_v1 import (  # noqa: E402
     AVAILABILITY_ASSUMPTIONS, DEV_SEASON, EVIDENCE_CLASS, GATES, RosterMismatchError, Snapshot,
-    check_unsealed, claim_sealed_diagnostic)
+    check_unsealed)
 
 TARGETS = (("win", 1), ("top3", 3), ("top10", 10))
 EPS = 1e-6
@@ -41,9 +41,9 @@ def outcomes(event):
     return {x.driver: x.position for x in event.entrants}
 
 
-def classified_outcomes(event):
-    """DR-2026-12-17-013: only classified finishers can be a hit."""
-    return {x.driver: x.classified for x in event.entrants}
+def finisher_ranks(event):
+    """DR-2026-12-17-013: hits are by rank among finishers; non-finishers have none."""
+    return event.finisher_rank
 
 
 def validate_roster(order, probs, event):
@@ -52,8 +52,12 @@ def validate_roster(order, probs, event):
     problems = []
     if len(set(roster)) != len(roster):
         problems.append("duplicate driver in result roster")
-    if order is not None and len(set(order)) != len(order):
-        problems.append("duplicate driver in forecast order")
+    if order is not None:
+        if len(set(order)) != len(order):
+            problems.append("duplicate driver in forecast order")
+        if set(order) != set(roster) or len(order) != len(roster):
+            problems.append(f"forecast order does not match roster: missing {sorted(set(roster) - set(order))}, "
+                            f"extra {sorted(set(order) - set(roster))}")
     missing = sorted(set(roster) - set(probs))
     extra = sorted(set(probs) - set(roster))
     if missing:
@@ -67,7 +71,7 @@ def validate_roster(order, probs, event):
 def score_event(probs, event, order=None):
     validate_roster(order, probs, event)
     pos = outcomes(event)
-    cls = classified_outcomes(event)
+    frank = finisher_ranks(event)
     drivers = list(probs)
     n = len(drivers)
     brier_sum = 0.0
@@ -76,7 +80,7 @@ def score_event(probs, event, order=None):
     for d in drivers:
         p = probs[d]
         for t, k in TARGETS:
-            y = 1.0 if (cls[d] and pos[d] <= k) else 0.0
+            y = 1.0 if (d in frank and frank[d] <= k) else 0.0
             q = p[f"p_{t}"]
             brier_sum += (q - y) ** 2
             qc = min(max(q, EPS), 1 - EPS)
@@ -127,19 +131,14 @@ def _jsonable(o):
     raise TypeError(type(o))
 
 
-def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS, diag_dir=None):
+def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS):
     snap = Snapshot(snapshot_dir)
     events = snap.events()
     targets = [e for e in events if e.season == DEV_SEASON and e.round in rounds]
-    sealed = check_unsealed(targets, unseal_token)
-    scope = "SEALED_DIAGNOSTIC_POST_SELECTION_CONTAMINATED" if sealed else "DEVELOPMENT"
+    check_unsealed(targets, unseal_token)  # sealed diagnostic disabled: always raises for rounds 12-23
+    scope = "DEVELOPMENT"
     binding = {"model": base.MODEL_ID, "code_commit": git_sha(), "snapshot_manifest_sha256": snap.manifest_sha256,
                "rounds": sorted(rounds), "n_sims": n_sims}
-    receipt = None
-    if sealed:
-        if os.path.exists(out_dir):
-            raise RuntimeError(f"sealed diagnostic output dir already exists, refusing to overwrite: {out_dir}")
-        receipt = claim_sealed_diagnostic(binding, diag_dir)
     os.makedirs(out_dir, exist_ok=True)
     rows, forecasts = [], []
     for e in targets:
@@ -192,7 +191,7 @@ def run(snapshot_dir, rounds, out_dir, unseal_token=None, n_sims=base.N_SIMS, di
             "availability_assumptions": AVAILABILITY_ASSUMPTIONS,
             "gate_definitions": {"pre_weekend": "FP1 start", "post_fp3": "FP3 start + 1 h (none on sprint weekends)",
                                  "post_qualifying": "race start - 30 min"},
-            "sealed_receipt": receipt,
+            "sealed_diagnostic": "DISABLED_HOLD",
             "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     report = {"meta": meta, "summary": summary, "events": rows}
     with open(os.path.join(out_dir, "baseline_replay_scorecard.json"), "w") as f:

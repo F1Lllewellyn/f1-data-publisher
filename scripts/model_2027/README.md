@@ -16,12 +16,12 @@ wired into live forecast publishing, and nothing touches
   `quali_history_before` exclude them; `assert_no_sealed` guards every fit).
   For a sealed target the models are therefore frozen at round 11, and the
   pre-weekend order comes from the last open round.
-- Running the diagnostic needs the token **and** a committed
-  `data/model_2027/sealed_diagnostic/FREEZE_v1.json` (exact code commit,
-  snapshot hashes, model, rounds, release point) that the run must match.
-  The run claims `RECEIPT_v1.json` with exclusive create, refuses a second
-  run and refuses to overwrite output. Neither file exists yet: the
-  diagnostic is not authorised.
+- The sealed diagnostic is **disabled (hard HOLD)**: replay and selection
+  refuse rounds 12-23 with no override. Codex showed the earlier token +
+  local freeze/receipt path could be bypassed. Re-enabling needs a separately
+  designed and reviewed custody mechanism (strict freeze schema, both frozen
+  models, all input hashes, a canonical one-shot claim that holds across
+  workspaces) and Matt's execution authorisation.
 - Development set: static years 2022-2025 plus 2026 rounds 1-11, rolling origin.
 - Pre-registered challenger layer order (rev 1 P3): team pace, power-unit
   reliability, teammate gap, track-type affinity. A layer stays only if the
@@ -39,11 +39,11 @@ wired into live forecast publishing, and nothing touches
 ## P0 eligibility inventory for the baseline's inputs
 | Input | Gate | Source | Known before gate? | Reproducible? |
 |---|---|---|---|---|
-| Starting grid (`grid`, 0 = pit lane) | post_qualifying | Jolpica results | Yes: the grid is set after qualifying and penalties; gate = race start - 30 min | Yes, frozen snapshot |
-| Previous race official order | pre_weekend, post_fp3 | Jolpica results | Yes: race + 24 h <= gate | Yes |
-| Season race-points order | pre_weekend, post_fp3 | derived from the above | Yes | Yes |
-| Previous season final standings | pre_weekend round 1 fallback | Jolpica driverStandings | Yes | Yes |
-| Past results for fitting beta and p_dnf | all | Jolpica results | Only races with result + 24 h <= gate are used (checked fail-closed) | Yes |
+| Starting grid (`grid`, 0 = pit lane) | post_qualifying | Jolpica results | Assumed (reconstruction): official grid assumed known at race start - 30 min | Yes, frozen snapshot |
+| Previous race official order | pre_weekend, post_fp3 | Jolpica results | Assumed (reconstruction): race + 24 h <= gate | Yes |
+| Season race-points order | pre_weekend, post_fp3 | derived from the above | Assumed, as above | Yes |
+| Previous season final standings | pre_weekend round 1 fallback | Jolpica driverStandings | Yes (published months before) | Yes |
+| Past results for fitting beta and p_dnf | all | Jolpica results | Assumed: only races with result + 24 h <= gate are used (checked fail-closed against that assumption) | Yes |
 
 Every retrospective output carries `evidence_class: RETROSPECTIVE_RECONSTRUCTION`
 and the availability assumptions below in its metadata. None of these gates is
@@ -64,9 +64,11 @@ Known limitations, disclosed:
   so the challenger's post_fp3 layers have a like-for-like reference.
 
 ## Target semantics (DR-2026-12-17-013)
-Win / top 3 / top 10 mean a classified finish in position 1 / <= 3 / <= 10.
-Retired, withdrawn, disqualified and other non-classified cars are misses for
-all three. When fewer than K cars finish, the expected top-K mass is below K,
+A finisher has a numeric official rank AND a finishing status (Finished,
+Lapped, +N Lap(s)). Win / top 3 / top 10 mean rank 1 / <= 3 / <= 10 among
+finishers. Retired (even with a numeric rank), withdrawn, disqualified and
+other non-classified cars are misses for all three. An unknown positionText or
+an empty status stops loading (HOLD) rather than being guessed. When fewer than K cars finish, the expected top-K mass is below K,
 and the simulation follows the same rule. The DNF rate learns from 2026 only,
 with a neutral Jeffreys prior (DR-2026-12-17-014).
 
