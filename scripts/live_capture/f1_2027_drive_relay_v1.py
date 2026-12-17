@@ -225,7 +225,10 @@ def _valid_receipt(ev, *, name, folder_id):
             and ev.get("drive_folder_id") == folder_id
             and type(ev.get("bytes")) is int and ev["bytes"] > 0
             and isinstance(ev.get("sha256"), str) and HEX64_RE.match(ev["sha256"])
-            and ev.get("readback_sha256") == ev["sha256"])
+            and ev.get("readback_sha256") == ev["sha256"]
+            and type(ev.get("reused_existing")) is bool
+            and type(ev.get("attempts")) is int and 1 <= ev["attempts"] <= ATTEMPTS
+            and "error" not in ev)
 
 
 def validate_success_report(report, *, session_id, replica, run_id, attempt, drill):
@@ -245,6 +248,8 @@ def validate_success_report(report, *, session_id, replica, run_id, attempt, dri
         return False, "IDENTITY"
     if report.get("drill") is not drill:
         return False, "DRILL_FLAG"
+    if "error" in report or "error_category" in report:
+        return False, "CONTRADICTORY_ERROR"
     stem = f"f1-2027-capture-{session_id}-{replica}-{run_id}-{attempt}"
     if report.get("bundle_name") != stem + ".zip":
         return False, "BUNDLE_NAME"
@@ -424,6 +429,11 @@ def main(argv=None):
                   "run_id": args.run_id, "run_attempt": args.attempt,
                   "drill": bool(args.drill_anchor), "status": "FAIL_DRIVE_COPY_CRASH",
                   "error_category": type(exc).__name__}
+    # Which code produced this report: the watchdog binds it to the copy run.
+    result["producer"] = {"run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                          "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+                          "sha": os.environ.get("GITHUB_SHA", ""),
+                          "workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF", "")}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: result.get(k) for k in ("status", "bundle_bytes", "bundle_sha256")}))

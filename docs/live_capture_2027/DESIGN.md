@@ -53,6 +53,18 @@ That lets a run start its own successor.
    to whoever started the run, and these runs are started by
    github-actions[bot], so no failure email is sent (past runs: owner 2/2,
    bot 0/6). Second-copy failures open a `[F1-2027-CAPTURE-CUSTODY]` issue.
+   **Drive second copy (PR #398).** Each capture run, once its GitHub
+   artifact is kept, starts a separate `f1-2027-live-capture-drive-copy.yml`
+   run that copies that exact artifact to Drive (45-min budget, 60-min job).
+   The +30 watchdog reports a copy still running as
+   `PENDING_SECOND_COPY_IN_PROGRESS` (not a pass). Each chain also
+   dispatches the watchdog again **120 minutes after the window** (phase
+   `terminal`, Matt 2026-12-17 "Add the later check"). There a copy that is
+   missing, queued, stuck, cancelled, failed, from unreviewed code or with an
+   inconsistent receipt fails custody and opens a tagged
+   `[F1-2027-CAPTURE-CUSTODY]` issue, independently of the copy run's own
+   alert job. The first-copy download in the copy run is capped at 256 MiB
+   (watchdog `MAX_ZIP`); a larger artifact fails the copy and is reported.
    If only one replica verifies, it reports `OK_SINGLE_REPLICA_ONLY`.
 5. **Backstop** (`f1-2027-live-capture-backstop.yml`). This is the only cron,
    and it needs to be right within days, not minutes. It re-arms a missing

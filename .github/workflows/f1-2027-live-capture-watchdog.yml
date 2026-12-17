@@ -1,9 +1,11 @@
 name: F1 2027 Live Capture Watchdog
 
-# Dispatched by each arming chain 30 minutes after a window closes. Fails,
-# and opens an issue, unless a capture artifact's bytes match its manifest
-# and were first observed inside the window.
-run-name: F1 2027 watchdog ${{ inputs.session_id }}
+# Dispatched by each arming chain 30 minutes after a window closes (phase
+# first) and again 120 minutes after (phase terminal). Fails, and opens a
+# tagged issue, unless a capture artifact's bytes match its manifest and were
+# first observed inside the window; in phase terminal it also fails unless
+# every verified original has a finished, verified Drive second copy.
+run-name: F1 2027 watchdog ${{ inputs.session_id }}${{ inputs.phase == 'terminal' && ' terminal' || '' }}
 
 on:
   workflow_dispatch:
@@ -15,6 +17,11 @@ on:
         required: false
         default: ''
         type: string
+      phase:
+        required: false
+        default: first
+        type: choice
+        options: [first, terminal]
 
 permissions:
   contents: read
@@ -33,6 +40,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SESSION_ID: ${{ inputs.session_id }}
       DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+      PHASE: ${{ inputs.phase }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -43,7 +51,7 @@ jobs:
       - name: Verify retained original bytes for the closed window
         run: |
           python scripts/live_capture/f1_2027_capture_watchdog_v1.py watchdog \
-            --session-id "$SESSION_ID" --drill-anchor "$DRILL_ANCHOR" \
+            --session-id "$SESSION_ID" --drill-anchor "$DRILL_ANCHOR" --phase "$PHASE" \
             --report _runtime/f1_2027_watchdog/report.json
       - name: Keep the watchdog report
         if: always()

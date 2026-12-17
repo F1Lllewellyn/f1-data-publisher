@@ -302,7 +302,36 @@ def zip_member_hashes(zip_bytes):
         return None
 
 
-def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capture_zip):
+COPY_RUN_ACTOR = "github-actions[bot]"
+
+
+def copy_run_provenance_problem(copy_run, capture_run):
+    """Why a copy run is not the reviewed producer for this capture run, or None.
+
+    The copy run must have been started by the capture run (bot dispatch) on the
+    same branch and commit, in the same repository, from the exact workflow file.
+    A copy produced by any other code is not accepted, whatever its report says.
+    """
+    if not isinstance(capture_run, dict):
+        return "CAPTURE_RUN_UNKNOWN"
+    if copy_run.get("event") != "workflow_dispatch":
+        return "EVENT"
+    if (copy_run.get("triggering_actor") or {}).get("login") != COPY_RUN_ACTOR:
+        return "TRIGGERING_ACTOR"
+    repo = (capture_run.get("repository") or {}).get("full_name")
+    if not repo or (copy_run.get("repository") or {}).get("full_name") != repo:
+        return "REPOSITORY"
+    if not capture_run.get("head_sha") or copy_run.get("head_sha") != capture_run.get("head_sha"):
+        return "HEAD_SHA"
+    if not capture_run.get("head_branch") or copy_run.get("head_branch") != capture_run.get("head_branch"):
+        return "HEAD_BRANCH"
+    if type(copy_run.get("run_attempt")) is not int or copy_run["run_attempt"] < 1:
+        return "RUN_ATTEMPT"
+    return None
+
+
+def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capture_zip,
+                      capture_run=None, now=None):
     """Custody of the Drive second copy for one verified first copy.
 
     The copy runs in its own workflow run (started by the capture run once the
@@ -310,8 +339,9 @@ def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capt
     VERIFIED only when that run completed and kept a report that passes the
     strict receipt contract, is bound to this exact first-copy artifact (id
     and digest) and lists exactly its original files (name, size, SHA-256).
-    PENDING while the copy run is still going: that run alerts by itself if it
-    ends without a verified copy.
+    PENDING while the copy run is still going (the +30 check does not fail on
+    it; the +120 terminal check does). Copy runs not produced by the reviewed
+    code for this capture run are never accepted.
     """
     if copy_runs is None:
         return {"second_copy": "UNVERIFIED_COPY_RUNS_UNAVAILABLE"}
@@ -321,15 +351,35 @@ def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capt
             and type(r.get("id")) is int]
     if not mine:
         return {"second_copy": "MISSING"}
-    done = [r for r in mine if r.get("status") == "completed"]
     best = None
-    for copy_run in sorted(done, key=lambda r: r["id"]):
+    reviewed = []
+    for copy_run in sorted(mine, key=lambda r: r["id"]):
+        problem = copy_run_provenance_problem(copy_run, capture_run)
+        if problem:
+            best = best or {"second_copy": "UNVERIFIED_COPY_RUN_PROVENANCE",
+                            "second_copy_run_id": copy_run["id"],
+                            "second_copy_provenance_problem": problem}
+            continue
+        reviewed.append(copy_run)
+    done = [r for r in reviewed if r.get("status") == "completed"]
+    for copy_run in done:
         state = _copy_run_state(fetch, copy_run, record, run_id, ident, capture_art, capture_zip)
         if state["second_copy"] == "VERIFIED":
             return state
         best = best or state
-    if len(done) < len(mine):
-        return {"second_copy": "PENDING", "second_copy_run_ids": [r["id"] for r in mine]}
+    pending = [r for r in reviewed if r.get("status") != "completed"]
+    if pending:
+        out = {"second_copy": "PENDING", "second_copy_run_ids": [r["id"] for r in pending],
+               "second_copy_run_statuses": sorted({str(r.get("status")) for r in pending})}
+        created = [r.get("created_at") for r in pending if isinstance(r.get("created_at"), str)]
+        if created and now is not None:
+            try:
+                oldest = min(cal.parse_utc(c) for c in created)
+                out["second_copy_pending_since_utc"] = cal.iso(oldest)
+                out["second_copy_pending_minutes"] = int((cal.as_utc(now) - oldest).total_seconds() // 60)
+            except ValueError:
+                pass
+        return out
     return best
 
 
@@ -340,6 +390,8 @@ def _copy_run_state(fetch, copy_run, record, run_id, ident, capture_art, capture
         arts, more = paged(fetch, f"actions/runs/{copy_run['id']}/artifacts", "artifacts")
     except (urllib.error.HTTPError, OSError, ValueError):
         return {**ev, "second_copy": "UNVERIFIED_REPORT_UNAVAILABLE"}
+    if more:
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_CATALOG_TRUNCATED"}
     found = [a for a in arts if isinstance(a, dict) and a.get("name") == want]
     if len(found) != 1 or found[0].get("expired") or type(found[0].get("id")) is not int:
         return {**ev, "second_copy": "MISSING_REPORT" if not found else "UNVERIFIED_REPORT_ARTIFACT"}
@@ -366,6 +418,16 @@ def _copy_run_state(fetch, copy_run, record, run_id, ident, capture_art, capture
     if (report.get("session_id"), report.get("replica"), report.get("run_id"), report.get("run_attempt")) != \
             (record["session_id"], ident["replica"], str(run_id), str(ident["attempt"])):
         return {**ev, "second_copy": "UNVERIFIED_REPORT_IDENTITY"}
+    producer = report.get("producer")
+    want_workflow = (f"{(copy_run.get('repository') or {}).get('full_name')}/.github/workflows/"
+                     f"{DRIVE_COPY_WORKFLOW}@refs/heads/{copy_run.get('head_branch')}")
+    if not (isinstance(producer, dict)
+            and producer.get("run_id") == str(copy_run["id"])
+            and producer.get("run_attempt") == str(copy_run.get("run_attempt"))
+            and producer.get("sha") == copy_run.get("head_sha")
+            and producer.get("workflow_ref") == want_workflow):
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_PRODUCER"}
+    ev["second_copy_producer_sha"] = producer["sha"]
     status = report.get("status")
     ev["second_copy_report_status"] = status if isinstance(status, str) and re.fullmatch(r"[A-Z_]{1,60}", status) else "MALFORMED"
     drill = record["session_type"] == "drill"
@@ -426,8 +488,12 @@ def fetch_first_copy(fetch, session_id, replica, run_id, attempt, out):
             "bytes": len(blob)}
 
 
-def custody_status(verified, drill):
-    """Second-copy custody across the verified first copies."""
+def custody_status(verified, drill, phase="first"):
+    """Second-copy custody across the verified first copies.
+
+    phase "first" (+30 min): a copy still running is PENDING, not a failure.
+    phase "terminal" (+120 min): a copy still running is a failure.
+    """
     if not verified:
         return "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS"
     states = [v.get("second_copy") for v in verified]
@@ -437,7 +503,9 @@ def custody_status(verified, drill):
     if not all(s in ok_states for s in states):
         return "FAIL_SECOND_COPY_NOT_VERIFIED"
     if "PENDING" in states:
-        # Not a pass: the copy run is still going and alerts by itself if it fails.
+        if phase == "terminal":
+            return "FAIL_SECOND_COPY_NOT_FINISHED_BY_DEADLINE"
+        # Not a pass: the copy is still going; the +120 terminal check decides.
         return "PENDING_SECOND_COPY_IN_PROGRESS"
     return "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED"
 
@@ -453,7 +521,12 @@ def calendar_digest_at(fetch, sha, cache):
     return cache[sha]
 
 
-def assess(record, now, *, fetch=github_get):
+PHASES = ("first", "terminal")
+
+
+def assess(record, now, *, fetch=github_get, phase="first"):
+    if phase not in PHASES:
+        raise ValueError("PHASE")
     now = cal.as_utc(now)
     if now < cal.parse_utc(record["window_end_utc"]):
         return {"status": "HOLD_WINDOW_NOT_CLOSED", "session_id": record["session_id"]}
@@ -501,7 +574,8 @@ def assess(record, now, *, fetch=github_get):
                         copy_runs = None if more_copy else listed
                     except (urllib.error.HTTPError, OSError, ValueError):
                         copy_runs = None
-                entry.update(second_copy_state(fetch, copy_runs, record, run_id, ident, art, zip_bytes))
+                entry.update(second_copy_state(fetch, copy_runs, record, run_id, ident, art, zip_bytes,
+                                               capture_run=run, now=now))
             (verified if ok else rejected).append(entry)
     complete_chains = sorted({v["replica"] for v in verified
                               if v["complete_window"] and v["replica"] in CHAINS})
@@ -521,8 +595,10 @@ def assess(record, now, *, fetch=github_get):
         status = "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE"
     else:
         status = "FAIL_MISSED_CAPTURE_WINDOW"
-    custody = custody_status(verified, drill)
+    custody = custody_status(verified, drill, phase)
+    deadline = cal.parse_utc(record["window_end_utc"]) + dt.timedelta(minutes=cal.CUSTODY_CHECK_DELAY_MIN)
     return {"status": status, "custody_status": custody, "session_id": record["session_id"],
+            "phase": phase, "custody_deadline_utc": cal.iso(deadline),
             "window_start_utc": record["window_start_utc"],
             "window_end_utc": record["window_end_utc"],
             "verified": verified, "rejected": rejected,
@@ -620,8 +696,12 @@ CUSTODY_MEANING = {
         "are held in one place only. The first copy itself is not affected.",
     "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED": "Drill: the Drive relay is not configured yet.",
     "PENDING_SECOND_COPY_IN_PROGRESS":
-        "The separate Drive-copy run is still going. It is not verified yet; that run opens a "
-        "tagged CUSTODY issue by itself if it ends without a verified copy.",
+        "The separate Drive-copy run is still going. It is NOT verified yet. The terminal check "
+        "120 minutes after the window reports it as a failure if it has not finished by then.",
+    "FAIL_SECOND_COPY_NOT_FINISHED_BY_DEADLINE":
+        "Terminal check: a Drive-copy run had still not finished 120 minutes after the window "
+        "(queued, stuck or never completed), so these originals are held in one place only. "
+        "The first copy itself is not affected.",
     "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS": "No verified originals, so no second copy to check.",
 }
 
@@ -706,6 +786,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path)
     ap.add_argument("--session-id", default="")
     ap.add_argument("--drill-anchor", default="")
+    ap.add_argument("--phase", choices=PHASES, default="first")
     ap.add_argument("--calendar", type=Path, default=cal.DEFAULT_CALENDAR)
     ap.add_argument("--report", type=Path, required=True)
     args = ap.parse_args(argv)
@@ -742,7 +823,7 @@ def main(argv=None):
     try:
         records, _ = cal.load_records(args.calendar, args.drill_anchor or None)
         if args.command == "watchdog":
-            result = assess(cal.find(records, args.session_id), now)
+            result = assess(cal.find(records, args.session_id), now, phase=args.phase)
         else:
             result = backstop(records, now)
     except (OSError, ValueError, TypeError, KeyError, urllib.error.HTTPError) as exc:
@@ -755,6 +836,17 @@ def main(argv=None):
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(f"## F1 2027 capture {args.command}\n\n`{result['status']}`\n")
+            if args.command == "watchdog":
+                # Custody is reported separately; green first copy never means custody accepted.
+                handle.write(f"\nPhase `{result.get('phase', args.phase)}`; second copy (Drive) "
+                             f"`{result.get('custody_status', 'UNKNOWN')}`; terminal deadline "
+                             f"`{result.get('custody_deadline_utc', 'UNKNOWN')}`\n")
+                for v in result.get("verified", []):
+                    line = f"- replica {v.get('replica')} run {v.get('run_id')}: `{v.get('second_copy')}`"
+                    if "second_copy_pending_minutes" in v:
+                        line += (f" (pending {v['second_copy_pending_minutes']} min, since "
+                                 f"{v.get('second_copy_pending_since_utc')})")
+                    handle.write(line + "\n")
     # PARTIAL is never green: bytes are kept but the window was not covered.
     custody = result.get("custody_status", "")
     return 2 if result["status"].startswith(("FAIL_", "PARTIAL_")) or custody.startswith("FAIL_") else 0

@@ -148,7 +148,11 @@ class PlanTests(unittest.TestCase):
         self.assertEqual((p2["action"], p2["at_utc"]), ("watchdog", "2027-03-14T19:00:00Z"))
         # Saudi Arabia is a week away: the chain sleeps and the backstop
         # re-arms it once the next action is within four days.
+        # Terminal Drive-copy check 120 min after the window (Matt 2026-12-17).
         p3 = cal.plan(recs, T("2027-03-14T19:01:00Z"), p2["cursor"])
+        self.assertEqual((p3["action"], p3["session_id"], p3["at_utc"]),
+                         ("custody_check", "2027_bahrain_race", "2027-03-14T20:30:00Z"))
+        p3 = cal.plan(recs, T("2027-03-14T20:31:00Z"), p3["cursor"])
         self.assertEqual(p3["action"], "dormant")
         p4 = cal.plan(recs, T("2027-03-18T00:00:00Z"))
         self.assertEqual(p4["action"], "rearm")
@@ -221,7 +225,7 @@ class PlanTests(unittest.TestCase):
                     break
                 continue
             now = max(now, T(p["at_utc"])) + dt.timedelta(minutes=1)
-            if p["action"] in {"capture", "watchdog"}:
+            if p["action"] in {"capture", "watchdog", "custody_check"}:
                 seen.append((p["action"], p["session_id"], p["at_utc"]))
             cursor = p["cursor"]
         verified = [r for r in recs if r["status"] == "VERIFIED"]
@@ -231,6 +235,9 @@ class PlanTests(unittest.TestCase):
         for _, sid, at in caps:
             self.assertLess(T(at), T(cal.find(recs, sid)["window_start_utc"]))
         self.assertEqual(sum(s[0] == "watchdog" for s in seen), len(verified))
+        self.assertEqual(sum(s[0] == "custody_check" for s in seen), len(verified))
+        for _, sid, at in (x for x in seen if x[0] == "custody_check"):
+            self.assertEqual(T(at), T(cal.find(recs, sid)["window_end_utc"]) + dt.timedelta(minutes=120))
 
 
 def fake_child_factory(clock, *, lines=3, exit_early=False, write=True):
@@ -379,6 +386,7 @@ CALENDAR_BYTES = cal.DEFAULT_CALENDAR.read_bytes()
 
 def run_entry(run_id=11, **over):
     run = {"id": run_id, "status": "completed", "head_sha": "abc123", "run_attempt": 1,
+           "head_branch": "main",
            "path": ".github/workflows/f1-2027-live-capture.yml",
            "event": "workflow_dispatch",
            "repository": {"full_name": wd.REPO}}
@@ -676,17 +684,24 @@ def _fake_relay():
 
 
 def real_drive_report(capture_zip, *, art_id=0, name="f1-2027-capture-2027_bahrain_race-a-11-1",
-                      run_id="11", attempt="1", replica="a", drill=False):
+                      run_id="11", attempt="1", replica="a", drill=False, producer_run=500):
     """A report produced by the actual uploader (fake transport) from the capture artifact."""
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp) / "orig"
         with zipfile.ZipFile(io.BytesIO(capture_zip)) as z:
             z.extractall(d)
-        return relay.copy(d, session_id="2027_bahrain_race", replica=replica, run_id=run_id,
+        rep = relay.copy(d, session_id="2027_bahrain_race", replica=replica, run_id=run_id,
                           attempt=attempt, drill=drill, url="u", secret="s" * 64,
                           post=_fake_relay(), sleep=lambda s: None,
                           first_copy={"status": "FOUND", "artifact_id": art_id,
                                       "artifact_name": name, "artifact_digest": digest(capture_zip)})
+    rep["producer"] = producer_of(producer_run)
+    return rep
+
+
+def producer_of(copy_run_id, attempt=1, sha="abc123", branch="main"):
+    return {"run_id": str(copy_run_id), "run_attempt": str(attempt), "sha": sha,
+            "workflow_ref": f"{wd.REPO}/.github/workflows/f1-2027-live-capture-drive-copy.yml@refs/heads/{branch}"}
 
 
 def report_zip(report):
@@ -699,9 +714,14 @@ def report_zip(report):
 COPY_PATH = ".github/workflows/f1-2027-live-capture-drive-copy.yml"
 
 
-def copy_run(run_id, capture_run=11, replica="a", attempt=1, status="completed"):
-    return {"id": run_id, "status": status, "path": COPY_PATH,
-            "display_title": f"F1 2027 drive copy 2027_bahrain_race {replica} {capture_run}-{attempt}"}
+def copy_run(run_id, capture_run=11, replica="a", attempt=1, status="completed", **over):
+    run = {"id": run_id, "status": status, "path": COPY_PATH, "run_attempt": 1,
+           "event": "workflow_dispatch", "triggering_actor": {"login": "github-actions[bot]"},
+           "repository": {"full_name": wd.REPO}, "head_sha": "abc123", "head_branch": "main",
+           "created_at": "2027-03-14T18:31:00Z",
+           "display_title": f"F1 2027 drive copy 2027_bahrain_race {replica} {capture_run}-{attempt}"}
+    run.update(over)
+    return run
 
 
 class SecondCopyCustodyTests(unittest.TestCase):
@@ -711,7 +731,8 @@ class SecondCopyCustodyTests(unittest.TestCase):
     setUp = WatchdogTests.setUp
     fetcher = WatchdogTests.fetcher
 
-    def assess(self, artifacts, copy_runs=(), copy_arts=None, runs=None, at="2027-03-14T19:00:00Z"):
+    def assess(self, artifacts, copy_runs=(), copy_arts=None, runs=None, at="2027-03-14T19:00:00Z",
+               phase="first"):
         """copy_arts: {copy_run_id: [(name, zip_bytes[, digest])]}"""
         base = self.fetcher(artifacts, runs=runs)
         blobs, listing = [], {}
@@ -732,7 +753,7 @@ class SecondCopyCustodyTests(unittest.TestCase):
             if path.startswith("actions/artifacts/") and int(path.split("/")[2]) >= 1000:
                 return blobs[int(path.split("/")[2]) - 1000]
             return base(path, **kw)
-        return wd.assess(self.record, T(at), fetch=fetch)
+        return wd.assess(self.record, T(at), fetch=fetch, phase=phase)
 
     DRIVE = "f1-2027-drive-copy-2027_bahrain_race-a-11-1"
 
@@ -888,6 +909,166 @@ class SecondCopyCustodyTests(unittest.TestCase):
         self.assertIn("--budget-seconds 2700", copy_wf)
         # Watchdog schedule unchanged: +30 minutes after the window.
         self.assertEqual(cal.WATCHDOG_DELAY_MIN, 30)   # alert schedule unchanged
+
+    # ---- Matt 2026-12-17 16:35Z "Add the later check" / Codex 16:25Z D1-R3 ----
+
+    def run_main(self, result, phase="first"):
+        with tempfile.TemporaryDirectory() as tmp:
+            rep, summ = Path(tmp) / "r.json", Path(tmp) / "summary.md"
+            with mock.patch.object(wd, "assess", return_value=result) as m, \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summ)}), \
+                    mock.patch("sys.stdout", io.StringIO()):
+                code = wd.main(["watchdog", "--session-id", "2027_bahrain_race", "--phase", phase,
+                                "--report", str(rep)])
+            return code, summ.read_text(), m.call_args.kwargs.get("phase")
+
+    def test_terminal_check_fails_a_copy_still_queued_or_running(self):
+        """D1-R3: queued forever / stuck copy is green at +30 but a tagged failure at +120."""
+        for status in ("queued", "in_progress", "waiting"):
+            first = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, status=status)])
+            self.assertEqual(first["custody_status"], "PENDING_SECOND_COPY_IN_PROGRESS")
+            self.assertEqual(first["verified"][0]["second_copy_pending_minutes"], 29)
+            for at in ("2027-03-14T20:30:00Z", "2027-03-15T00:00:00Z"):
+                r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, status=status)],
+                                at=at, phase="terminal")
+                self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA", status)   # first copy kept
+                self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_FINISHED_BY_DEADLINE", status)
+                self.assertEqual(r["phase"], "terminal")
+                self.assertEqual(r["custody_deadline_utc"], "2027-03-14T20:30:00Z")
+                self.assertEqual(wd.alert_title(r, "2027_bahrain_race"),
+                                 "[F1-2027-CAPTURE-CUSTODY] 2027_bahrain_race")
+                body = wd.alert_body(r, session_id="2027_bahrain_race", drill=False, watchdog_run_url="u",
+                                     runs_base_url="r", report_artifact="a", mention="@F1Lllewellyn")
+                self.assertTrue(body.startswith("@F1Lllewellyn"))
+                self.assertIn("had still not finished 120 minutes after the window", body)
+                self.assertEqual(self.run_main(r, "terminal")[0], 2)
+
+    def test_terminal_check_independent_of_copy_runs_own_alert(self):
+        """Missing copy run, copy cancelled before its alert, report missing on apparent success,
+        copy failed: all fail at +120 whatever happened to the copy run's alert job."""
+        arts = [(self.name_a, self.zip_a)]
+        cases = [
+            ("MISSING", dict()),
+            ("MISSING_REPORT", dict(copy_runs=[copy_run(500, conclusion="cancelled")], copy_arts={500: []})),
+            ("MISSING_REPORT", dict(copy_runs=[copy_run(500, conclusion="success")], copy_arts={500: []})),
+            ("FAILED", self.verified_setup(dict(real_drive_report(self.zip_a), status="FAIL_DRIVE_COPY"))),
+        ]
+        for want, kw in cases:
+            r = self.assess(arts, at="2027-03-14T20:30:00Z", phase="terminal", **kw)
+            self.assertEqual(r["verified"][0]["second_copy"], want)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
+
+    def test_terminal_check_passes_a_finished_verified_copy(self):
+        r = self.assess([(self.name_a, self.zip_a)], at="2027-03-14T20:30:00Z", phase="terminal",
+                        **self.verified_setup())
+        self.assertEqual(r["custody_status"], "SECOND_COPY_VERIFIED")
+        code, summary, phase = self.run_main(r, "terminal")
+        self.assertEqual((code, phase), (0, "terminal"))
+        self.assertIn("second copy (Drive) `SECOND_COPY_VERIFIED`", summary)
+
+    def test_terminal_check_with_two_replicas_one_still_pending(self):
+        b = dict(self.manifest, replica="b", github_run_id="13")
+        arts = [(self.name_a, self.zip_a),
+                ("f1-2027-capture-2027_bahrain_race-b-13-1", make_zip(b, self.raw, self.cps))]
+        setup = self.verified_setup()
+        setup["copy_runs"] = setup["copy_runs"] + [copy_run(501, capture_run=13, replica="b", status="queued")]
+        r = self.assess(arts, runs=[run_entry(), run_entry(13)], at="2027-03-14T20:30:00Z",
+                        phase="terminal", **setup)
+        self.assertEqual(r["status"], "OK_COMPLETE_WINDOW_RETAINED")
+        self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_FINISHED_BY_DEADLINE")
+
+    def test_summary_reports_custody_and_pending_age_not_just_first_copy(self):
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, status="queued")])
+        code, summary, _ = self.run_main(r)
+        self.assertEqual(code, 0)
+        self.assertIn("second copy (Drive) `PENDING_SECOND_COPY_IN_PROGRESS`", summary)
+        self.assertIn("pending 29 min, since 2027-03-14T18:31:00Z", summary)
+        self.assertIn("terminal deadline `2027-03-14T20:30:00Z`", summary)
+
+    def test_bad_phase_rejected(self):
+        with self.assertRaises(ValueError):
+            wd.assess(self.record, T("2027-03-14T19:00:00Z"), fetch=lambda p, **k: b"{}", phase="later")
+
+    def test_copy_from_unreviewed_code_never_verifies(self):
+        """D1-R2 follow-up: Codex's counterexample (foreign head, branch, attempt 7) and kin."""
+        good = real_drive_report(self.zip_a)
+        foreign = [
+            ("HEAD_SHA", dict(head_sha="unreviewed-foreign-head")),
+            ("HEAD_BRANCH", dict(head_branch="unreviewed-branch")),
+            ("TRIGGERING_ACTOR", dict(triggering_actor={"login": "F1Lllewellyn"})),
+            ("EVENT", dict(event="push")),
+            ("REPOSITORY", dict(repository={"full_name": "someone/else"})),
+        ]
+        for why, over in foreign:
+            r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, **over)],
+                            copy_arts={500: [(self.DRIVE, report_zip(good))]})
+            self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_COPY_RUN_PROVENANCE", why)
+            self.assertEqual(r["verified"][0]["second_copy_provenance_problem"], why)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", why)
+        # a foreign run that is still queued cannot make custody look PENDING either
+        r = self.assess([(self.name_a, self.zip_a)],
+                        copy_runs=[copy_run(500, status="queued", head_sha="unreviewed-foreign-head")])
+        self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
+        # report produced by a different run, attempt, commit or workflow file
+        producers = [producer_of(501), producer_of(500, attempt=7), producer_of(500, sha="other"),
+                     producer_of(500, branch="unreviewed-branch"), None]
+        for prod in producers:
+            rep = dict(good, producer=prod)
+            r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup(rep))
+            self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_PRODUCER", prod)
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, run_attempt=7)],
+                        copy_arts={500: [(self.DRIVE, report_zip(good))]})
+        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_PRODUCER")
+
+    def test_contradictory_success_receipts_rejected(self):
+        """Codex: manifest error=RELAY_ERROR with reused_existing='not boolean' passed."""
+        good = real_drive_report(self.zip_a)
+        bad = {
+            "MANIFEST_RECEIPT": dict(good, manifest=dict(good["manifest"], error="RELAY_ERROR")),
+            "MANIFEST_RECEIPT ": dict(good, manifest=dict(good["manifest"], reused_existing="not boolean")),
+            "PART_RECEIPT": dict(good, parts=[dict(good["parts"][0], error="RELAY_ERROR")]),
+            "PART_RECEIPT ": dict(good, parts=[dict(good["parts"][0], reused_existing=None)]),
+            "PART_RECEIPT  ": dict(good, parts=[dict(good["parts"][0], attempts=0)]),
+            "CONTRADICTORY_ERROR": dict(good, error_category="X"),
+        }
+        bad["PART_RECEIPT   "] = dict(good, parts=[dict(good["parts"][0], index=1)])
+        for why, rep in bad.items():
+            ok, got = relay.validate_success_report(rep, session_id="2027_bahrain_race", replica="a",
+                                                    run_id="11", attempt="1", drill=False)
+            self.assertEqual((ok, got), (False, why.strip()), why)
+            r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup(rep))
+            self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_RECEIPT", why)
+
+    def test_truncated_copy_report_catalog_is_not_trusted(self):
+        real = wd.paged
+
+        def paged(fetch, path, key):
+            items, more = real(fetch, path, key)
+            return items, more or path.startswith("actions/runs/500/")
+        with mock.patch.object(wd, "paged", paged):
+            r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup())
+        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_CATALOG_TRUNCATED")
+
+    def test_relay_cli_records_its_producer(self):
+        env = {"GITHUB_RUN_ID": "500", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "abc123",
+               "GITHUB_WORKFLOW_REF": producer_of(500)["workflow_ref"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "r.json"
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch("sys.stdout", io.StringIO()):
+                relay.main(["--input-dir", tmp + "/none", "--session-id", "2027_bahrain_race",
+                            "--replica", "a", "--run-id", "11", "--attempt", "1", "--report", str(rep)])
+            self.assertEqual(json.loads(rep.read_text())["producer"], producer_of(500))
+
+    def test_armer_and_watchdog_wire_the_terminal_check(self):
+        armer = (WORKFLOWS / "f1-2027-live-capture-armer.yml").read_text()
+        self.assertIn("steps.plan.outputs.action == 'custody_check'", armer)
+        self.assertIn("steps.plan.outputs.action == 'custody_check' && 'terminal' || 'first'", armer)
+        self.assertIn('-f "inputs[phase]=$PHASE"', armer)
+        wdw = (WORKFLOWS / "f1-2027-live-capture-watchdog.yml").read_text()
+        self.assertIn("options: [first, terminal]", wdw)
+        self.assertIn('--phase "$PHASE"', wdw)
+        self.assertEqual(cal.CUSTODY_CHECK_DELAY_MIN, 120)
+        self.assertNotIn("schedule:", armer + wdw)
 
 
 class BackstopTests(unittest.TestCase):
