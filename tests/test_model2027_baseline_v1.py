@@ -67,17 +67,47 @@ class TestModel2027Baseline(unittest.TestCase):
         self.assertGreaterEqual(min(s for s, _ in p["train_events_static"]), 2022)
 
     def test_probabilities_are_coherent(self):
+        """DR-2026-12-17-012: only finishers place, so sums are at most 1/3/10."""
         for e in self.dev[:3]:
             fc = base.forecast(e, "post_qualifying", self.events, self.snap.final_standings, n_sims=2000)
             sums = replay.coherence(fc["probs"])
-            self.assertAlmostEqual(sums["win"], 1.0, places=9)
-            self.assertAlmostEqual(sums["top3"], 3.0, places=9)
-            self.assertAlmostEqual(sums["top10"], 10.0, places=9)
+            self.assertLessEqual(sums["win"], 1.0 + 1e-9)
+            self.assertLessEqual(sums["top3"], 3.0 + 1e-9)
+            self.assertLessEqual(sums["top10"], 10.0 + 1e-9)
             n = len(fc["order"])
             self.assertAlmostEqual(sum(p["exp_pos"] for p in fc["probs"].values()), n * (n + 1) / 2, places=6)
             for p in fc["probs"].values():
                 self.assertLessEqual(p["p_win"], p["p_top3"])
                 self.assertLessEqual(p["p_top3"], p["p_top10"])
+
+    def test_sums_exact_without_attrition_and_short_with_heavy_attrition(self):
+        order = [f"d{i}" for i in range(20)]
+        full = replay.coherence(base.simulate(order, 1.4, 0.0, seed=1, n_sims=500))
+        self.assertEqual((full["win"], full["top3"], full["top10"]), (1.0, 3.0, 10.0))
+        short = replay.coherence(base.simulate(order, 1.4, 0.7, seed=1, n_sims=2000))
+        self.assertLess(short["top10"], 7.0)  # E[min(10, Bin(20, 0.3))] is about 6
+        self.assertGreater(short["top10"], 5.0)
+
+    def test_non_classified_car_is_a_miss_even_inside_top10(self):
+        e = [x for x in self.dev if any(not y.classified and y.position <= 10 for y in x.entrants)]
+        e = e[0] if e else None
+        if e is None:  # synthetic: force a retired car into P10
+            e = self.dev[0]
+            import copy
+            e = copy.deepcopy(e)
+            x = sorted(e.entrants, key=lambda y: y.position)[9]
+            x.position_text = "R"
+        x = [y for y in e.entrants if not y.classified and y.position <= 10][0]
+        probs = replay.floor_uniform([y.driver for y in e.entrants])
+        probs[x.driver] = {"p_win": 0.0, "p_top3": 0.0, "p_top10": 0.0, "exp_pos": float(x.position)}
+        hit = dict(probs)
+        hit[x.driver] = {"p_win": 0.0, "p_top3": 0.0, "p_top10": 1.0, "exp_pos": float(x.position)}
+        self.assertLess(replay.score_event(probs, e)["primary_brier"], replay.score_event(hit, e)["primary_brier"])
+
+    def test_dnf_rate_uses_no_pre_2026_history(self):
+        r1 = base.fit_params(self.dev[0], "post_qualifying", self.events, self.snap.final_standings)
+        self.assertEqual(r1["p_dnf"], 0.5)  # Jeffreys prior, no 2026 starts yet
+        self.assertEqual(r1["dnf_starts_2026"], 0)
 
     def test_seeded_determinism(self):
         e = self.dev[0]

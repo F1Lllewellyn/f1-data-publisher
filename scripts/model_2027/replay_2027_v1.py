@@ -41,6 +41,11 @@ def outcomes(event):
     return {x.driver: x.position for x in event.entrants}
 
 
+def classified_outcomes(event):
+    """DR-2026-12-17-012: only classified finishers can be a hit."""
+    return {x.driver: x.classified for x in event.entrants}
+
+
 def validate_roster(order, probs, event):
     """Fail closed unless the forecast covers exactly the event roster, once each."""
     roster = [x.driver for x in event.entrants]
@@ -62,6 +67,7 @@ def validate_roster(order, probs, event):
 def score_event(probs, event, order=None):
     validate_roster(order, probs, event)
     pos = outcomes(event)
+    cls = classified_outcomes(event)
     drivers = list(probs)
     n = len(drivers)
     brier_sum = 0.0
@@ -70,7 +76,7 @@ def score_event(probs, event, order=None):
     for d in drivers:
         p = probs[d]
         for t, k in TARGETS:
-            y = 1.0 if pos[d] <= k else 0.0
+            y = 1.0 if (cls[d] and pos[d] <= k) else 0.0
             q = p[f"p_{t}"]
             brier_sum += (q - y) ** 2
             qc = min(max(q, EPS), 1 - EPS)

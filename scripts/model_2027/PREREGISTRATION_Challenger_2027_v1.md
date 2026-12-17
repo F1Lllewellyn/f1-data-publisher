@@ -73,3 +73,15 @@ Changes to the weekend long-run component only:
 - A session counts only if at least 8 teams have a long-run value.
 - Per-session team deficits are capped at 5%.
 Nothing else changes. Disclosed as a pre-scoring amendment.
+
+## Amendment 2 (2026-12-17, Matt's decisions after development scores were seen)
+Matt decided Codex's two open questions on 2026-12-17 09:40 UTC (records
+DR-2026-12-17-012 and DR-2026-12-17-013). Both apply to the baseline and the challenger:
+- **Target:** win / top 3 / top 10 mean a classified finish in position 1 / <= 3 / <= 10.
+  Non-classified cars are misses, and top-K mass may be below K.
+- **Reliability:** the field DNF rate learns from 2026 only, with a neutral Jeffreys
+  Beta(0.5, 0.5) regulariser, and no 2022-2025 history. Layer 2 still shrinks each PU
+  family toward that 2026 field rate with weight 22 starts.
+The selection procedure was re-run unchanged under these definitions. Because the
+first selection's scores were already known, this re-run is disclosed as a repeat
+on the same development rounds, not an independent test.

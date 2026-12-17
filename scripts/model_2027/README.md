@@ -63,11 +63,12 @@ Known limitations, disclosed:
 - The baseline uses no FP data, so post_fp3 equals pre_weekend by design. It exists
   so the challenger's post_fp3 layers have a like-for-like reference.
 
-## Target semantics
-The target is the official order (1..N) in the frozen classification. Classified
-cars come first and non-classified cars (retired, withdrawn, disqualified) fill the
-last places. So exactly 1 / 3 / 10 places count as win / top 3 / top 10, and the
-simulation obeys the same rule. Probabilities therefore sum exactly to 1, 3 and 10.
+## Target semantics (DR-2026-12-17-012)
+Win / top 3 / top 10 mean a classified finish in position 1 / <= 3 / <= 10.
+Retired, withdrawn, disqualified and other non-classified cars are misses for
+all three. When fewer than K cars finish, the expected top-K mass is below K,
+and the simulation follows the same rule. The DNF rate learns from 2026 only,
+with a neutral Jeffreys prior (DR-2026-12-17-013).
 
 ## Run
 ```

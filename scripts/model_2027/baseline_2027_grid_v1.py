@@ -16,7 +16,9 @@ Plain-language summary
     scored by either form.
   * Every car has the same chance of not finishing, p_dnf.
   * 10,000 seeded simulations turn that into P(win), P(top 3), P(top 10) and an
-    expected finishing position, so the three columns sum to exactly 1, 3, 10.
+    expected finishing position. Only classified finishers can score, so the
+    columns sum to at most 1, 3, 10 (exactly the expected number of places
+    filled by finishers).
 
 Fitting is rolling-origin (rev 1 P2, kept by rev 4): for each forecast, beta
 and p_dnf are fitted only on races whose results were available before the
@@ -24,15 +26,17 @@ gate time.
   * beta (grid-to-finish disorder) is treated as static: rev 4 found its level
     held between 2025 and 2026, so it pools 2022 onward.
   * p_dnf is dynamic (rev 4 FLAG, 12.9% -> 19.7%): it learns from 2026 only,
-    shrunk toward a pre-registered prior worth one race of 22 starts at the
-    pooled 2022-2025 rate (the field-level fallback of rev 3 P7).
+    with a neutral Jeffreys Beta(0.5, 0.5) regulariser (DR-2026-12-17-013,
+    replacing the earlier one-race 2022-2025 prior). In the 2026 replay this
+    makes round 1 use p_dnf = 0.5; in 2027 a full 2026 season is available.
 
-Target semantics (answers Codex C2/P4): the target is the official order in
-the frozen Jolpica classification, which numbers every entrant 1..N with
-non-classified cars (retired, withdrawn, disqualified) after classified ones.
-So exactly one winner, three top-3 and ten top-10 places exist whenever N >= 10,
-and the simulation obeys the same cardinalities: non-finishers fill the last
-places in random order.
+Target semantics (DR-2026-12-17-012, Matt, Codex option A): win / top 3 /
+top 10 mean a classified finish in position 1 / <= 3 / <= 10. Retired,
+withdrawn, disqualified and other non-classified cars are misses for all three,
+whatever their official rank. When fewer than K cars are classified, the
+expected top-K mass is below K, so P(top 10) sums to E[min(10, finishers)].
+The simulation follows the same rule. exp_pos still uses the full official
+order (non-classified cars last) as a secondary measure.
 
 This model is NOT stable, NOT promoted, and never wired to live publishing.
 """
@@ -47,7 +51,8 @@ ENGINE_LANE = "baseline_2027"
 STATUS = "EXPERIMENTAL_OFFLINE_NOT_PROMOTED"
 N_SIMS = 10_000
 BETA_BOUNDS = (0.0, 5.0)
-DNF_PRIOR_STARTS = 22.0  # pre-registered prior weight: one race of starts
+DNF_PRIOR_A = 0.5  # Jeffreys prior (DR-2026-12-17-013): neutral, no historical data
+DNF_PRIOR_B = 0.5
 DYNAMIC_FIRST_SEASON = 2026
 STATIC_FIRST_SEASON = 2022
 
@@ -155,15 +160,16 @@ def fit_params(event, gate, all_events, standings_lookup):
     ranked = [finishing_ranks(e, gate_order(e, gate, all_events, standings_lookup)) for e in static_train]
     beta = fit_beta(ranked)
 
-    prior_pool = [x for e in train if STATIC_FIRST_SEASON <= e.season < DYNAMIC_FIRST_SEASON for x in e.entrants]
-    prior_rate = sum(not x.classified for x in prior_pool) / len(prior_pool) if prior_pool else 0.15
+    # DR-2026-12-17-013: DNF learns from 2026 only, with a neutral Jeffreys
+    # Beta(0.5, 0.5) regulariser and no pre-2026 history.
     dyn = [x for e in train if e.season >= DYNAMIC_FIRST_SEASON for x in e.entrants]
     dnf_n = sum(not x.classified for x in dyn)
-    p_dnf = (prior_rate * DNF_PRIOR_STARTS + dnf_n) / (DNF_PRIOR_STARTS + len(dyn))
+    p_dnf = (dnf_n + DNF_PRIOR_A) / (len(dyn) + DNF_PRIOR_A + DNF_PRIOR_B)
     return {
         "beta": beta,
         "p_dnf": round(p_dnf, 6),
-        "dnf_prior_rate": round(prior_rate, 6),
+        "dnf_prior": "Jeffreys Beta(0.5,0.5), 2026 starts only",
+        "dnf_starts_2026": len(dyn),
         "train_events_static": [list(e.key) for e in static_train],
         "train_events_dynamic": sorted({tuple(e.key) for e in train if e.season >= DYNAMIC_FIRST_SEASON}),
         "latest_result_used_utc": max((e.result_available_at for e in train), default=None),
@@ -197,6 +203,9 @@ def simulate(order, beta, p_dnf, seed, n_sims=N_SIMS):
         out.sort()
         for p, (_, i) in enumerate(fin + out, start=1):
             pos_sum[i] += p
+        # DR-2026-12-17-012: only classified finishers can win or place; a
+        # non-finisher is a miss even if fewer than K cars finish.
+        for p, (_, i) in enumerate(fin, start=1):
             if p == 1:
                 win[i] += 1
             if p <= 3:
