@@ -131,8 +131,8 @@ jobs:
         # Runs even if a dispatch failed, so one failure cannot end the chain.
         # After a failed dispatch the cursor is NOT advanced: the successor
         # retries the same action (after 5 min) until it succeeds or the action
-        # expires (capture: window end; watchdog: 12 h). This job still fails,
-        # which sends the failure email.
+        # expires (capture: window end; watchdog: 12 h). This job still fails
+        # (visible in Actions). It sends no email: successors are bot-started.
         if: ${{ always() && steps.plan.outputs.action != '' && steps.plan.outputs.action != 'dormant' }}
         env:
           PLANNED_CURSOR: ${{ steps.plan.outputs.cursor }}

@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # only to start the separate Drive-copy run
 
 concurrency:
   group: f1-2027-capture-${{ inputs.session_id }}-${{ inputs.replica }}
@@ -36,9 +37,8 @@ jobs:
   capture:
     runs-on: ubuntu-24.04
     # Longest window is the race: 15 min before to 210 min after the start,
-    # plus up to 40 min of early admission, plus up to 45 min for the Drive
-    # second copy (its own budget stops it cleanly before this limit).
-    timeout-minutes: 340
+    # plus up to 40 min of early admission. The Drive copy runs elsewhere.
+    timeout-minutes: 290
     env:
       SESSION_ID: ${{ inputs.session_id }}
       REPLICA: ${{ inputs.replica }}
@@ -71,29 +71,26 @@ jobs:
           path: _runtime/f1_2027_capture/**
           if-no-files-found: warn
           retention-days: 90
-      # Second copy (rule: originals always have a second copy). Runs after the
-      # artifact is kept, so a Drive problem can never cost the first copy. A
-      # live session without a verified Drive copy fails this job, which sends
-      # the "Run failed" email. Drills hold instead of failing until the relay
-      # is configured. The relay URL and secret are never printed.
-      - name: Second copy to Drive through the Apps Script relay (read-back SHA-256 verified)
+      # Second copy (rule: originals always have a second copy) runs in its own
+      # workflow run so this run, and the watchdog's first-copy check 30 minutes
+      # after the window, are never held up by the Drive upload. That run copies
+      # this run's exact artifact and opens a tagged CUSTODY issue itself if it
+      # ends without a verified copy; the watchdog also reports a missing,
+      # failed or still-running copy. This job never touches Drive or Drive credentials.
+      - name: Start the Drive second copy of this run's artifact
         if: always()
-        timeout-minutes: 50
         env:
-          GDRIVE_RELAY_URL: ${{ secrets.GDRIVE_RELAY_URL }}
-          GDRIVE_RELAY_SECRET: ${{ secrets.GDRIVE_RELAY_SECRET }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python scripts/live_capture/f1_2027_drive_relay_v1.py \
-            --input-dir _runtime/f1_2027_capture \
-            --session-id "$SESSION_ID" --replica "$REPLICA" \
-            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            --drill-anchor "$DRILL_ANCHOR" --budget-seconds 2700 \
-            --report _runtime/f1_2027_drive_copy/report.json
-      - name: Keep the Drive copy report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: f1-2027-drive-copy-${{ inputs.session_id }}-${{ inputs.replica }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: _runtime/f1_2027_drive_copy/**
-          if-no-files-found: warn
-          retention-days: 90
+          set -euo pipefail
+          for i in 1 2 3; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-drive-copy.yml/dispatches" \
+                 -f ref="${GITHUB_REF_NAME}" -f "inputs[session_id]=$SESSION_ID" -f "inputs[replica]=$REPLICA" \
+                 -f "inputs[capture_run_id]=$GITHUB_RUN_ID" -f "inputs[capture_attempt]=$GITHUB_RUN_ATTEMPT" \
+                 -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
+              echo "drive copy dispatched"; exit 0
+            fi
+            sleep $((i * 10))
+          done
+          echo "::error::could not start the Drive copy; the watchdog will report it MISSING"
+          exit 1

@@ -656,34 +656,103 @@ class WatchdogTests(unittest.TestCase):
             handler.redirect_request(req, None, 302, "", {}, "http://blob.example.net/y")
 
 
-def drive_report_zip(capture_zip, **over):
-    """A drive-copy report artifact whose file list matches the capture artifact."""
-    with zipfile.ZipFile(io.BytesIO(capture_zip)) as z:
-        files = [{"path": n, "bytes": len(z.read(n)), "sha256": hashlib.sha256(z.read(n)).hexdigest()}
-                 for n in z.namelist()]
-    report = {"schema": "f1-2027-drive-copy-v1", "session_id": "2027_bahrain_race", "replica": "a",
-              "run_id": "11", "run_attempt": "1", "status": "DRIVE_COPY_VERIFIED",
-              "files_in_bundle": files, "bundle_sha256": "ab" * 32,
-              "drive_folder_id": "FOLDERID0123", "parts": [{"index": 0}],
-              "manifest": {"drive_file_id": "MANIFESTID01"}}
-    report.update(over)
+import base64 as _b64  # noqa: E402
+import f1_2027_drive_relay_v1 as relay  # noqa: E402
+
+
+def _fake_relay():
+    store, ids = {}, {}
+
+    def post(url, payload):
+        data = _b64.b64decode(payload["data_b64"])
+        key = (payload["folder"], payload["name"])
+        reused = key in store
+        store[key] = data
+        ids.setdefault(key, f"FILEID_{len(ids):06d}")
+        return {"ok": True, "file_id": ids[key], "folder_id": "FOLDER_abcdef123",
+                "name": payload["name"], "folder": payload["folder"], "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(), "reused": reused}
+    return post
+
+
+def real_drive_report(capture_zip, *, art_id=0, name="f1-2027-capture-2027_bahrain_race-a-11-1",
+                      run_id="11", attempt="1", replica="a", drill=False):
+    """A report produced by the actual uploader (fake transport) from the capture artifact."""
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / "orig"
+        with zipfile.ZipFile(io.BytesIO(capture_zip)) as z:
+            z.extractall(d)
+        return relay.copy(d, session_id="2027_bahrain_race", replica=replica, run_id=run_id,
+                          attempt=attempt, drill=drill, url="u", secret="s" * 64,
+                          post=_fake_relay(), sleep=lambda s: None,
+                          first_copy={"status": "FOUND", "artifact_id": art_id,
+                                      "artifact_name": name, "artifact_digest": digest(capture_zip)})
+
+
+def report_zip(report):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("report.json", json.dumps(report))
     return buf.getvalue()
 
 
+COPY_PATH = ".github/workflows/f1-2027-live-capture-drive-copy.yml"
+
+
+def copy_run(run_id, capture_run=11, replica="a", attempt=1, status="completed"):
+    return {"id": run_id, "status": status, "path": COPY_PATH,
+            "display_title": f"F1 2027 drive copy 2027_bahrain_race {replica} {capture_run}-{attempt}"}
+
+
 class SecondCopyCustodyTests(unittest.TestCase):
-    """Codex D1: a complete first copy never implies a second copy."""
+    """Codex D1/D1-R1/D1-R2: second-copy custody is separate, strict and never blocks the first copy."""
 
     capture = WatchdogTests.capture
     setUp = WatchdogTests.setUp
     fetcher = WatchdogTests.fetcher
-    assess = WatchdogTests.assess
+
+    def assess(self, artifacts, copy_runs=(), copy_arts=None, runs=None, at="2027-03-14T19:00:00Z"):
+        """copy_arts: {copy_run_id: [(name, zip_bytes[, digest])]}"""
+        base = self.fetcher(artifacts, runs=runs)
+        blobs, listing = [], {}
+        for rid, items in (copy_arts or {}).items():
+            listing[rid] = []
+            for item in items:
+                blobs.append(item[1])
+                listing[rid].append({"id": 1000 + len(blobs) - 1, "name": item[0], "expired": False,
+                                     "digest": item[2] if len(item) > 2 else digest(item[1])})
+
+        def fetch(path, **kw):
+            if path.startswith("actions/workflows/f1-2027-live-capture-drive-copy.yml/runs"):
+                page = int(path.rsplit("page=", 1)[1]) if "page=" in path else 1
+                return json.dumps({"workflow_runs": list(copy_runs) if page == 1 else []}).encode()
+            if path.startswith("actions/runs/") and int(path.split("/")[2]) in listing:
+                page = int(path.rsplit("page=", 1)[1]) if "page=" in path else 1
+                return json.dumps({"artifacts": listing[int(path.split("/")[2])] if page == 1 else []}).encode()
+            if path.startswith("actions/artifacts/") and int(path.split("/")[2]) >= 1000:
+                return blobs[int(path.split("/")[2]) - 1000]
+            return base(path, **kw)
+        return wd.assess(self.record, T(at), fetch=fetch)
 
     DRIVE = "f1-2027-drive-copy-2027_bahrain_race-a-11-1"
 
-    def test_missing_second_copy_fails_custody_not_coverage(self):
+    def verified_setup(self, report=None):
+        report = report if report is not None else real_drive_report(self.zip_a)
+        return dict(copy_runs=[copy_run(500)], copy_arts={500: [(self.DRIVE, report_zip(report))]})
+
+    def test_positive_fixture_comes_from_the_real_uploader(self):
+        rep = real_drive_report(self.zip_a)
+        self.assertEqual(rep["status"], "DRIVE_COPY_VERIFIED")
+        self.assertEqual(relay.validate_success_report(rep, session_id="2027_bahrain_race", replica="a",
+                                                       run_id="11", attempt="1", drill=False), (True, "OK"))
+
+    def test_verified_second_copy(self):
+        r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup())
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")
+        self.assertEqual(r["custody_status"], "SECOND_COPY_VERIFIED")
+        self.assertTrue(r["verified"][0]["second_copy_manifest_file_id"].startswith("FILEID_"))
+
+    def test_missing_copy_run_fails_custody_not_coverage(self):
         r = self.assess([(self.name_a, self.zip_a)])
         self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")      # first copy unchanged
         self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
@@ -692,51 +761,94 @@ class SecondCopyCustodyTests(unittest.TestCase):
         body = wd.alert_body(r, session_id="2027_bahrain_race", drill=False, watchdog_run_url="u",
                              runs_base_url="r", report_artifact="a", mention="@F1Lllewellyn")
         self.assertIn("NO verified Drive second copy", body)
-        self.assertIn("second copy `MISSING`", body)
 
-    def test_verified_second_copy(self):
-        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, drive_report_zip(self.zip_a))])
-        self.assertEqual(r["custody_status"], "SECOND_COPY_VERIFIED")
-        self.assertEqual(r["verified"][0]["second_copy_manifest_file_id"], "MANIFESTID01")
-        self.assertEqual(wd.alert_title(r, "s"), "[F1-2027-CAPTURE-MISSED] s")
+    def test_copy_still_running_is_pending_not_missed_and_not_green(self):
+        """D1-R1: the first-copy check at +30 is not blocked or falsified by a running copy."""
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, status="in_progress")])
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")
+        self.assertEqual(r["custody_status"], "PENDING_SECOND_COPY_IN_PROGRESS")
+        self.assertEqual(r["verified"][0]["second_copy"], "PENDING")
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "r.json"
+            with mock.patch.object(wd, "assess", return_value=r), mock.patch("sys.stdout", io.StringIO()):
+                code = wd.main(["watchdog", "--session-id", "2027_bahrain_race", "--report", str(rep)])
+        self.assertEqual(code, 0)       # no false alert while the copy is legitimately running
 
-    def test_failed_crashed_mismatched_or_foreign_reports_never_verify(self):
-        cases = {
-            "FAILED": drive_report_zip(self.zip_a, status="FAIL_DRIVE_COPY"),
-            "FAILED ": drive_report_zip(self.zip_a, status="FAIL_DRIVE_COPY_CRASH"),
-            "UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY": drive_report_zip(
-                self.zip_a, files_in_bundle=[{"path": "x", "bytes": 1, "sha256": "00" * 32}]),
-            "UNVERIFIED_REPORT_IDENTITY": drive_report_zip(self.zip_a, run_attempt="2"),
-            "UNVERIFIED_REPORT_SCHEMA": drive_report_zip(self.zip_a, schema="other"),
-            "UNVERIFIED_RECEIPT": drive_report_zip(self.zip_a, manifest={}),
-        }
-        for want, blob in cases.items():
-            r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, blob)])
-            self.assertEqual(r["verified"][0]["second_copy"], want.strip(), want)
-            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", want)
-        good = drive_report_zip(self.zip_a)
-        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, good, "sha256:" + "0" * 64)])
-        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_DIGEST")
-        bad = io.BytesIO()
-        with zipfile.ZipFile(bad, "w") as z:
-            z.writestr("other.json", "{}")
-        r = self.assess([(self.name_a, self.zip_a), (self.DRIVE, bad.getvalue())])
-        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_LAYOUT")
-
-    def test_one_of_two_replicas_without_second_copy_fails_custody(self):
+    def test_one_verified_one_pending_and_both_pending(self):
         b = dict(self.manifest, replica="b", github_run_id="13")
         zip_b = make_zip(b, self.raw, self.cps)
-        art = [(self.name_a, self.zip_a), (self.DRIVE, drive_report_zip(self.zip_a)),
-               ("f1-2027-capture-2027_bahrain_race-b-13-1", zip_b)]
-        r = self.assess(art, runs=[run_entry(), run_entry(13)])
+        arts = [(self.name_a, self.zip_a), ("f1-2027-capture-2027_bahrain_race-b-13-1", zip_b)]
+        setup = self.verified_setup()
+        setup["copy_runs"] = setup["copy_runs"] + [copy_run(501, capture_run=13, replica="b", status="queued")]
+        r = self.assess(arts, runs=[run_entry(), run_entry(13)], **setup)
         self.assertEqual(r["status"], "OK_COMPLETE_WINDOW_RETAINED")
+        self.assertEqual(r["custody_status"], "PENDING_SECOND_COPY_IN_PROGRESS")
+        r = self.assess(arts, runs=[run_entry(), run_entry(13)],
+                        copy_runs=[copy_run(500, status="in_progress"),
+                                   copy_run(501, capture_run=13, replica="b", status="in_progress")])
+        self.assertEqual(r["custody_status"], "PENDING_SECOND_COPY_IN_PROGRESS")
+
+    def test_one_verified_one_missing_fails(self):
+        b = dict(self.manifest, replica="b", github_run_id="13")
+        arts = [(self.name_a, self.zip_a),
+                ("f1-2027-capture-2027_bahrain_race-b-13-1", make_zip(b, self.raw, self.cps))]
+        r = self.assess(arts, runs=[run_entry(), run_entry(13)], **self.verified_setup())
         self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED")
+
+    def test_terminal_failures_never_verify(self):
+        good = real_drive_report(self.zip_a)
+        cases = {
+            "FAILED": dict(good, status="FAIL_DRIVE_COPY"),
+            "FAILED ": dict(good, status="FAIL_DRIVE_COPY_DEADLINE"),
+            "UNVERIFIED_REPORT_IDENTITY": dict(good, run_attempt="2"),
+            "UNVERIFIED_REPORT_SCHEMA": dict(good, schema="other"),
+            "UNVERIFIED_NOT_BOUND_TO_FIRST_COPY": dict(good, first_copy=dict(good["first_copy"], artifact_id=7)),
+            "UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY": real_drive_report(make_zip(self.manifest, self.raw + b"x", self.cps)),
+        }
+        cases["UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY"]["first_copy"] = good["first_copy"]
+        for want, rep in cases.items():
+            r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup(rep))
+            self.assertEqual(r["verified"][0]["second_copy"], want.strip(), want)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", want)
+        # completed copy run with no report, cancelled copy run, bad report digest
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500)], copy_arts={500: []})
+        self.assertEqual(r["verified"][0]["second_copy"], "MISSING_REPORT")
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500)],
+                        copy_arts={500: [(self.DRIVE, report_zip(good), "sha256:" + "0" * 64)]})
+        self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_DIGEST")
+
+    def test_codex_d1r2_incomplete_receipts_are_rejected(self):
+        """D1-R2: blank ids, missing part data, garbage hash, wrong drill flag, duplicates."""
+        good = real_drive_report(self.zip_a)
+        part0 = good["parts"][0]
+        bad_reports = {
+            "FOLDER_ID": dict(good, drive_folder_id=""),
+            "MANIFEST_RECEIPT": dict(good, manifest=dict(good["manifest"], drive_file_id="")),
+            "PART_RECEIPT": dict(good, parts=[{"index": 0}]),
+            "BUNDLE_HASH_OR_SIZE": dict(good, bundle_sha256="garbage"),
+            "DRILL_FLAG": dict(good, drill=True),
+            "DUPLICATE_DRIVE_IDS": dict(good, manifest=dict(good["manifest"], drive_file_id=part0["drive_file_id"])),
+            "PART_SIZES_DO_NOT_SUM_TO_BUNDLE": dict(good, bundle_bytes=good["bundle_bytes"] + 1),
+            "FILE_LIST": dict(good, files_in_bundle=good["files_in_bundle"] + good["files_in_bundle"][:1]),
+        }
+        bad_reports["PART_RECEIPT "] = dict(good, parts=[dict(part0, readback_sha256="0" * 64)])
+        bad_reports["PART_RECEIPT  "] = dict(good, parts=[dict(part0, drive_folder_id="FOLDER_other00")])
+        for why, rep in bad_reports.items():
+            ok, got = relay.validate_success_report(rep, session_id="2027_bahrain_race", replica="a",
+                                                    run_id="11", attempt="1", drill=False)
+            self.assertFalse(ok, why)
+            self.assertEqual(got, why.strip(), why)
+            r = self.assess([(self.name_a, self.zip_a)], **self.verified_setup(rep))
+            self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_RECEIPT", why)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", why)
 
     def test_custody_status_rules(self):
         self.assertEqual(wd.custody_status([], False), "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS")
         hold = [{"second_copy": "HOLD_DRILL_NOT_CONFIGURED"}]
         self.assertEqual(wd.custody_status(hold, True), "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED")
         self.assertEqual(wd.custody_status(hold, False), "FAIL_SECOND_COPY_NOT_VERIFIED")
+        self.assertEqual(wd.custody_status([{"second_copy": "PENDING"}, {"second_copy": "MISSING"}], False),
+                         "FAIL_SECOND_COPY_NOT_VERIFIED")
 
     def test_custody_failure_makes_watchdog_exit_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -747,6 +859,35 @@ class SecondCopyCustodyTests(unittest.TestCase):
                     mock.patch("sys.stdout", io.StringIO()):
                 code = wd.main(["watchdog", "--session-id", "2027_bahrain_race", "--report", str(rep)])
         self.assertEqual(code, 2)
+
+    def test_fetch_first_copy_binds_exact_artifact(self):
+        fetch = self.fetcher([(self.name_a, self.zip_a)])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "a.zip"
+            meta = wd.fetch_first_copy(fetch, "2027_bahrain_race", "a", "11", "1", out)
+            self.assertEqual(meta["status"], "FOUND")
+            self.assertEqual(out.read_bytes(), self.zip_a)
+            self.assertEqual(meta["artifact_digest"], digest(self.zip_a))
+            bad = self.fetcher([(self.name_a, self.zip_a, "sha256:" + "0" * 64)])
+            self.assertEqual(wd.fetch_first_copy(bad, "2027_bahrain_race", "a", "11", "1", out)["status"],
+                             "DIGEST_MISMATCH")
+            self.assertEqual(wd.fetch_first_copy(fetch, "2027_bahrain_race", "b", "11", "1", out)["status"],
+                             "NOT_FOUND")
+
+    def test_workflows_split_copy_from_capture(self):
+        cap_wf = (WORKFLOWS / "f1-2027-live-capture.yml").read_text()
+        copy_wf = (WORKFLOWS / "f1-2027-live-capture-drive-copy.yml").read_text()
+        self.assertNotIn("GDRIVE", cap_wf.replace("Drive", ""))
+        self.assertIn("f1-2027-live-capture-drive-copy.yml/dispatches", cap_wf)
+        self.assertLess(cap_wf.index("Retain original bytes"), cap_wf.index("Start the Drive second copy"))
+        self.assertIn("run-name: F1 2027 drive copy ${{ inputs.session_id }} ${{ inputs.replica }} "
+                      "${{ inputs.capture_run_id }}-${{ inputs.capture_attempt }}", copy_wf)
+        self.assertIn("if: ${{ always() && needs.copy.result != 'success' }}", copy_wf)
+        self.assertIn("[F1-2027-CAPTURE-CUSTODY]", copy_wf)
+        self.assertIn("ALERT_MENTION: '@F1Lllewellyn'", copy_wf)
+        self.assertIn("--budget-seconds 2700", copy_wf)
+        # Watchdog schedule unchanged: +30 minutes after the window.
+        self.assertEqual(cal.WATCHDOG_DELAY_MIN, 30)   # alert schedule unchanged
 
 
 class BackstopTests(unittest.TestCase):
@@ -824,10 +965,14 @@ class WorkflowGuardTests(unittest.TestCase):
             if path.name == "f1-2027-live-capture.yml":
                 self.assertIn("inputs.drill_anchor == '' && secrets.F1_USERNAME || ''", body)
                 self.assertIn("inputs.drill_anchor == '' && secrets.F1_PASSWORD || ''", body)
-                # Drive relay secrets reach only the second-copy step (drills too:
-                # synthetic bytes only). Provider credentials never reach drills.
                 rest = body.replace("secrets.F1_USERNAME", "").replace("secrets.F1_PASSWORD", "")
-                rest = rest.replace("secrets.GDRIVE_RELAY_URL", "").replace("secrets.GDRIVE_RELAY_SECRET", "")
+                self.assertNotIn("secrets.", rest)
+            elif path.name == "f1-2027-live-capture-drive-copy.yml":
+                # Drive relay secrets only, in the copy step (drills too: synthetic
+                # bytes only). Provider credentials never reach this workflow.
+                self.assertEqual(body.count("secrets.GDRIVE_RELAY_URL"), 1)
+                self.assertEqual(body.count("secrets.GDRIVE_RELAY_SECRET"), 1)
+                rest = body.replace("secrets.GDRIVE_RELAY_URL", "").replace("secrets.GDRIVE_RELAY_SECRET", "")
                 self.assertNotIn("secrets.", rest)
             else:
                 self.assertNotIn("secrets.", body, path.name)

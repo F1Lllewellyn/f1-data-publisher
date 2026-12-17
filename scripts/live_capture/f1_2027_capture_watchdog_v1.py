@@ -33,6 +33,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import f1_2027_calendar_v1 as cal  # noqa: E402
 from f1_2027_live_capture_v1 import CHECKPOINTS, MANIFEST, PACKETS, SCHEMA  # noqa: E402
+import f1_2027_drive_relay_v1 as relay  # noqa: E402
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "F1Lllewellyn/f1-data-publisher")
 CAPTURE_WORKFLOW = "f1-2027-live-capture.yml"
@@ -271,6 +272,12 @@ def verify_artifact(zip_bytes, record, run=None, ident=None, *, calendar_digest=
 
 
 DRIVE_COPY_SCHEMA = "f1-2027-drive-copy-v1"
+DRIVE_COPY_WORKFLOW = "f1-2027-live-capture-drive-copy.yml"
+
+
+def drive_copy_run_title(session_id, replica, run_id, attempt):
+    """run-name of the separate Drive-copy run started by each capture run."""
+    return f"F1 2027 drive copy {session_id} {replica} {run_id}-{attempt}"
 
 
 def drive_copy_artifact_name(session_id, ident, run_id):
@@ -278,7 +285,7 @@ def drive_copy_artifact_name(session_id, ident, run_id):
 
 
 def zip_member_hashes(zip_bytes):
-    """{basename: sha256} of every file in a ZIP; None if unreadable or ambiguous."""
+    """{basename: (sha256, bytes)} of every file in a ZIP; None if unreadable or ambiguous."""
     try:
         with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
             out = {}
@@ -288,26 +295,56 @@ def zip_member_hashes(zip_bytes):
                 base = info.filename.split("/")[-1]
                 if base in out:
                     return None
-                out[base] = hashlib.sha256(archive.read(info)).hexdigest()
+                data = archive.read(info)
+                out[base] = (hashlib.sha256(data).hexdigest(), len(data))
             return out
     except (zipfile.BadZipFile, OSError, ValueError):
         return None
 
 
-def second_copy_state(fetch, arts, record, run_id, ident, capture_zip):
+def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capture_zip):
     """Custody of the Drive second copy for one verified first copy.
 
-    VERIFIED only when the same run/attempt kept a drive-copy report that says
-    DRIVE_COPY_VERIFIED, names this session/replica/run/attempt, carries a
-    manifest receipt with a Drive id, and lists exactly the same original files
-    (name and SHA-256) as the verified GitHub capture artifact.
+    The copy runs in its own workflow run (started by the capture run once the
+    first copy is kept), so the first-copy check is never held up by it.
+    VERIFIED only when that run completed and kept a report that passes the
+    strict receipt contract, is bound to this exact first-copy artifact (id
+    and digest) and lists exactly its original files (name, size, SHA-256).
+    PENDING while the copy run is still going: that run alerts by itself if it
+    ends without a verified copy.
     """
+    if copy_runs is None:
+        return {"second_copy": "UNVERIFIED_COPY_RUNS_UNAVAILABLE"}
+    title = drive_copy_run_title(record["session_id"], ident["replica"], run_id, ident["attempt"])
+    mine = [r for r in copy_runs if isinstance(r, dict) and r.get("display_title") == title
+            and r.get("path") == ".github/workflows/" + DRIVE_COPY_WORKFLOW
+            and type(r.get("id")) is int]
+    if not mine:
+        return {"second_copy": "MISSING"}
+    done = [r for r in mine if r.get("status") == "completed"]
+    best = None
+    for copy_run in sorted(done, key=lambda r: r["id"]):
+        state = _copy_run_state(fetch, copy_run, record, run_id, ident, capture_art, capture_zip)
+        if state["second_copy"] == "VERIFIED":
+            return state
+        best = best or state
+    if len(done) < len(mine):
+        return {"second_copy": "PENDING", "second_copy_run_ids": [r["id"] for r in mine]}
+    return best
+
+
+def _copy_run_state(fetch, copy_run, record, run_id, ident, capture_art, capture_zip):
     want = drive_copy_artifact_name(record["session_id"], ident, run_id)
+    ev = {"second_copy_run_id": copy_run["id"]}
+    try:
+        arts, more = paged(fetch, f"actions/runs/{copy_run['id']}/artifacts", "artifacts")
+    except (urllib.error.HTTPError, OSError, ValueError):
+        return {**ev, "second_copy": "UNVERIFIED_REPORT_UNAVAILABLE"}
     found = [a for a in arts if isinstance(a, dict) and a.get("name") == want]
     if len(found) != 1 or found[0].get("expired") or type(found[0].get("id")) is not int:
-        return {"second_copy": "MISSING" if not found else "UNVERIFIED_REPORT_ARTIFACT"}
+        return {**ev, "second_copy": "MISSING_REPORT" if not found else "UNVERIFIED_REPORT_ARTIFACT"}
     art = found[0]
-    ev = {"second_copy_report_artifact_id": art["id"]}
+    ev["second_copy_report_artifact_id"] = art["id"]
     digest = art.get("digest")
     try:
         blob = fetch(f"actions/artifacts/{art['id']}/zip")
@@ -331,28 +368,62 @@ def second_copy_state(fetch, arts, record, run_id, ident, capture_zip):
         return {**ev, "second_copy": "UNVERIFIED_REPORT_IDENTITY"}
     status = report.get("status")
     ev["second_copy_report_status"] = status if isinstance(status, str) and re.fullmatch(r"[A-Z_]{1,60}", status) else "MALFORMED"
-    if status == "HOLD_DRILL_RELAY_NOT_CONFIGURED":
+    drill = record["session_type"] == "drill"
+    if status == "HOLD_DRILL_RELAY_NOT_CONFIGURED" and drill and report.get("drill") is True:
         return {**ev, "second_copy": "HOLD_DRILL_NOT_CONFIGURED"}
     if status != "DRIVE_COPY_VERIFIED":
         return {**ev, "second_copy": "FAILED"}
-    manifest = report.get("manifest")
-    if not (isinstance(manifest, dict) and isinstance(manifest.get("drive_file_id"), str)
-            and isinstance(report.get("drive_folder_id"), str) and report.get("parts")):
-        return {**ev, "second_copy": "UNVERIFIED_RECEIPT"}
-    listed = report.get("files_in_bundle")
+    ok, why = relay.validate_success_report(report, session_id=record["session_id"],
+                                            replica=ident["replica"], run_id=run_id,
+                                            attempt=ident["attempt"], drill=drill)
+    if not ok:
+        return {**ev, "second_copy": "UNVERIFIED_RECEIPT", "second_copy_receipt_problem": why}
+    fc = report.get("first_copy")
+    if not (isinstance(fc, dict) and fc.get("status") == "FOUND"
+            and fc.get("artifact_id") == capture_art.get("id")
+            and fc.get("artifact_digest") == capture_art.get("digest")
+            and fc.get("artifact_name") == capture_art.get("name")):
+        return {**ev, "second_copy": "UNVERIFIED_NOT_BOUND_TO_FIRST_COPY"}
     first = zip_member_hashes(capture_zip)
-    try:
-        second = {f["path"].split("/")[-1]: f["sha256"] for f in listed}
-        if len(second) != len(listed):
+    second = {}
+    for f in report["files_in_bundle"]:
+        base = f["path"].split("/")[-1]
+        if base in second:
             second = None
-    except (TypeError, KeyError, AttributeError):
-        second = None
+            break
+        second[base] = (f["sha256"], f["bytes"])
     if first is None or second is None or first != second:
         return {**ev, "second_copy": "UNVERIFIED_FILES_DIFFER_FROM_FIRST_COPY"}
+    manifest = report["manifest"]
     ev.update(second_copy_bundle_sha256=report.get("bundle_sha256"),
               second_copy_drive_folder_id=report.get("drive_folder_id"),
               second_copy_manifest_file_id=manifest["drive_file_id"])
     return {**ev, "second_copy": "VERIFIED"}
+
+
+def fetch_first_copy(fetch, session_id, replica, run_id, attempt, out):
+    """Download the exact GitHub capture artifact of one capture run attempt."""
+    name = f"f1-2027-capture-{session_id}-{replica}-{run_id}-{attempt}"
+    meta = {"artifact_name": name, "status": "NOT_FOUND"}
+    if parse_artifact_name(name, session_id) is None or not str(run_id).isdigit():
+        return {**meta, "status": "BAD_IDENTITY"}
+    try:
+        arts, _ = paged(fetch, f"actions/runs/{int(run_id)}/artifacts", "artifacts")
+        found = [a for a in arts if isinstance(a, dict) and a.get("name") == name
+                 and not a.get("expired") and type(a.get("id")) is int]
+        if len(found) != 1:
+            return meta if not found else {**meta, "status": "AMBIGUOUS"}
+        art = found[0]
+        blob = fetch(f"actions/artifacts/{art['id']}/zip")
+    except (urllib.error.HTTPError, OSError, ValueError):
+        return {**meta, "status": "UNAVAILABLE"}
+    digest = "sha256:" + hashlib.sha256(blob).hexdigest()
+    if art.get("digest") != digest:
+        return {**meta, "status": "DIGEST_MISMATCH", "artifact_id": art["id"]}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(blob)
+    return {**meta, "status": "FOUND", "artifact_id": art["id"], "artifact_digest": digest,
+            "bytes": len(blob)}
 
 
 def custody_status(verified, drill):
@@ -362,9 +433,13 @@ def custody_status(verified, drill):
     states = [v.get("second_copy") for v in verified]
     if all(s == "VERIFIED" for s in states):
         return "SECOND_COPY_VERIFIED"
-    if drill and all(s in ("VERIFIED", "HOLD_DRILL_NOT_CONFIGURED") for s in states):
-        return "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED"
-    return "FAIL_SECOND_COPY_NOT_VERIFIED"
+    ok_states = {"VERIFIED", "PENDING"} | ({"HOLD_DRILL_NOT_CONFIGURED"} if drill else set())
+    if not all(s in ok_states for s in states):
+        return "FAIL_SECOND_COPY_NOT_VERIFIED"
+    if "PENDING" in states:
+        # Not a pass: the copy run is still going and alerts by itself if it fails.
+        return "PENDING_SECOND_COPY_IN_PROGRESS"
+    return "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED"
 
 
 def calendar_digest_at(fetch, sha, cache):
@@ -388,6 +463,7 @@ def assess(record, now, *, fetch=github_get):
                                    f"?event=workflow_dispatch&created=%3E%3D{since}",
                             "workflow_runs")
     verified, rejected, cal_cache = [], [], {}
+    copy_runs = False          # listed lazily, once, only if a first copy verifies
     for run in runs:
         run_id = run.get("id") if isinstance(run, dict) else None
         if type(run_id) is not int or run.get("status") != "completed":
@@ -417,7 +493,15 @@ def assess(record, now, *, fetch=github_get):
             if ok:
                 # Second copy is custody, judged separately: it never changes
                 # first-copy coverage, and first-copy success never implies it.
-                entry.update(second_copy_state(fetch, arts, record, run_id, ident, zip_bytes))
+                if copy_runs is False:
+                    try:
+                        listed, more_copy = paged(
+                            fetch, f"actions/workflows/{DRIVE_COPY_WORKFLOW}/runs"
+                                   f"?event=workflow_dispatch&created=%3E%3D{since}", "workflow_runs")
+                        copy_runs = None if more_copy else listed
+                    except (urllib.error.HTTPError, OSError, ValueError):
+                        copy_runs = None
+                entry.update(second_copy_state(fetch, copy_runs, record, run_id, ident, art, zip_bytes))
             (verified if ok else rejected).append(entry)
     complete_chains = sorted({v["replica"] for v in verified
                               if v["complete_window"] and v["replica"] in CHAINS})
@@ -535,6 +619,9 @@ CUSTODY_MEANING = {
         "At least one verified original has NO verified Drive second copy, so these originals "
         "are held in one place only. The first copy itself is not affected.",
     "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED": "Drill: the Drive relay is not configured yet.",
+    "PENDING_SECOND_COPY_IN_PROGRESS":
+        "The separate Drive-copy run is still going. It is not verified yet; that run opens a "
+        "tagged CUSTODY issue by itself if it ends without a verified copy.",
     "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS": "No verified originals, so no second copy to check.",
 }
 
@@ -611,12 +698,24 @@ def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, re
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=["watchdog", "backstop", "alert-body", "alert-title"])
+    ap.add_argument("command", choices=["watchdog", "backstop", "alert-body", "alert-title",
+                                        "fetch-first-copy"])
+    ap.add_argument("--replica", default="")
+    ap.add_argument("--run-id", default="")
+    ap.add_argument("--attempt", default="")
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--session-id", default="")
     ap.add_argument("--drill-anchor", default="")
     ap.add_argument("--calendar", type=Path, default=cal.DEFAULT_CALENDAR)
     ap.add_argument("--report", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.command == "fetch-first-copy":
+        meta = fetch_first_copy(github_get, args.session_id, args.replica, args.run_id,
+                                args.attempt, args.out)
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(meta, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(meta, sort_keys=True))
+        return 0   # the copy step decides what a missing first copy means
     if args.command == "alert-title":
         try:
             report = json.loads(args.report.read_text(encoding="utf-8"))

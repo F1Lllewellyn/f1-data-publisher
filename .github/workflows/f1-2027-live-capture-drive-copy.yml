@@ -1,0 +1,116 @@
+name: F1 2027 Live Capture Drive Copy
+
+# Started by each capture run once its GitHub artifact (the first copy) is
+# kept. Copies that exact artifact, digest-checked, to the owner's Drive
+# through the Apps Script relay and verifies every part by read-back SHA-256.
+# A run that ends without a verified copy opens a tagged CUSTODY issue; the
+# first copy is never touched. The relay URL and secret are never printed.
+run-name: F1 2027 drive copy ${{ inputs.session_id }} ${{ inputs.replica }} ${{ inputs.capture_run_id }}-${{ inputs.capture_attempt }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        required: true
+        type: string
+      replica:
+        required: true
+        type: string
+      capture_run_id:
+        required: true
+        type: string
+      capture_attempt:
+        required: true
+        type: string
+      drill_anchor:
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: f1-2027-drive-copy-${{ inputs.capture_run_id }}-${{ inputs.capture_attempt }}-${{ inputs.replica }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SESSION_ID: ${{ inputs.session_id }}
+      REPLICA: ${{ inputs.replica }}
+      CAPTURE_RUN_ID: ${{ inputs.capture_run_id }}
+      CAPTURE_ATTEMPT: ${{ inputs.capture_attempt }}
+      DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Fetch the first copy (the capture run's exact artifact, digest checked)
+        run: |
+          python scripts/live_capture/f1_2027_capture_watchdog_v1.py fetch-first-copy \
+            --session-id "$SESSION_ID" --replica "$REPLICA" \
+            --run-id "$CAPTURE_RUN_ID" --attempt "$CAPTURE_ATTEMPT" \
+            --out _runtime/first_copy/artifact.zip --report _runtime/first_copy/meta.json
+      - name: Second copy to Drive through the Apps Script relay (read-back SHA-256 verified)
+        if: always()
+        env:
+          GDRIVE_RELAY_URL: ${{ secrets.GDRIVE_RELAY_URL }}
+          GDRIVE_RELAY_SECRET: ${{ secrets.GDRIVE_RELAY_SECRET }}
+        run: |
+          python scripts/live_capture/f1_2027_drive_relay_v1.py \
+            --first-copy-zip _runtime/first_copy/artifact.zip \
+            --first-copy-meta _runtime/first_copy/meta.json \
+            --session-id "$SESSION_ID" --replica "$REPLICA" \
+            --run-id "$CAPTURE_RUN_ID" --attempt "$CAPTURE_ATTEMPT" \
+            --drill-anchor "$DRILL_ANCHOR" --budget-seconds 2700 \
+            --report _runtime/f1_2027_drive_copy/report.json
+      - name: Keep the Drive copy report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1-2027-drive-copy-${{ inputs.session_id }}-${{ inputs.replica }}-${{ inputs.capture_run_id }}-${{ inputs.capture_attempt }}
+          path: _runtime/f1_2027_drive_copy/**
+          if-no-files-found: warn
+          retention-days: 90
+
+  alert:
+    # Terminal custody alert: runs when the copy job fails, is cancelled or
+    # times out. Bot-started runs do not email their own failures; the
+    # mention is the approved route (A5-R), and its delivery is still being proven.
+    needs: copy
+    if: ${{ always() && needs.copy.result != 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SESSION_ID: ${{ inputs.session_id }}
+      REPLICA: ${{ inputs.replica }}
+      CAPTURE_RUN_ID: ${{ inputs.capture_run_id }}
+      CAPTURE_ATTEMPT: ${{ inputs.capture_attempt }}
+      DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+      COPY_RESULT: ${{ needs.copy.result }}
+      ALERT_MENTION: '@F1Lllewellyn'
+    steps:
+      - name: Open a tagged custody issue
+        run: |
+          set -euo pipefail
+          TITLE="[F1-2027-CAPTURE-CUSTODY] $SESSION_ID"
+          if gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$TITLE"; then
+            echo "issue already open"; exit 0
+          fi
+          KIND="LIVE session"
+          if [ -n "$DRILL_ANCHOR" ]; then KIND="DRILL (synthetic, no provider data)"; fi
+          printf '%s capture alert, please look.\n\nSession `%s`: %s.\n\nThe Drive second copy for replica `%s` of capture run %s/%s/actions/runs/%s attempt %s is NOT verified (copy job result: `%s`). The first copy (GitHub artifact) is not affected.\n\nDrive copy run: %s/%s/actions/runs/%s (report artifact `f1-2027-drive-copy-%s-%s-%s-%s`).\n' \
+            "$ALERT_MENTION" "$SESSION_ID" "$KIND" "$REPLICA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$CAPTURE_RUN_ID" "$CAPTURE_ATTEMPT" "$COPY_RESULT" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SESSION_ID" "$REPLICA" "$CAPTURE_RUN_ID" "$CAPTURE_ATTEMPT" > _custody_body.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -F body=@_custody_body.md

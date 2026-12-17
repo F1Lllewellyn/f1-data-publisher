@@ -262,14 +262,17 @@ class DriveRelayTests(unittest.TestCase):
         self.assertNotIn("SECRETDEPLOY", text)
         self.assertNotIn(SECRET, text)
 
-    def test_workflow_runs_copy_after_artifact_with_budget_and_scoped_secrets(self):
-        body = (WORKFLOWS / "f1-2027-live-capture.yml").read_text()
-        self.assertLess(body.index("Retain original bytes and custody manifest"),
-                        body.index("Second copy to Drive"))
+    def test_copy_runs_in_its_own_workflow_with_budget_and_scoped_secrets(self):
+        cap = (WORKFLOWS / "f1-2027-live-capture.yml").read_text()
+        self.assertLess(cap.index("Retain original bytes and custody manifest"),
+                        cap.index("Start the Drive second copy"))
+        self.assertNotIn("secrets.GDRIVE", cap)
+        self.assertIn("timeout-minutes: 290", cap)
+        body = (WORKFLOWS / "f1-2027-live-capture-drive-copy.yml").read_text()
         self.assertEqual(body.count("secrets.GDRIVE_RELAY_URL"), 1)
         self.assertEqual(body.count("secrets.GDRIVE_RELAY_SECRET"), 1)
         self.assertIn("--budget-seconds 2700", body)
-        self.assertIn("timeout-minutes: 340", body)
+        self.assertIn("fetch-first-copy", body)
         self.assertNotIn("GDRIVE_CLIENT", body)
         self.assertNotIn("REFRESH_TOKEN", body)
 
