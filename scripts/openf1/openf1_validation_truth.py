@@ -15,6 +15,7 @@ Exit 0 after writing; exit 1 only if the record cannot be written.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -23,11 +24,19 @@ from pathlib import Path
 
 def build(output_dir, report_outcome, validate_outcome, env=None):
     env = os.environ if env is None else env
-    run_truth = None
+    run_truth, run_truth_sha256 = None, None
     try:
-        run_truth = json.loads((Path(output_dir) / "manifests" / "run_truth.json").read_text(encoding="utf-8"))
+        raw = (Path(output_dir) / "manifests" / "run_truth.json").read_bytes()
+        run_truth_sha256 = hashlib.sha256(raw).hexdigest()
+        run_truth = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError):
         pass
+    # Bind what was validated to this run, attempt and commit. On a re-run of
+    # failed jobs GitHub increments the attempt; the extraction record may come
+    # from an earlier attempt of the same run, which is recorded, not hidden.
+    rt = run_truth or {}
+    same_run = rt.get("github_run_id") is not None and rt.get("github_run_id") == env.get("GITHUB_RUN_ID")
+    same_sha = rt.get("github_sha") is not None and rt.get("github_sha") == env.get("GITHUB_SHA")
     executed = validate_outcome in {"success", "failure"}
     return {
         "validation_executed": executed,
@@ -38,6 +47,12 @@ def build(output_dir, report_outcome, validate_outcome, env=None):
         "validated_coverage_verdict": (run_truth or {}).get("coverage_verdict"),
         "validated_inventory_sha256": (run_truth or {}).get("inventory_sha256"),
         "run_truth_found": run_truth is not None,
+        "run_truth_sha256": run_truth_sha256,
+        "validated_extraction_run_id": rt.get("github_run_id"),
+        "validated_extraction_attempt": rt.get("github_run_attempt"),
+        "validated_extraction_sha": rt.get("github_sha"),
+        "binding": ("SAME_RUN_SAME_COMMIT" if same_run and same_sha else
+                    "MISMATCH" if run_truth is not None else "NO_RUN_TRUTH"),
         "github_run_id": env.get("GITHUB_RUN_ID"),
         "github_run_attempt": env.get("GITHUB_RUN_ATTEMPT"),
         "github_sha": env.get("GITHUB_SHA"),
@@ -57,7 +72,9 @@ def main(argv=None):
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     line = (f"VALIDATION_TRUTH: executed={record['validation_executed']} result={record['validation_result']} "
             f"passed={record['validation_passed']} run_outcome={record['validated_run_outcome']} "
-            f"coverage_verdict={record['validated_coverage_verdict']}")
+            f"coverage_verdict={record['validated_coverage_verdict']} binding={record['binding']} "
+            f"run={record['github_run_id']} attempt={record['github_run_attempt']} "
+            f"extraction_attempt={record['validated_extraction_attempt']}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:

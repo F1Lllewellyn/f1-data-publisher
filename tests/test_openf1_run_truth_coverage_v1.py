@@ -158,11 +158,27 @@ class ListingAndCandidateBoundsTests(unittest.TestCase):
             self.assertTrue((raw / FEW[0]).read_bytes().startswith(b"NEW"))
 
 
-def write_parquet(path, nrows=3):
+def write_parquet(path, nrows=5, session_key=None, driver_number=None, columns=None):
+    """Write an OpenF1-shaped cell. Keys default to those in the cell's own path."""
+    import re
+
     import pyarrow as pa
     import pyarrow.parquet as pq
+    m = re.search(r"(car_data|location)/session_key=(\d+)/driver_number=(\d+)/", path.as_posix())
+    ep, sk, dn = m.group(1), int(m.group(2)), int(m.group(3))
+    sk = sk if session_key is None else session_key
+    dn = dn if driver_number is None else driver_number
+    data = {"date": [f"2027-03-08T05:00:{i:02d}+00:00" for i in range(nrows)],
+            "session_key": [sk] * nrows, "meeting_key": [1] * nrows, "driver_number": [dn] * nrows}
+    if ep == "car_data":
+        data.update(speed=[300] * nrows, rpm=[11000] * nrows, throttle=[100] * nrows, brake=[0] * nrows,
+                    n_gear=[8] * nrows, drs=[0] * nrows)
+    else:
+        data.update(x=[1] * nrows, y=[2] * nrows, z=[3] * nrows)
+    if columns is not None:
+        data = {k: v for k, v in data.items() if k in columns} or {"x": list(range(nrows))}
     path.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(pa.table({"x": list(range(nrows))}), path)
+    pq.write_table(pa.table(data), path)
 
 
 def write_run(out, restore_report, extraction, manifest_rows, cells, roster=None, selected=(9000,)):
@@ -203,7 +219,7 @@ def rows_for(dns, status="ok", rows=5, sk=9000):
     for ep in ("car_data", "location"):
         for dn in dns:
             out.append({"endpoint": ep, "session_key": sk, "driver_number": dn, "rows": rows,
-                        "status": status, "file_path": ""})
+                        "status": status, "file_path": f"raw/{cell(ep, sk, dn)}" if rows else ""})
     return out
 
 
@@ -317,7 +333,7 @@ class IndependentInventoryTests(unittest.TestCase):
         rows = rows_for([1]) + [{"endpoint": "car_data", "session_key": 9000, "driver_number": 2, "rows": 0,
                                  "status": "skipped_existing", "file_path": ""},
                                 {"endpoint": "location", "session_key": 9000, "driver_number": 2, "rows": 5,
-                                 "status": "ok", "file_path": ""}]
+                                 "status": "ok", "file_path": f"raw/{cell('location', 9000, 2)}"}]
         with tempfile.TemporaryDirectory() as td:
             write_run(td, CUM, COMPLETE, rows, ALL_CELLS[:1] + [cell("location", 9000, 1), cell("location", 9000, 2)])
             code, data, _ = self.run_truth(td)
@@ -352,9 +368,10 @@ class IndependentInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             write_run(td, CUM, COMPLETE, rows, ALL_CELLS)
             code, data, _ = self.run_truth(td)
-            self.assertEqual(data["present_cells"], 4)
+            self.assertEqual(data["present_cells"], 2)  # a duplicated cell is not proven, never counted twice
             self.assertEqual(data["duplicate_rows"], 2)
-            self.assertEqual(data["coverage_status"], "INVENTORY_INCONSISTENT")
+            self.assertEqual(data["missing_reasons"], {"missing:duplicate_manifest_rows": 2})
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCOMPLETE")
             self.assertEqual(code, 1)
 
     def test_out_of_universe_rows_are_inconsistent(self):
@@ -374,7 +391,7 @@ class IndependentInventoryTests(unittest.TestCase):
             bad.parent.mkdir(parents=True, exist_ok=True)
             bad.write_bytes(b"PAR1 not really parquet")
             code, data, _ = self.run_truth(td)
-            self.assertEqual(data["missing_reasons"], {"missing:unreadable_or_empty_file": 1})
+            self.assertEqual(data["missing_reasons"], {"missing:unreadable": 1})
             self.assertEqual(code, 1)
 
     def test_content_conflicts_hold_the_verdict(self):
@@ -402,6 +419,67 @@ class IndependentInventoryTests(unittest.TestCase):
             self.assertEqual(data["coverage_status"], "INVENTORY_EMPTY")
             self.assertEqual(data["coverage_verdict"], "HOLD")
             self.assertEqual(code, 0)
+
+
+class CellContentIdentityTests(unittest.TestCase):
+    """Codex delta review 2026-12-17 02:27 Toronto, finding B1-R: a nonempty file is not coverage."""
+
+    run_truth = RunTruthHonestyTests.run_truth
+
+    def one_bad(self, mutate_rows=None, write_bad=None):
+        rows = rows_for([1, 2])
+        if mutate_rows:
+            mutate_rows(rows)
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows, ALL_CELLS)
+            if write_bad:
+                write_bad(Path(td) / "raw" / ALL_CELLS[0])
+            code, data, _ = self.run_truth(td)
+        return code, data
+
+    def assert_rejected(self, code, data, reason):
+        self.assertEqual(data["missing_reasons"], {reason: 1})
+        self.assertEqual(data["present_cells"], 3)
+        self.assertEqual(data["coverage_verdict"], "HOLD")
+        self.assertEqual(code, 1)
+
+    def test_correct_data_is_verified(self):
+        code, data = self.one_bad()
+        self.assertEqual((code, data["coverage_status"], data["coverage_verdict"]), (0, "INVENTORY_COMPLETE", "VERIFIED"))
+
+    def test_unrelated_nonempty_parquet_is_rejected(self):
+        # The exact fixture Codex flagged: {"x": range(3)} under a valid cell path.
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, nrows=3, columns={"x"})),
+                             "missing:schema_missing_columns")
+
+    def test_wrong_row_count_is_rejected(self):
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, nrows=4)), "missing:row_count_mismatch")
+
+    def test_wrong_session_in_content_is_rejected(self):
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, session_key=1234)),
+                             "missing:identity_mismatch")
+
+    def test_wrong_driver_in_content_is_rejected(self):
+        self.assert_rejected(*self.one_bad(write_bad=lambda p: write_parquet(p, driver_number=99)),
+                             "missing:identity_mismatch")
+
+    def test_file_without_manifest_row_is_rejected(self):
+        self.assert_rejected(*self.one_bad(mutate_rows=lambda r: r.pop(0)), "missing:file_without_manifest_row")
+
+    def test_manifest_path_mismatch_is_rejected(self):
+        def mutate(r):
+            r[0]["file_path"] = "raw/car_data/session_key=9000/driver_number=2/chunk_0000.parquet"
+        self.assert_rejected(*self.one_bad(mutate_rows=mutate), "missing:manifest_path_mismatch")
+
+    def test_failed_status_with_file_is_rejected(self):
+        def mutate(r):
+            r[0]["status"] = "failed: {'status_code': 500}"
+        code, data = self.one_bad(mutate_rows=mutate)
+        self.assertEqual(data["missing_reasons"], {"missing:status_failed": 1})
+
+    def test_skipped_existing_with_verified_file_counts(self):
+        code, data = self.one_bad(mutate_rows=lambda r: r[0].update(status="skipped_existing"))
+        self.assertEqual((code, data["coverage_verdict"]), (0, "VERIFIED"))
 
 
 class ValidationTruthTests(unittest.TestCase):
@@ -432,6 +510,23 @@ class ValidationTruthTests(unittest.TestCase):
                     self.assertEqual(rec["validation_passed"], passed)
                     self.assertEqual(rec["validated_run_outcome"], "COMPLETE")
                     self.assertTrue(rec["run_truth_found"])
+                    self.assertEqual(len(rec["run_truth_sha256"]), 64)
+
+    def test_validation_record_is_bound_to_run_attempt_and_commit(self):
+        vt = importlib.import_module("openf1_validation_truth")
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS)
+            with patch.dict(os.environ, {"GITHUB_RUN_ID": "77", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "abc"}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                truth.main(["--output-dir", td])
+            env = {"GITHUB_RUN_ID": "77", "GITHUB_RUN_ATTEMPT": "2", "GITHUB_SHA": "abc"}
+            rec = vt.build(td, "success", "success", env)
+            self.assertEqual(rec["binding"], "SAME_RUN_SAME_COMMIT")
+            self.assertEqual((rec["validated_extraction_attempt"], rec["github_run_attempt"]), ("1", "2"))
+            rec = vt.build(td, "success", "success", dict(env, GITHUB_SHA="def"))
+            self.assertEqual(rec["binding"], "MISMATCH")
+            rec = vt.build(td + "/nowhere", "skipped", "skipped", env)
+            self.assertEqual((rec["binding"], rec["validation_executed"]), ("NO_RUN_TRUTH", False))
 
 
 class BoundedLineageSemanticsTests(unittest.TestCase):

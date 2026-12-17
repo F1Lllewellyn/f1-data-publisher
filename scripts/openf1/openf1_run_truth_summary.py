@@ -47,6 +47,14 @@ CELL_ENDPOINTS = {"car_data", "location"}
 # Statuses that mean the provider freshly answered for this cell. A zero-row
 # answer with one of these is provider-confirmed empty; skipped_existing is not.
 PROVIDER_EMPTY_STATUSES = {"ok", "not_found"}
+# Statuses under which a cell file on disk can count: fetched now, or reused
+# from a restored checkpoint (the extractor reads the file to record its rows).
+PRESENT_STATUSES = {"ok", "skipped_existing"}
+# Columns every OpenF1 row of that endpoint carries; identity keys are checked row by row.
+REQUIRED_COLUMNS = {
+    "car_data": {"date", "session_key", "driver_number", "speed", "rpm", "throttle", "brake", "n_gear"},
+    "location": {"date", "session_key", "driver_number", "x", "y", "z"},
+}
 CONTRADICTING_COVERAGE = {"INVENTORY_INCOMPLETE", "INVENTORY_INCONSISTENT"}
 # Extraction statuses whose step exits 0, so the current workflow predicate lets
 # the downstream validation job run (unless run truth exits 1 on a contradiction).
@@ -86,13 +94,58 @@ def _read_csv(path):
         return None
 
 
-def _parquet_rows(path):
-    """Row count from the parquet footer; None if the file cannot be read as parquet."""
+def verify_cell_content(path, endpoint, session_key, driver_number):
+    """Read a raw cell back and check it is the data it claims to be.
+
+    Returns (row_count, problem). problem is None only if the file reads as
+    parquet, has the endpoint's required columns, has rows, and every row's
+    session_key and driver_number equal the cell's own keys (OpenF1 embeds
+    both in car_data and location rows, so identity is checked from content,
+    not from the file name).
+    """
     import pyarrow.parquet as pq  # ImportError is handled by the caller
     try:
-        return pq.ParquetFile(path).metadata.num_rows
-    except Exception:  # noqa: BLE001 - any unreadable file is simply not present
-        return None
+        pf = pq.ParquetFile(path)
+        names = set(pf.schema_arrow.names)
+    except Exception:  # noqa: BLE001 - unreadable is simply not verified
+        return None, "unreadable"
+    if not REQUIRED_COLUMNS[endpoint] <= names:
+        return pf.metadata.num_rows, "schema_missing_columns"
+    rows = pf.metadata.num_rows
+    if not rows:
+        return 0, "empty_file"
+    try:
+        table = pf.read(columns=["session_key", "driver_number"])
+        sks = set(table.column("session_key").to_pylist())
+        dns = set(table.column("driver_number").to_pylist())
+    except Exception:  # noqa: BLE001
+        return rows, "unreadable"
+    def same(values, want):
+        return len(values) == 1 and _key_int(next(iter(values))) == want
+    if not same(sks, session_key) or not same(dns, driver_number):
+        return rows, "identity_mismatch"
+    return rows, None
+
+
+def _present_state(path, rel, key, rows):
+    """A file on disk is present only with one consistent manifest row and verified content."""
+    ep, sk, dn = key
+    if not rows:
+        return "missing:file_without_manifest_row"
+    if len(rows) > 1:
+        return "missing:duplicate_manifest_rows"
+    row = rows[0]
+    status = str(row.get("status", "")).strip()
+    if status not in PRESENT_STATUSES:
+        return "missing:status_" + (status.split(":", 1)[0] or "blank").replace(" ", "_")
+    if str(row.get("file_path", "")).strip().replace("\\", "/") != f"raw/{rel}":
+        return "missing:manifest_path_mismatch"
+    read_rows, problem = verify_cell_content(path, ep, sk, dn)
+    if problem:
+        return "missing:" + problem
+    if _key_int(row.get("rows")) != read_rows:
+        return "missing:row_count_mismatch"
+    return "present"
 
 
 def _unknown(reason):
@@ -111,8 +164,10 @@ def inventory_coverage(output_dir):
     x CELL_ENDPOINTS. The extraction manifest is only evidence about each cell,
     never the definition of what was expected.
 
-    A cell counts as present only if its parquet file reads with a nonzero row
-    count. It counts as provider-empty only if exactly one manifest row reports
+    A cell counts as present only if exactly one manifest row with status ok or
+    skipped_existing names its exact path, and the file reads back as parquet
+    with the endpoint's required columns, a row count equal to the manifest's,
+    and every row's session_key and driver_number equal to the cell's keys. It counts as provider-empty only if exactly one manifest row reports
     rows=0 with a status in PROVIDER_EMPTY_STATUSES (a fresh provider answer);
     skipped_existing, failed or absent rows are missing. A selected session with
     no roster is held, whether discovery failed or returned nobody, because an
@@ -187,11 +242,7 @@ def inventory_coverage(output_dir):
         state = None
         path = out / "raw" / rel
         if path.exists():
-            n = _parquet_rows(path)
-            if n:
-                state = "present"
-            else:
-                state = "missing:unreadable_or_empty_file"
+            state = _present_state(path, rel, key, rows)
         elif (len(rows) == 1 and str(rows[0].get("rows", "")).strip() in {"0", "0.0"}
               and str(rows[0].get("status", "")).strip() in PROVIDER_EMPTY_STATUSES):
             state = "provider_empty"
