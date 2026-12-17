@@ -1,0 +1,492 @@
+{
+  "gates": {
+    "post_fp3": {
+      "final_layers": [
+        "team_pace",
+        "pu_reliability"
+      ],
+      "final_mean_primary": 0.3259552379220779,
+      "n_events": 7,
+      "steps": [
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.030939133376623358,
+              -0.008366251168831242
+            ],
+            "mean": -0.0195567524675325,
+            "n_events": 7,
+            "upper95_one_sided": -0.008366251168831242
+          },
+          "candidate_mean_primary": 0.32822045915584414,
+          "current_mean_primary": 0.34777721162337666,
+          "gammas_last_event": {
+            "team_pace": 0.593733
+          },
+          "kept": true,
+          "layer": "team_pace",
+          "per_event_delta": {
+            "1": -0.0022345386363637476,
+            "3": -8.517000000018982e-05,
+            "6": 0.0036096418181817413,
+            "7": -0.025609259090909053,
+            "8": -0.03649140863636369,
+            "10": -0.04550496636363627,
+            "11": -0.030581566363636292
+          },
+          "tested_against": []
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.004300086103896095,
+              -0.00022903363636358635
+            ],
+            "mean": -0.0022652212337662286,
+            "n_events": 7,
+            "upper95_one_sided": -0.00022903363636358635
+          },
+          "candidate_mean_primary": 0.3259552379220779,
+          "current_mean_primary": 0.32822045915584414,
+          "gammas_last_event": {
+            "team_pace": 0.593733
+          },
+          "kept": true,
+          "layer": "pu_reliability",
+          "per_event_delta": {
+            "1": -0.00021813454545460687,
+            "3": -0.006081329090909027,
+            "6": 0.0031233836363637746,
+            "7": -0.0009754695454546325,
+            "8": -0.007031076363636313,
+            "10": -0.002874600000000005,
+            "11": -0.0017993227272727896
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.0011056683116882746,
+              0.0024646104545454745
+            ],
+            "mean": 0.0006537255844156051,
+            "n_events": 7,
+            "upper95_one_sided": 0.0024646104545454745
+          },
+          "candidate_mean_primary": 0.3266089635064935,
+          "current_mean_primary": 0.3259552379220779,
+          "gammas_last_event": {
+            "team_pace": 0.603454,
+            "teammate_gap": 0.321385
+          },
+          "kept": false,
+          "layer": "teammate_gap",
+          "per_event_delta": {
+            "1": 0.003439686818181853,
+            "3": 0.00025256727272726653,
+            "6": -0.0019125581818182913,
+            "7": 0.00048475590909102806,
+            "8": 0.0004240618181818867,
+            "10": 0.005624195909090912,
+            "11": -0.00373663045454542
+          },
+          "tested_against": [
+            "team_pace",
+            "pu_reliability"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              0.00016894512987013024,
+              0.0036887827272728308
+            ],
+            "mean": 0.0018710098051948581,
+            "n_events": 7,
+            "upper95_one_sided": 0.0036887827272728308
+          },
+          "candidate_mean_primary": 0.32782624772727276,
+          "current_mean_primary": 0.3259552379220779,
+          "gammas_last_event": {
+            "team_pace": 0.594458,
+            "track_affinity": -0.083632
+          },
+          "kept": false,
+          "layer": "track_affinity",
+          "per_event_delta": {
+            "1": 0.003568686363636553,
+            "3": -0.0003980413636363589,
+            "6": -0.0008071900000001242,
+            "7": 0.006974029545454563,
+            "8": 0.004269715909090976,
+            "10": 0.0008315822727274491,
+            "11": -0.001341714090909052
+          },
+          "tested_against": [
+            "team_pace",
+            "pu_reliability"
+          ]
+        }
+      ]
+    },
+    "post_qualifying": {
+      "final_layers": [
+        "team_pace"
+      ],
+      "final_mean_primary": 0.2623931938429752,
+      "n_events": 11,
+      "steps": [
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.016180987148760356,
+              -0.003935020578512396
+            ],
+            "mean": -0.010190241570247937,
+            "n_events": 11,
+            "upper95_one_sided": -0.003935020578512396
+          },
+          "candidate_mean_primary": 0.2623931938429752,
+          "current_mean_primary": 0.27258343541322316,
+          "gammas_last_event": {
+            "team_pace": 0.420507
+          },
+          "kept": true,
+          "layer": "team_pace",
+          "per_event_delta": {
+            "1": 0.00338241863636346,
+            "2": -0.01273244727272732,
+            "3": -0.006394087272727167,
+            "4": -0.007514289090908927,
+            "5": -0.009504381363636238,
+            "6": 0.015479776818181745,
+            "7": -0.001970459090909149,
+            "8": -0.020972707272727292,
+            "9": -0.02792382181818187,
+            "10": -0.022834813636363527,
+            "11": -0.02110784590909101
+          },
+          "tested_against": []
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.006205746074380166,
+              0.0002545582644628109
+            ],
+            "mean": -0.002989802768595042,
+            "n_events": 11,
+            "upper95_one_sided": 0.0002545582644628109
+          },
+          "candidate_mean_primary": 0.2594033910743802,
+          "current_mean_primary": 0.2623931938429752,
+          "gammas_last_event": {
+            "team_pace": 0.420507
+          },
+          "kept": false,
+          "layer": "pu_reliability",
+          "per_event_delta": {
+            "1": -0.004526363636363606,
+            "2": -0.002576611818181751,
+            "3": -0.015642972727272747,
+            "4": -0.008935365909091025,
+            "5": 0.007781011818181804,
+            "6": 0.0013407672727273612,
+            "7": 0.0007876568181818255,
+            "8": -0.008978754545454604,
+            "9": 0.0063764086363636285,
+            "10": -0.004180492272727293,
+            "11": -0.004333114090909057
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              0.0008998833471074744,
+              0.002663571198347145
+            ],
+            "mean": 0.0017621300826446292,
+            "n_events": 11,
+            "upper95_one_sided": 0.002663571198347145
+          },
+          "candidate_mean_primary": 0.26415532392561986,
+          "current_mean_primary": 0.2623931938429752,
+          "gammas_last_event": {
+            "team_pace": 0.42259,
+            "teammate_gap": 0.076943
+          },
+          "kept": false,
+          "layer": "teammate_gap",
+          "per_event_delta": {
+            "1": -0.0010560763636362491,
+            "2": 0.0021534009090908857,
+            "3": 0.0006457786363633922,
+            "4": 0.002732560909090964,
+            "5": 0.0002028790909089362,
+            "6": 0.0015338195454546732,
+            "7": 0.004488611818181942,
+            "8": 0.0025563799999999415,
+            "9": 0.004982522727272842,
+            "10": 0.0010740509090909067,
+            "11": 6.950272727268558e-05
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.0005371126446281374,
+              0.0012286040082645146
+            ],
+            "mean": 0.00040808499999998984,
+            "n_events": 11,
+            "upper95_one_sided": 0.0012286040082645146
+          },
+          "candidate_mean_primary": 0.2628012788429752,
+          "current_mean_primary": 0.2623931938429752,
+          "gammas_last_event": {
+            "team_pace": 0.413877,
+            "track_affinity": 0.331698
+          },
+          "kept": false,
+          "layer": "track_affinity",
+          "per_event_delta": {
+            "1": -0.0042094245454545876,
+            "2": 0.0019056818181818758,
+            "3": -0.0010834250000000545,
+            "4": 0.0004230699999998033,
+            "5": -0.0006666686363638319,
+            "6": 0.0010608109090911033,
+            "7": 0.0018641527272728609,
+            "8": 0.0003014236363636513,
+            "9": 0.0013209427272726226,
+            "10": 0.000879183181818205,
+            "11": 0.00269318818181824
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        }
+      ]
+    },
+    "pre_weekend": {
+      "final_layers": [
+        "team_pace"
+      ],
+      "final_mean_primary": 0.30295410185950417,
+      "n_events": 11,
+      "steps": [
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.05218962367768585,
+              -0.024540067727272682
+            ],
+            "mean": -0.03862278772727267,
+            "n_events": 11,
+            "upper95_one_sided": -0.024540067727272682
+          },
+          "candidate_mean_primary": 0.30295410185950417,
+          "current_mean_primary": 0.3415768895867768,
+          "gammas_last_event": {
+            "team_pace": 0.732532
+          },
+          "kept": true,
+          "layer": "team_pace",
+          "per_event_delta": {
+            "1": -0.0012621318181817442,
+            "2": -0.0008536672727271211,
+            "3": -0.05131758499999994,
+            "4": -0.010381012272727197,
+            "5": -0.04299808181818171,
+            "6": -0.0015195077272727175,
+            "7": -0.07024049454545456,
+            "8": -0.07541782863636334,
+            "9": -0.0509005195454546,
+            "10": -0.062174005454545433,
+            "11": -0.05778583090909095
+          },
+          "tested_against": []
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              -0.003857667892561978,
+              0.000913773884297561
+            ],
+            "mean": -0.001452982520661137,
+            "n_events": 11,
+            "upper95_one_sided": 0.000913773884297561
+          },
+          "candidate_mean_primary": 0.30150111933884305,
+          "current_mean_primary": 0.30295410185950417,
+          "gammas_last_event": {
+            "team_pace": 0.732532
+          },
+          "kept": false,
+          "layer": "pu_reliability",
+          "per_event_delta": {
+            "1": -0.0009677540909090454,
+            "2": -0.008716143636363582,
+            "3": -0.005471953636363658,
+            "4": -0.007252886818181814,
+            "5": 0.005539329545454441,
+            "6": 0.0036136900000000027,
+            "7": 0.0012917659090909694,
+            "8": -0.006462785000000026,
+            "9": 0.005003855909090971,
+            "10": 0.00031179363636379964,
+            "11": -0.002871719545454565
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              0.0002148032231404009,
+              0.002729098925619834
+            ],
+            "mean": 0.0015040771900826392,
+            "n_events": 11,
+            "upper95_one_sided": 0.002729098925619834
+          },
+          "candidate_mean_primary": 0.3044581790495868,
+          "current_mean_primary": 0.30295410185950417,
+          "gammas_last_event": {
+            "team_pace": 0.736626,
+            "teammate_gap": 0.24366
+          },
+          "kept": false,
+          "layer": "teammate_gap",
+          "per_event_delta": {
+            "1": 0.0032292927272726257,
+            "2": 0.0011719981818181235,
+            "3": 0.00042362000000001343,
+            "4": 0.003753958636363741,
+            "5": -0.002958300000000136,
+            "6": 7.61677272728134e-05,
+            "7": 0.003195348181818214,
+            "8": 0.0001058681818182361,
+            "9": 0.004192849090909001,
+            "10": 0.005462750000000072,
+            "11": -0.0021087036363636735
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        },
+        {
+          "bootstrap": {
+            "ci90": [
+              0.0007907006198346914,
+              0.0034490812396693704
+            ],
+            "mean": 0.002129420867768552,
+            "n_events": 11,
+            "upper95_one_sided": 0.0034490812396693704
+          },
+          "candidate_mean_primary": 0.30508352272727274,
+          "current_mean_primary": 0.30295410185950417,
+          "gammas_last_event": {
+            "team_pace": 0.72441,
+            "track_affinity": 0.575197
+          },
+          "kept": false,
+          "layer": "track_affinity",
+          "per_event_delta": {
+            "1": 0.003028411363636352,
+            "2": 0.002387859545454618,
+            "3": 0.00387569818181821,
+            "4": 0.0003470286363634889,
+            "5": -0.003520392727272781,
+            "6": -6.037590909108159e-05,
+            "7": 0.007470041818181672,
+            "8": 0.003963322727272511,
+            "9": 0.0004497240909091538,
+            "10": 0.002368749090909228,
+            "11": 0.0031135627272727007
+          },
+          "tested_against": [
+            "team_pace"
+          ]
+        }
+      ]
+    }
+  },
+  "meta": {
+    "availability_assumptions": {
+      "grid": "official starting grid in the result, assumed known at race start - 30 min",
+      "outcome": "finisher = numeric rank AND status Finished/Lapped/+N Lap(s); hits use rank among finishers (DR-2026-12-17-013)",
+      "practice": "OpenF1 laps fetched 2026-12-17, used only for sessions ended before the gate",
+      "qualifying": "assumed available 2 h after qualifying start (heuristic, no receipt)",
+      "race_result": "assumed available 24 h after race start (heuristic, no receipt)",
+      "roster": "entrants of the official race result (not a roster frozen at the gate)",
+      "sealed": "2026 rounds 12-23 never enter any fit, prior or feature history (DR-2026-12-17-011); diagnostic disabled (HOLD)"
+    },
+    "baseline_model": "Baseline_2027_Grid_v1",
+    "code_commit": "09421ba333634432853936117490d22d3760b168",
+    "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+    "generated_utc": "2026-12-17T12:50:29Z",
+    "layer_order": [
+      "team_pace",
+      "pu_reliability",
+      "teammate_gap",
+      "track_affinity"
+    ],
+    "model": "Challenger_2027_v1",
+    "n_sims": 10000,
+    "practice_files_sha256": {
+      "openf1_practice_2026.json": "b90154dc8d8c2f858e1ad0eb3158db05ea5331ca01df0493074e3d3a4d27370f"
+    },
+    "practice_manifest_sha256": "d056ea3f6441cf83c2635baf26ffa839916f040ce281d05180d0c8128fb7249e",
+    "preregistration": "scripts/model_2027/PREREGISTRATION_Challenger_2027_v1.md",
+    "rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "scope": "DEVELOPMENT",
+    "snapshot_files_sha256": {
+      "final_driver_standings_2021.json": "c9e307b33184add91f663682f4bef099184ff08df3828c917fcd8d60b699a65c",
+      "final_driver_standings_2022.json": "f7ac95d9acae596b89140fe97f9a5e31b6cb70f8b5a5e11ea66fceef16613d3b",
+      "final_driver_standings_2023.json": "d301d3620f55ffd3d1d48fbfa836b14657ad975080481ed788fe58936277b9dd",
+      "final_driver_standings_2024.json": "89a7bb459a2fe386ccab068cb19fe2a24ba666e843e8658144c581f564152499",
+      "final_driver_standings_2025.json": "4bc0b8ec5d9e91916105f8ee6a22206f1c8ddc147369eaadff3d0a99c44d11b0",
+      "qualifying_2022.json": "4eb1e457dce8c746cae385a699c5fbd1c1df3d3edda09d75948ce75c681fec60",
+      "qualifying_2023.json": "4099613fe46f6a14d3566558ffe54f97e8887ac3e8ea64455a9c885a5ab8feca",
+      "qualifying_2024.json": "7737ebcc9d03df66e61f7a6359879006d96261c3361aadd7e828b90816a7133d",
+      "qualifying_2025.json": "1e6c70933c9e16d3fd6ea1a43cb2d163118a3f797dc156c0c4de84312c8e60db",
+      "qualifying_2026.json": "ddb17a2e2964f917da6c3050bdf78a0dde681e7d9f5618c9edc35e6fbf735806",
+      "results_2022.json": "3b61ce3e043e508403716de50b47c0a10468fdd7fa51177a0aab5a8f4bf07802",
+      "results_2023.json": "b26a4becf39c29960163f820e7cbbbdd3384a1f9094d02470be8e431f476a16f",
+      "results_2024.json": "9441b67993b7f0b4e0280f27366d06d231a9401fd87a36c36a2c8c199fdac30c",
+      "results_2025.json": "0e1977d1c3bfdd118893f93873d69bc88cdc16c8b29ef11bfdfe501c8e682cce",
+      "results_2026.json": "9737fade91f1aa4f636da12610faf92aef3321a9f4faa50b9a982a1db6ff8263",
+      "schedule_2022.json": "7f604a97bf903bf123a4d8f083d47be2cc69d19f124b3d4fb39a6bff259bfbfd",
+      "schedule_2023.json": "d37cb55ed93ba0b590c87bb78329cdef6e8dbb08904b78a0ad64c5062e45f5b8",
+      "schedule_2024.json": "548c75a1f2a5d15ac525ef644ada891e4b66e54e86aaf7295576547e5037034f",
+      "schedule_2025.json": "ce7ae5dc066dc9255bf0821e75e5b9840bdf59efc5fe393b439656aa778c3e79",
+      "schedule_2026.json": "a9161acc8778101b32e4b75e0ab18771df0fb1fbefc13489c052b91a1a9bc817"
+    },
+    "snapshot_manifest_sha256": "c517fd37d673ae2f04a629b9946ef5bfaed71d1420546345b6bc9de06da6d1b0",
+    "status": "EXPERIMENTAL_OFFLINE_NOT_PROMOTED"
+  }
+}
