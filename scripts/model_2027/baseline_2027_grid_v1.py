@@ -26,11 +26,11 @@ gate time.
   * beta (grid-to-finish disorder) is treated as static: rev 4 found its level
     held between 2025 and 2026, so it pools 2022 onward.
   * p_dnf is dynamic (rev 4 FLAG, 12.9% -> 19.7%): it learns from 2026 only,
-    with a neutral Jeffreys Beta(0.5, 0.5) regulariser (DR-2026-12-17-013,
+    with a neutral Jeffreys Beta(0.5, 0.5) regulariser (DR-2026-12-17-014,
     replacing the earlier one-race 2022-2025 prior). In the 2026 replay this
     makes round 1 use p_dnf = 0.5; in 2027 a full 2026 season is available.
 
-Target semantics (DR-2026-12-17-012, Matt, Codex option A): win / top 3 /
+Target semantics (DR-2026-12-17-013, Matt, Codex option A): win / top 3 /
 top 10 mean a classified finish in position 1 / <= 3 / <= 10. Retired,
 withdrawn, disqualified and other non-classified cars are misses for all three,
 whatever their official rank. When fewer than K cars are classified, the
@@ -51,7 +51,7 @@ ENGINE_LANE = "baseline_2027"
 STATUS = "EXPERIMENTAL_OFFLINE_NOT_PROMOTED"
 N_SIMS = 10_000
 BETA_BOUNDS = (0.0, 5.0)
-DNF_PRIOR_A = 0.5  # Jeffreys prior (DR-2026-12-17-013): neutral, no historical data
+DNF_PRIOR_A = 0.5  # Jeffreys prior (DR-2026-12-17-014): neutral, no historical data
 DNF_PRIOR_B = 0.5
 DYNAMIC_FIRST_SEASON = 2026
 STATIC_FIRST_SEASON = 2022
@@ -160,7 +160,7 @@ def fit_params(event, gate, all_events, standings_lookup):
     ranked = [finishing_ranks(e, gate_order(e, gate, all_events, standings_lookup)) for e in static_train]
     beta = fit_beta(ranked)
 
-    # DR-2026-12-17-013: DNF learns from 2026 only, with a neutral Jeffreys
+    # DR-2026-12-17-014: DNF learns from 2026 only, with a neutral Jeffreys
     # Beta(0.5, 0.5) regulariser and no pre-2026 history.
     dyn = [x for e in train if e.season >= DYNAMIC_FIRST_SEASON for x in e.entrants]
     dnf_n = sum(not x.classified for x in dyn)
@@ -203,7 +203,7 @@ def simulate(order, beta, p_dnf, seed, n_sims=N_SIMS):
         out.sort()
         for p, (_, i) in enumerate(fin + out, start=1):
             pos_sum[i] += p
-        # DR-2026-12-17-012: only classified finishers can win or place; a
+        # DR-2026-12-17-013: only classified finishers can win or place; a
         # non-finisher is a miss even if fewer than K cars finish.
         for p, (_, i) in enumerate(fin, start=1):
             if p == 1:

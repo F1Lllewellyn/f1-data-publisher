@@ -67,7 +67,7 @@ class TestModel2027Baseline(unittest.TestCase):
         self.assertGreaterEqual(min(s for s, _ in p["train_events_static"]), 2022)
 
     def test_probabilities_are_coherent(self):
-        """DR-2026-12-17-012: only finishers place, so sums are at most 1/3/10."""
+        """DR-2026-12-17-013: only finishers place, so sums are at most 1/3/10."""
         for e in self.dev[:3]:
             fc = base.forecast(e, "post_qualifying", self.events, self.snap.final_standings, n_sims=2000)
             sums = replay.coherence(fc["probs"])

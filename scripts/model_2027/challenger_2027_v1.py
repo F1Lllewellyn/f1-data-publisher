@@ -312,7 +312,7 @@ def simulate(order, utilities, p_dnf_by_driver, seed, n_sims=base.N_SIMS):
         out.sort()
         for p, (_, i) in enumerate(fin + out, start=1):
             pos_sum[i] += p
-        # DR-2026-12-17-012: only classified finishers can win or place; a
+        # DR-2026-12-17-013: only classified finishers can win or place; a
         # non-finisher is a miss even if fewer than K cars finish.
         for p, (_, i) in enumerate(fin, start=1):
             if p == 1:

@@ -76,7 +76,7 @@ Nothing else changes. Disclosed as a pre-scoring amendment.
 
 ## Amendment 2 (2026-12-17, Matt's decisions after development scores were seen)
 Matt decided Codex's two open questions on 2026-12-17 09:40 UTC (records
-DR-2026-12-17-012 and DR-2026-12-17-013). Both apply to the baseline and the challenger:
+DR-2026-12-17-013 and DR-2026-12-17-014). Both apply to the baseline and the challenger:
 - **Target:** win / top 3 / top 10 mean a classified finish in position 1 / <= 3 / <= 10.
   Non-classified cars are misses, and top-K mass may be below K.
 - **Reliability:** the field DNF rate learns from 2026 only, with a neutral Jeffreys

@@ -42,7 +42,7 @@ def outcomes(event):
 
 
 def classified_outcomes(event):
-    """DR-2026-12-17-012: only classified finishers can be a hit."""
+    """DR-2026-12-17-013: only classified finishers can be a hit."""
     return {x.driver: x.classified for x in event.entrants}
 
 
