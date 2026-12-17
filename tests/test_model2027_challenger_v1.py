@@ -70,6 +70,18 @@ class TestModel2027Challenger(unittest.TestCase):
         r1 = ch.pu_dnf(self.dev[0], "post_qualifying", self.events, 0.2)
         self.assertTrue(all(abs(v - 0.2) < 1e-12 for v in r1.values()))
 
+    def test_c4_pu_opportunities_include_dns(self):
+        # DR-2026-12-17-017: PU-family opportunities count every entrant, DNS included
+        r1 = self.dev[0]
+        p_field = 0.2
+        p = ch.pu_dnf(self.dev[1], "post_qualifying", self.events, p_field)
+        for x in self.dev[1].entrants:
+            fam = ch.PU_FAMILY.get(x.constructor, x.constructor)
+            opp = [y for y in r1.entrants if ch.PU_FAMILY.get(y.constructor, y.constructor) == fam]
+            dnf = sum(not y.finished for y in opp)
+            want = (ch.PU_PRIOR_OPPORTUNITIES * p_field + dnf) / (ch.PU_PRIOR_OPPORTUNITIES + len(opp))
+            self.assertAlmostEqual(p[x.driver], want, places=12)
+
     def test_challenger_probabilities_coherent(self):
         e = self.dev[7]
         fc = ch.forecast(e, "post_qualifying", self.events, self.snap.final_standings,

@@ -20,7 +20,7 @@ LAYER_ORDER = ("team_pace", "pu_reliability", "teammate_gap", "track_affinity")
 GAMMA_PRIOR_SD = 1.0
 GAMMA_BOUNDS = (-5.0, 5.0)
 ROLLING_QUALI_N = 5
-PU_PRIOR_STARTS = 22.0
+PU_PRIOR_OPPORTUNITIES = 22.0
 TEAMMATE_K = 5.0
 AFFINITY_K = 3.0
 DYNAMIC_SEASON = 2026
@@ -214,16 +214,17 @@ def pu_dnf(event, gate, all_events, p_field):
     gt = event.gate_times[gate]
     prior = [e for e in available_before(all_events, gt) if e.season == DYNAMIC_SEASON]
     assert_no_sealed(prior, "PU reliability history")
-    starts, dnfs = {}, {}
+    # DR-2026-12-17-017 (C4-A): opportunities are eligible entrants incl. DNS.
+    opps, dnfs = {}, {}
     for e in prior:
         for x in e.entrants:
             fam = PU_FAMILY.get(x.constructor, x.constructor)
-            starts[fam] = starts.get(fam, 0) + 1
+            opps[fam] = opps.get(fam, 0) + 1
             dnfs[fam] = dnfs.get(fam, 0) + (not x.classified)
     out = {}
     for x in event.entrants:
         fam = PU_FAMILY.get(x.constructor, x.constructor)
-        out[x.driver] = (PU_PRIOR_STARTS * p_field + dnfs.get(fam, 0)) / (PU_PRIOR_STARTS + starts.get(fam, 0))
+        out[x.driver] = (PU_PRIOR_OPPORTUNITIES * p_field + dnfs.get(fam, 0)) / (PU_PRIOR_OPPORTUNITIES + opps.get(fam, 0))
     return out
 
 

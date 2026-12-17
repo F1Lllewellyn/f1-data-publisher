@@ -66,11 +66,16 @@ Known limitations, disclosed:
 ## Target semantics (DR-2026-12-17-013)
 A finisher has a numeric official rank AND a finishing status (Finished,
 Lapped, +N Lap(s)). Win / top 3 / top 10 mean rank 1 / <= 3 / <= 10 among
-finishers. Retired (even with a numeric rank), withdrawn, disqualified and
+finishers (DR-2026-12-17-016, Codex C3-A): this is rank among finishers, not
+necessarily the official F1 position, so if an official P8 car retires the
+official P11 finisher is finisher rank 10 and counts as a top-10 hit. Retired (even with a numeric rank), withdrawn, disqualified and
 other non-classified cars are misses for all three. An unknown positionText or
 an empty status stops loading (HOLD) rather than being guessed. When fewer than K cars finish, the expected top-K mass is below K,
 and the simulation follows the same rule. The DNF rate learns from 2026 only,
-with a neutral Jeffreys prior (DR-2026-12-17-014).
+with a neutral Jeffreys prior (DR-2026-12-17-014). It is the non-finish risk of
+an eligible entrant on the gate roster: its denominator counts every entrant,
+including cars that do not start (DR-2026-12-17-017, Codex C4-A), so it is not
+start-conditional reliability. The PU layer uses the same opportunities.
 
 ## Run
 ```

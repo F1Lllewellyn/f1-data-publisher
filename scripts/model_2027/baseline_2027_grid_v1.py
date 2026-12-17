@@ -25,7 +25,10 @@ and p_dnf are fitted only on races whose results were available before the
 gate time.
   * beta (grid-to-finish disorder) is treated as static: rev 4 found its level
     held between 2025 and 2026, so it pools 2022 onward.
-  * p_dnf is dynamic (rev 4 FLAG, 12.9% -> 19.7%): it learns from 2026 only,
+  * p_dnf is the non-finish risk of an eligible entrant on the gate roster
+    (DR-2026-12-17-017, Codex C4-A): the denominator counts every entrant,
+    including cars that do not start, so it is not start-conditional
+    mechanical reliability. It is dynamic (rev 4 FLAG, 12.9% -> 19.7%): it learns from 2026 only,
     with a neutral Jeffreys Beta(0.5, 0.5) regulariser (DR-2026-12-17-014,
     replacing the earlier one-race 2022-2025 prior). In the 2026 replay this
     makes round 1 use p_dnf = 0.5. Whether sealed 2026 rounds 12-23 may ever
@@ -35,8 +38,11 @@ gate time.
     finishing status; a retired car with a numeric rank is a non-finisher in
     targets, in the beta fit and in the DNF rate.
 
-Target semantics (DR-2026-12-17-013, Matt, Codex option A): win / top 3 /
-top 10 mean a finish in position 1 / <= 3 / <= 10 among finishers. Retired,
+Target semantics (DR-2026-12-17-013, Matt, Codex option A; rank rule confirmed
+by DR-2026-12-17-016, Codex C3-A): win / top 3 / top 10 mean a finish in
+position 1 / <= 3 / <= 10 among finishers. This is rank among finishers, not
+necessarily the official F1 classification position: if an official P8 car
+retires, the official P11 finisher becomes finisher rank 10 and is a top-10 hit. Retired,
 withdrawn, disqualified and other non-classified cars are misses for all three,
 whatever their official rank. When fewer than K cars finish, the
 expected top-K mass is below K, so P(top 10) sums to E[min(10, finishers)].
@@ -165,16 +171,19 @@ def fit_params(event, gate, all_events, standings_lookup):
     ranked = [finishing_ranks(e, gate_order(e, gate, all_events, standings_lookup)) for e in static_train]
     beta = fit_beta(ranked)
 
-    # DR-2026-12-17-014: DNF learns from 2026 only, with a neutral Jeffreys
-    # Beta(0.5, 0.5) regulariser and no pre-2026 history.
+    # DR-2026-12-17-014: non-finish risk learns from 2026 only, with a neutral
+    # Jeffreys Beta(0.5, 0.5) regulariser and no pre-2026 history.
+    # DR-2026-12-17-017 (C4-A): the denominator is every eligible entrant on the
+    # roster, including cars that did not start, so p_dnf is the probability of
+    # not finishing from the gate roster, not start-conditional reliability.
     dyn = [x for e in train if e.season >= DYNAMIC_FIRST_SEASON for x in e.entrants]
     dnf_n = sum(not x.classified for x in dyn)
     p_dnf = (dnf_n + DNF_PRIOR_A) / (len(dyn) + DNF_PRIOR_A + DNF_PRIOR_B)
     return {
         "beta": beta,
         "p_dnf": round(p_dnf, 6),
-        "dnf_prior": "Jeffreys Beta(0.5,0.5), 2026 starts only",
-        "dnf_opportunities_2026": len(dyn),  # entrants incl. DNS, not literal starts
+        "dnf_prior": "Jeffreys Beta(0.5,0.5), 2026 only; denominator = eligible entrants incl. DNS (non-finish risk, DR-2026-12-17-017)",
+        "dnf_opportunities_2026": len(dyn),  # eligible entrants incl. DNS (DR-2026-12-17-017)
         "train_events_static": [list(e.key) for e in static_train],
         "train_events_dynamic": sorted({tuple(e.key) for e in train if e.season >= DYNAMIC_FIRST_SEASON}),
         "latest_result_used_utc": max((e.result_available_at for e in train), default=None),

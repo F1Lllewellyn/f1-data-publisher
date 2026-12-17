@@ -112,6 +112,37 @@ class TestModel2027Baseline(unittest.TestCase):
             if p11.finished:
                 self.assertEqual(e.finisher_rank[p11.driver], 10)
 
+    def test_c3_top10_is_rank_among_finishers_not_official_position(self):
+        # DR-2026-12-17-016 (Codex C3-A): official P8 retires, official P11 is a top-10 hit
+        e = self._synthetic_event({p: (str(p), "Finished") for p in range(1, 12)} | {8: ("8", "Retired")})
+        p8 = [y for y in e.entrants if y.position == 8][0]
+        p11 = [y for y in e.entrants if y.position == 11][0]
+        self.assertTrue(p11.finished)
+        self.assertEqual(e.finisher_rank[p11.driver], 10)
+        probs = replay.floor_uniform([y.driver for y in e.entrants])
+        hit = dict(probs, **{p11.driver: {"p_win": 0.0, "p_top3": 0.0, "p_top10": 1.0, "exp_pos": 11.0}})
+        miss = dict(probs, **{p11.driver: {"p_win": 0.0, "p_top3": 0.0, "p_top10": 0.0, "exp_pos": 11.0}})
+        self.assertLess(replay.score_event(hit, e)["primary_brier"], replay.score_event(miss, e)["primary_brier"])
+        self.assertNotIn(p8.driver, e.finisher_rank)
+        # with >= 10 finishers there are exactly 10 top-10 hits
+        self.assertGreaterEqual(len(e.finisher_rank), 10)
+        self.assertEqual(sum(r <= 10 for r in e.finisher_rank.values()), 10)
+
+    def test_c4_nonfinish_denominator_counts_every_entrant_including_dns(self):
+        # DR-2026-12-17-017 (Codex C4-A): p_dnf = (non-finishers + 0.5) / (entrants + 1),
+        # entrants include cars that did not start (round 1 has two DNS: W / Did not start)
+        r1 = self.dev[0]
+        dns = [x for x in r1.entrants if x.position_text == "W"]
+        self.assertGreaterEqual(len(dns), 1)
+        self.assertTrue(all(not x.finished for x in dns))
+        r2 = base.fit_params(self.dev[1], "post_qualifying", self.events, self.snap.final_standings)
+        n = len(r1.entrants)
+        nonfin = sum(not x.finished for x in r1.entrants)
+        self.assertEqual(r2["dnf_opportunities_2026"], n)
+        self.assertAlmostEqual(r2["p_dnf"], round((nonfin + 0.5) / (n + 1.0), 6), places=9)
+        self.assertIn("incl. DNS", r2["dnf_prior"])
+        self.assertNotIn("starts only", r2["dnf_prior"])
+
     def test_lapped_and_plus_laps_are_finishers(self):
         e = self._synthetic_event({9: ("9", "Lapped"), 10: ("10", "+2 Laps")})
         self.assertTrue(all(y.finished for y in e.entrants if y.position in (9, 10)))

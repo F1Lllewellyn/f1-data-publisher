@@ -81,7 +81,7 @@ DR-2026-12-17-013 and DR-2026-12-17-014). Both apply to the baseline and the cha
   Non-classified cars are misses, and top-K mass may be below K.
 - **Reliability:** the field DNF rate learns from 2026 only, with a neutral Jeffreys
   Beta(0.5, 0.5) regulariser, and no 2022-2025 history. Layer 2 still shrinks each PU
-  family toward that 2026 field rate with weight 22 starts.
+  family toward that 2026 field rate with weight 22 entrant opportunities (see Amendment 4).
 The selection procedure was re-run unchanged under these definitions. Because the
 first selection's scores were already known, this re-run is disclosed as a repeat
 on the same development rounds, not an independent test.
@@ -96,3 +96,16 @@ and the PU layer. Selection was re-run unchanged (v3 runs). This is the third lo
 same development rounds; earlier v1 and v2 outputs are kept unchanged.
 The sealed diagnostic is disabled outright (hard HOLD) until a reviewed custody design and
 Matt's execution authorisation exist.
+
+## Amendment 4 (2026-12-17, Matt's clarifications after Codex 13:26 UTC review)
+No change to code behaviour, scores or selection. Matt confirmed what v3 already does:
+- **C3-A (DR-2026-12-17-016):** top-K means rank among finishers, not the official F1
+  position. An official P8 retirement promotes the official P11 finisher to rank 10, a hit.
+  Expected top-K mass is E[min(K, finishers)].
+- **C4-A (DR-2026-12-17-017):** the non-finish rate (baseline p_dnf and the PU layer) counts
+  every eligible entrant on the gate roster, including cars that do not start. It is
+  non-finish risk from the gate roster, not start-conditional reliability.
+Only labels, comments and tests changed (the metadata string that said "2026 starts only"
+was wrong and is corrected). The v3 development runs are not re-scored: their numbers
+already follow both rules; their stored dnf_prior label carries the old wording and is
+superseded by this amendment.
