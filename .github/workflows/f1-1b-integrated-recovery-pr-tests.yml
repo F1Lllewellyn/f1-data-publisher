@@ -49,6 +49,7 @@ jobs:
           python -m pip install pyarrow tqdm python-dateutil numpy
           python -m unittest discover -s tests -p 'test_openf1_high_frequency_bounded_resume_v1.py' -v
           python -m unittest discover -s tests -p 'test_openf1_resume_monotonic_restore_v1.py' -v
+          python -m unittest discover -s tests -p 'test_openf1_run_truth_coverage_v1.py' -v
       - name: Retain replay acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4

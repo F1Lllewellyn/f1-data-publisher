@@ -29,6 +29,7 @@ modifies any artifact.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -46,6 +47,37 @@ MEMBER_RE = re.compile(r"^(?:raw/)?(car_data|location)/session_key=\d+/driver_nu
 LINEAGE_RE = re.compile(r"^(?:raw/)?_resume_lineage\.json$")
 LINEAGE_FILE = "_resume_lineage.json"
 DEFAULT_MAX_CANDIDATES = 10
+DEFAULT_MAX_LISTING_PAGES = 10  # 1,000 artifacts; bounded GitHub API use
+MAX_CONFLICTS_LOGGED = 20
+
+
+def inventory_sha256(rel_paths):
+    """Stable fingerprint of a set of raw cell paths (sorted, newline-joined)."""
+    return hashlib.sha256("\n".join(sorted(rel_paths)).encode("utf-8")).hexdigest()
+
+
+def lineage_certifies(lineage, members):
+    """A lineage is a stop certificate only if it says cumulative AND its recorded
+    final inventory matches the cells actually inside this artifact."""
+    if not isinstance(lineage, dict) or lineage.get("cumulative") is not True:
+        return False
+    rels = [rel for rel, _data in members]
+    return (lineage.get("final_cells") == len(rels)
+            and lineage.get("final_cells_sha256") == inventory_sha256(rels))
+
+
+def list_artifacts(get, repo, name, headers, max_pages=DEFAULT_MAX_LISTING_PAGES):
+    """Return (artifacts, truncated). Pages until a short page or max_pages."""
+    out = []
+    for page in range(1, max_pages + 1):
+        r = get(f"{API}/repos/{repo}/actions/artifacts",
+                params={"name": name, "per_page": 100, "page": page}, headers=headers, timeout=60)
+        r.raise_for_status()
+        batch = r.json().get("artifacts", []) or []
+        out.extend(batch)
+        if len(batch) < 100:
+            return out, False
+    return out, True
 
 
 def usable_artifacts(artifacts, branch):
@@ -104,12 +136,18 @@ def read_candidate(zip_bytes):
     return members, lineage
 
 
-def merge_members(members, raw_dir):
-    """Write members not already present (newer candidates win). Atomic per file."""
+def merge_members(members, raw_dir, conflicts=None):
+    """Write members not already present (newer candidates win). Atomic per file.
+
+    When a path already exists with different bytes, the existing (newer) copy is
+    kept and the path is appended to `conflicts`, so differences are visible.
+    """
     added = 0
     for rel, data in members:
         target = Path(raw_dir) / rel
         if target.exists():
+            if conflicts is not None and target.read_bytes() != data:
+                conflicts.append(rel)
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=".restore-")
@@ -133,12 +171,16 @@ def count_raw_cells(raw_dir):
     return sum(1 for p in raw_dir.rglob("*.parquet") if MEMBER_RE.match(p.relative_to(raw_dir).as_posix()))
 
 
-def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES):
+def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES, listing_truncated=False):
     """Merge candidates newest-first until a cumulative one is merged.
 
     `download(artifact) -> bytes` may raise requests.RequestException.
-    Returns a report dict. The report's `cumulative` is True only when the
-    restored tree contains every cell that any reachable checkpoint holds.
+    Returns a report dict. `cumulative` is a bounded lineage claim: the chain
+    was restored back to a certified cumulative checkpoint (or across a complete,
+    untruncated catalog), so no newer checkpoint was skipped. A truncated catalog
+    can still be cumulative when the certified ancestor was reached, because the
+    listing is newest-first. It is not a claim of season completeness: run truth
+    judges coverage separately against the selected sessions and rosters.
     """
     report = {
         "status": "NO_RESUME_CHECKPOINT",
@@ -150,6 +192,7 @@ def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES
     }
     reached_cumulative = False
     failures = 0
+    conflicts = []
     for index, artifact in enumerate(candidates):
         if index >= max_candidates:
             report["stopped_reason"] = "max_candidates_reached"
@@ -179,10 +222,14 @@ def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES
             failures += 1
             report["candidates"].append(entry)
             continue
-        added = merge_members(members, raw_dir)
-        lineage_cumulative = bool(isinstance(lineage, dict) and lineage.get("cumulative") is True)
+        before = len(conflicts)
+        added = merge_members(members, raw_dir, conflicts)
+        lineage_cumulative = lineage_certifies(lineage, members)
         entry.update(result="MERGED", valid_members=len(members), files_added=added,
-                     lineage_present=lineage is not None, lineage_cumulative=lineage_cumulative)
+                     content_conflicts=len(conflicts) - before,
+                     lineage_present=lineage is not None,
+                     lineage_claims_cumulative=bool(isinstance(lineage, dict) and lineage.get("cumulative") is True),
+                     lineage_cumulative=lineage_cumulative)
         report["candidates"].append(entry)
         report["restored_files"] += added
         if lineage_cumulative:
@@ -193,22 +240,32 @@ def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES
         if candidates:
             report["stopped_reason"] = "candidates_exhausted"
 
-    # Walking every reachable candidate (all unexpired ones) is also complete.
+    # Walking every reachable candidate (all unexpired ones) is also complete,
+    # but only if the listing itself was not truncated.
     exhausted = report["stopped_reason"] == "candidates_exhausted"
-    report["cumulative"] = failures == 0 and (reached_cumulative or exhausted or not candidates)
+    report["listing_truncated"] = bool(listing_truncated)
+    report["cumulative_semantics"] = "bounded_lineage_not_season_completeness"
+    report["cumulative"] = (failures == 0 and (reached_cumulative or ((exhausted or not candidates) and not listing_truncated)))
     report["candidate_failures"] = failures
+    report["content_conflicts"] = len(conflicts)
+    report["content_conflict_paths"] = conflicts[:MAX_CONFLICTS_LOGGED]
+    if report["stopped_reason"] == "max_candidates_reached" and not reached_cumulative:
+        report["cumulative"] = False
     if not candidates:
-        report["status"] = "NO_RESUME_CHECKPOINT"
-    elif report["restored_files"] and failures == 0:
+        report["status"] = "NO_RESUME_CHECKPOINT" if not listing_truncated else "RESTORE_NONCUMULATIVE"
+    elif report["restored_files"] and failures == 0 and report["cumulative"]:
         report["status"] = "RESTORED"
+    elif report["restored_files"] and failures == 0:
+        # Valid cells restored, but older checkpoints were not all reachable.
+        report["status"] = "RESTORED_NONCUMULATIVE"
     elif report["restored_files"]:
         report["status"] = "RESTORED_DEGRADED"
     elif failures:
         report["status"] = "RESTORE_FAIL"
+    elif not report["cumulative"]:
+        report["status"] = "RESTORE_NONCUMULATIVE"
     else:
         report["status"] = "EMPTY_RESUME_CHECKPOINT"
-    if report["stopped_reason"] == "max_candidates_reached" and not reached_cumulative:
-        report["cumulative"] = False
     report["raw_cells_after_restore"] = count_raw_cells(raw_dir)
     max_single = max((c.get("valid_members", 0) for c in report["candidates"]), default=0)
     report["max_single_candidate_cells"] = max_single
@@ -236,6 +293,7 @@ def main(argv=None):
     p.add_argument("--output-dir", required=True)
     p.add_argument("--branch", default="main")
     p.add_argument("--max-candidates", type=int, default=DEFAULT_MAX_CANDIDATES)
+    p.add_argument("--max-listing-pages", type=int, default=DEFAULT_MAX_LISTING_PAGES)
     args = p.parse_args(argv)
 
     token = os.environ.get("GH_TOKEN", "").strip()
@@ -252,10 +310,9 @@ def main(argv=None):
         return z.content
 
     try:
-        r = requests.get(f"{API}/repos/{args.repo}/actions/artifacts",
-                         params={"name": args.artifact_name, "per_page": 100}, headers=headers, timeout=60)
-        r.raise_for_status()
-        candidates = usable_artifacts(r.json().get("artifacts", []), args.branch)
+        listed, truncated = list_artifacts(requests.get, args.repo, args.artifact_name, headers,
+                                           max_pages=args.max_listing_pages)
+        candidates = usable_artifacts(listed, args.branch)
     except (requests.RequestException, ValueError) as exc:
         # GitHub API trouble only costs resumption; the ingest starts fresh and
         # its own budget semantics still apply. Never retried in a loop. The
@@ -265,14 +322,17 @@ def main(argv=None):
                   "candidates": [], "candidates_available": None, "cumulative": False,
                   "raw_cells_after_restore": count_raw_cells(raw_dir), "monotonic": True}
     else:
-        report = restore(candidates, download, raw_dir, max_candidates=args.max_candidates)
+        report = restore(candidates, download, raw_dir, max_candidates=args.max_candidates,
+                         listing_truncated=truncated)
     report["artifact_name"] = args.artifact_name
 
     manifests = Path(args.output_dir) / "manifests"
     manifests.mkdir(parents=True, exist_ok=True)
     text = json.dumps(report, indent=2)
     (manifests / "resume_checkpoint_restore.json").write_text(text, encoding="utf-8")
-    # Lineage travels inside the next resume artifact.
+    # A provisional lineage travels inside the next resume artifact. It carries
+    # no final inventory, so it can never act as a stop certificate; the
+    # run-truth step replaces it with the certified final lineage.
     (raw_dir / LINEAGE_FILE).write_text(text, encoding="utf-8")
     write_step_summary(report)
     print(text)
