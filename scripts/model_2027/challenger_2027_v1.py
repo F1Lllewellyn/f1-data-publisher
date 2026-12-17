@@ -327,8 +327,8 @@ def forecast(event, gate, all_events, standings_lookup, layers, practice, n_sims
     train = []
     if names:
         for e in available_before(all_events, gt):
-            if e.season != DYNAMIC_SEASON:
-                continue
+            if e.season != DYNAMIC_SEASON or not e.gate_applicable(gate):
+                continue  # e.g. sprint weekends have no post_fp3 gate to learn from
             train.append((base.gate_order(e, gate, all_events, standings_lookup),
                           features(e, gate, all_events, names, practice), e))
     gammas = fit_gammas(beta, names, train)
