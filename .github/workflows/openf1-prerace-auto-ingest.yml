@@ -166,6 +166,7 @@ jobs:
           path: ${{ env.OUTPUT_DIR }}
 
       - name: Write report without re-extracting
+        id: report
         run: |
           python scripts/openf1/openf1_high_frequency_report_only.py \
             --year "$YEAR" \
@@ -174,10 +175,19 @@ jobs:
             --workflow-label "OpenF1 Pre-Race Auto Ingest"
 
       - name: Validate output
+        id: validate
         run: |
           python tests/validate_openf1_high_frequency_output.py \
             --output-dir "$OUTPUT_DIR" \
             --mode "$MODE"
+
+      - name: Record validation truth (what validation actually did)
+        if: always()
+        run: |
+          python scripts/openf1/openf1_validation_truth.py \
+            --output-dir "$OUTPUT_DIR" \
+            --report-outcome "${{ steps.report.outcome }}" \
+            --validate-outcome "${{ steps.validate.outcome }}"
 
       - name: Add run summary
         if: always()

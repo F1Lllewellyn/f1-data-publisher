@@ -175,8 +175,12 @@ def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES
     """Merge candidates newest-first until a cumulative one is merged.
 
     `download(artifact) -> bytes` may raise requests.RequestException.
-    Returns a report dict. The report's `cumulative` is True only when the
-    restored tree contains every cell that any reachable checkpoint holds.
+    Returns a report dict. `cumulative` is a bounded lineage claim: the chain
+    was restored back to a certified cumulative checkpoint (or across a complete,
+    untruncated catalog), so no newer checkpoint was skipped. A truncated catalog
+    can still be cumulative when the certified ancestor was reached, because the
+    listing is newest-first. It is not a claim of season completeness: run truth
+    judges coverage separately against the selected sessions and rosters.
     """
     report = {
         "status": "NO_RESUME_CHECKPOINT",
@@ -240,6 +244,7 @@ def restore(candidates, download, raw_dir, max_candidates=DEFAULT_MAX_CANDIDATES
     # but only if the listing itself was not truncated.
     exhausted = report["stopped_reason"] == "candidates_exhausted"
     report["listing_truncated"] = bool(listing_truncated)
+    report["cumulative_semantics"] = "bounded_lineage_not_season_completeness"
     report["cumulative"] = (failures == 0 and (reached_cumulative or ((exhausted or not candidates) and not listing_truncated)))
     report["candidate_failures"] = failures
     report["content_conflicts"] = len(conflicts)

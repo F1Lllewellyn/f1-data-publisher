@@ -263,7 +263,7 @@ class RunTruthTests(unittest.TestCase):
             data = json.loads((out / "manifests" / "run_truth.json").read_text())
             self.assertEqual(data["run_outcome"], "DEFERRED_WITH_CHECKPOINT")
             self.assertEqual(data["raw_cells_final"], 2)
-            self.assertFalse(data["validation_runs"])
+            self.assertFalse(data["validation_eligible"])
             self.assertEqual(data["restored_source_artifacts"][0]["digest"], "sha256:ab")
             self.assertIn("RUN_TRUTH: DEFERRED_WITH_CHECKPOINT", summary.read_text())
 

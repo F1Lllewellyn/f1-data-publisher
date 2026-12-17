@@ -158,27 +158,51 @@ class ListingAndCandidateBoundsTests(unittest.TestCase):
             self.assertTrue((raw / FEW[0]).read_bytes().startswith(b"NEW"))
 
 
-def write_run(out, restore_report, extraction, manifest_rows, cells):
+def write_parquet(path, nrows=3):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.table({"x": list(range(nrows))}), path)
+
+
+def write_run(out, restore_report, extraction, manifest_rows, cells, roster=None, selected=(9000,)):
+    """roster: {session_key: [driver_numbers]}; default every driver seen in manifest_rows/cells."""
     out = Path(out)
     (out / "manifests").mkdir(parents=True, exist_ok=True)
     if restore_report is not None:
         (out / "manifests" / "resume_checkpoint_restore.json").write_text(json.dumps(restore_report))
     (out / "manifests" / "extraction_checkpoint_summary.json").write_text(json.dumps(extraction))
+    if selected is not None:
+        with open(out / "manifests" / "completed_sessions_selected.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["meeting_key", "session_key"])
+            for sk in selected:
+                w.writerow([1, sk])
+    if roster is None:
+        roster = {}
+        for r in manifest_rows or []:
+            roster.setdefault(int(r["session_key"]), set()).add(int(r["driver_number"]))
+    if roster is not False:
+        with open(out / "manifests" / "session_driver_manifest.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["session_key", "driver_number"])
+            for sk, dns in roster.items():
+                for dn in sorted(dns):
+                    w.writerow([sk, dn])
     if manifest_rows is not None:
         with open(out / "manifests" / "high_frequency_extraction_manifest.csv", "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["endpoint", "session_key", "driver_number", "rows", "status", "file_path"])
             w.writeheader()
             w.writerows(manifest_rows)
     for c in cells:
-        (out / "raw" / c).parent.mkdir(parents=True, exist_ok=True)
-        (out / "raw" / c).write_bytes(b"PAR1")
+        write_parquet(out / "raw" / c)
 
 
-def rows_for(dns, status="ok", rows=5):
+def rows_for(dns, status="ok", rows=5, sk=9000):
     out = []
     for ep in ("car_data", "location"):
         for dn in dns:
-            out.append({"endpoint": ep, "session_key": 9000, "driver_number": dn, "rows": rows,
+            out.append({"endpoint": ep, "session_key": sk, "driver_number": dn, "rows": rows,
                         "status": status, "file_path": ""})
     return out
 
@@ -186,6 +210,7 @@ def rows_for(dns, status="ok", rows=5):
 ALL_CELLS = [cell(ep, 9000, d) for ep in ("car_data", "location") for d in (1, 2)]
 COMPLETE = {"status": "EXTRACTION_CHECKPOINT_COMPLETE", "cells_fetched_this_run": 4}
 NONCUM = {"status": "RESTORED_NONCUMULATIVE", "cumulative": False, "raw_cells_after_restore": 2, "candidates": []}
+CUM = {"status": "RESTORED", "cumulative": True, "candidates": []}
 
 
 class RunTruthHonestyTests(unittest.TestCase):
@@ -204,9 +229,10 @@ class RunTruthHonestyTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(data["run_outcome"], "COMPLETE+RESTORE_NONCUMULATIVE")
             self.assertFalse(data["restore_cumulative"])
-            # Coverage is proven by the extraction inventory, not by restore lineage.
+            # Coverage is proven by the independent inventory, not by restore lineage.
             self.assertEqual(data["coverage_status"], "INVENTORY_COMPLETE")
-            self.assertEqual(data["acceptance"], "ACCEPTABLE")
+            self.assertEqual(data["coverage_verdict"], "VERIFIED")
+            self.assertEqual(data["source_acceptance"], "NOT_DETERMINED_BY_EXTRACTION")
             self.assertIn("COMPLETE+RESTORE_NONCUMULATIVE", summary)
             self.assertIn("cumulative=False", summary)
 
@@ -218,24 +244,27 @@ class RunTruthHonestyTests(unittest.TestCase):
             self.assertEqual(data["run_outcome"], "COMPLETE_COVERAGE_UNVERIFIED+RESTORE_NONCUMULATIVE")
             self.assertTrue(data["contradiction"])
             self.assertEqual(data["missing_cells"], 1)
-            self.assertEqual(data["acceptance"], "NOT_ACCEPTED")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
+            self.assertFalse(data["validation_eligible"])
 
     def test_missing_inventory_is_unverified_not_complete(self):
         with tempfile.TemporaryDirectory() as td:
-            write_run(td, {"status": "RESTORED", "cumulative": True, "candidates": []}, COMPLETE, None, ALL_CELLS)
+            write_run(td, CUM, COMPLETE, None, ALL_CELLS)
             code, data, _ = self.run_truth(td)
             self.assertEqual(code, 0)
             self.assertEqual(data["run_outcome"], "COMPLETE_COVERAGE_UNVERIFIED")
-            self.assertEqual(data["acceptance"], "NOT_ACCEPTED")
+            self.assertEqual(data["coverage_status"], "INVENTORY_UNKNOWN")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
 
     def test_provider_empty_cells_count_as_covered(self):
         with tempfile.TemporaryDirectory() as td:
             rows = rows_for([1]) + [{"endpoint": "car_data", "session_key": 9000, "driver_number": 3, "rows": 0,
-                                     "status": "ok", "file_path": ""}]
-            write_run(td, {"status": "RESTORED", "cumulative": True, "candidates": []}, COMPLETE, rows,
-                      [cell("car_data", 9000, 1), cell("location", 9000, 1)])
+                                     "status": "ok", "file_path": ""},
+                                    {"endpoint": "location", "session_key": 9000, "driver_number": 3, "rows": 0,
+                                     "status": "not_found", "file_path": ""}]
+            write_run(td, CUM, COMPLETE, rows, [cell("car_data", 9000, 1), cell("location", 9000, 1)])
             _, data, _ = self.run_truth(td)
-            self.assertEqual(data["confirmed_empty_cells"], 1)
+            self.assertEqual(data["confirmed_empty_cells"], 2)
             self.assertEqual(data["run_outcome"], "COMPLETE")
 
     def test_certified_lineage_round_trips_into_next_restore(self):
@@ -262,6 +291,165 @@ class RunTruthHonestyTests(unittest.TestCase):
             self.assertIn("RUN_TRUTH:", summary)
 
 
+class IndependentInventoryTests(unittest.TestCase):
+    """Codex review 2026-12-16 21:24 Toronto, finding B1: the expected universe must not
+    come from the rows it checks."""
+
+    run_truth = RunTruthHonestyTests.run_truth
+
+    def test_codex_b1_reproduction_hidden_session_and_drivers_are_missing(self):
+        # Selected 111 and 222, rosters 111/44 and 222/4, manifest only has car_data/111/44 rows=0 ok.
+        rows = [{"endpoint": "car_data", "session_key": 111, "driver_number": 44, "rows": 0,
+                 "status": "ok", "file_path": ""}]
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows, [], roster={111: {44}, 222: {4}}, selected=(111, 222))
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["expected_cells"], 4)
+            self.assertEqual(data["confirmed_empty_cells"], 1)
+            self.assertEqual(data["missing_cells"], 3)
+            self.assertEqual(data["missing_reasons"], {"missing:no_manifest_row": 3})
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCOMPLETE")
+            self.assertEqual(data["run_outcome"], "COMPLETE_COVERAGE_UNVERIFIED")
+            self.assertTrue(data["contradiction"])
+            self.assertEqual(code, 1)
+
+    def test_codex_b1_skipped_existing_without_file_is_not_provider_empty(self):
+        rows = rows_for([1]) + [{"endpoint": "car_data", "session_key": 9000, "driver_number": 2, "rows": 0,
+                                 "status": "skipped_existing", "file_path": ""},
+                                {"endpoint": "location", "session_key": 9000, "driver_number": 2, "rows": 5,
+                                 "status": "ok", "file_path": ""}]
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows, ALL_CELLS[:1] + [cell("location", 9000, 1), cell("location", 9000, 2)])
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["confirmed_empty_cells"], 0)
+            self.assertEqual(data["missing_reasons"], {"missing:skipped_existing": 1})
+            self.assertEqual(code, 1)
+
+    def test_selected_session_with_empty_roster_is_held_not_complete(self):
+        # Driver discovery for 222 returned nobody and logged nothing: indistinguishable from a hidden failure.
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS, roster={9000: {1, 2}}, selected=(9000, 222))
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["coverage_status"], "INVENTORY_HOLD_DISCOVERY")
+            self.assertEqual(data["sessions_without_roster"], [{"session_key": 222, "discovery": "empty_unexplained"}])
+            self.assertEqual(data["run_outcome"], "COMPLETE_COVERAGE_UNVERIFIED")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
+            self.assertFalse(data["contradiction"])  # unknown, not proof of loss
+            self.assertEqual(code, 0)
+
+    def test_failed_driver_discovery_is_named(self):
+        rows = rows_for([1, 2]) + [{"endpoint": "drivers", "session_key": 222, "driver_number": "", "rows": 0,
+                                    "status": "failed: {'status_code': 429}", "file_path": ""}]
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, {"status": "FAIL_PROVIDER_HOLD", "budget_block_reason": "provider_rate_limited_http_429"},
+                      rows, ALL_CELLS, roster={9000: {1, 2}}, selected=(9000, 222))
+            _, data, _ = self.run_truth(td)
+            self.assertEqual(data["sessions_without_roster"], [{"session_key": 222, "discovery": "failed"}])
+            self.assertEqual(data["run_outcome"], "PROVIDER_429_FAIL")
+
+    def test_duplicate_rows_do_not_inflate_coverage(self):
+        rows = rows_for([1, 2]) + rows_for([2])
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows, ALL_CELLS)
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["present_cells"], 4)
+            self.assertEqual(data["duplicate_rows"], 2)
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCONSISTENT")
+            self.assertEqual(code, 1)
+
+    def test_out_of_universe_rows_are_inconsistent(self):
+        rows = rows_for([1, 2]) + [{"endpoint": "car_data", "session_key": 555, "driver_number": 9, "rows": 5,
+                                    "status": "ok", "file_path": ""}]
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows, ALL_CELLS, roster={9000: {1, 2}})
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["out_of_universe_rows"], 1)
+            self.assertEqual(data["coverage_status"], "INVENTORY_INCONSISTENT")
+            self.assertEqual(code, 1)
+
+    def test_unreadable_parquet_is_missing_not_present(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS[1:])
+            bad = Path(td) / "raw" / ALL_CELLS[0]
+            bad.parent.mkdir(parents=True, exist_ok=True)
+            bad.write_bytes(b"PAR1 not really parquet")
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["missing_reasons"], {"missing:unreadable_or_empty_file": 1})
+            self.assertEqual(code, 1)
+
+    def test_content_conflicts_hold_the_verdict(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, dict(CUM, content_conflicts=2), COMPLETE, rows_for([1, 2]), ALL_CELLS)
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["coverage_status"], "INVENTORY_COMPLETE")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
+            self.assertEqual(code, 0)
+
+    def test_inventory_digest_changes_with_cell_state(self):
+        digests = []
+        for cells in (ALL_CELLS, ALL_CELLS[:3]):
+            with tempfile.TemporaryDirectory() as td:
+                write_run(td, CUM, COMPLETE, rows_for([1, 2]), cells)
+                _, data, _ = self.run_truth(td)
+                digests.append(data["inventory_sha256"])
+        self.assertEqual(len(digests[0]), 64)
+        self.assertNotEqual(digests[0], digests[1])
+
+    def test_no_sessions_selected_is_empty_not_complete(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, {"status": "NO_COMPLETED_SESSIONS_SELECTED"}, None, [], roster=False, selected=())
+            code, data, _ = self.run_truth(td)
+            self.assertEqual(data["coverage_status"], "INVENTORY_EMPTY")
+            self.assertEqual(data["coverage_verdict"], "HOLD")
+            self.assertEqual(code, 0)
+
+
+class ValidationTruthTests(unittest.TestCase):
+    """Codex finding B2: eligibility is not execution."""
+
+    def test_eligibility_is_separate_from_execution(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS)
+            _, data, _ = RunTruthHonestyTests.run_truth(self, td)
+            self.assertTrue(data["validation_eligible"])
+            self.assertIsNone(data["validation_executed"])
+            self.assertNotIn("validation_runs", data)
+
+    def test_validation_job_records_actual_outcome(self):
+        vt = importlib.import_module("openf1_validation_truth")
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, CUM, COMPLETE, rows_for([1, 2]), ALL_CELLS)
+            RunTruthHonestyTests.run_truth(self, td)
+            for rep, val, executed, passed in (("success", "success", True, True),
+                                               ("success", "failure", True, False),
+                                               ("failure", "skipped", False, False)):
+                with self.subTest(validate=val):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(vt.main(["--output-dir", td, "--report-outcome", rep,
+                                                  "--validate-outcome", val]), 0)
+                    rec = json.loads((Path(td) / "manifests" / "validation_truth.json").read_text())
+                    self.assertEqual(rec["validation_executed"], executed)
+                    self.assertEqual(rec["validation_passed"], passed)
+                    self.assertEqual(rec["validated_run_outcome"], "COMPLETE")
+                    self.assertTrue(rec["run_truth_found"])
+
+
+class BoundedLineageSemanticsTests(unittest.TestCase):
+    def test_truncated_listing_can_be_cumulative_when_certified_ancestor_reached(self):
+        # Page 1 (newest 100) contains a certified cumulative ancestor; page 2 is never listed.
+        arts = [art(i, f"2027-01-01T00:00:00Z-{1000 - i:04d}") for i in range(150)]
+        blobs = {i: make_zip(FEW, cumulative=False) for i in range(150)}
+        blobs[5] = make_zip(FULL, cumulative=True)
+        calls = []
+        with tempfile.TemporaryDirectory() as td:
+            report = run_main(td, paged_get(arts, blobs, calls), "--max-listing-pages", "1")
+            self.assertTrue(report["listing_truncated"])
+            self.assertTrue(report["cumulative"])
+            self.assertEqual(report["stopped_reason"], "reached_cumulative_checkpoint")
+            self.assertEqual(report["cumulative_semantics"], "bounded_lineage_not_season_completeness")
+            self.assertEqual(sum(1 for c in calls if c[0] == "download"), 6)
+
+
 class WorkflowTruthWiringTests(unittest.TestCase):
     def test_truth_writer_failure_is_visible_and_record_is_retained(self):
         for name in ("openf1-prerace-auto-ingest.yml", "openf1-full-historical-auto-ingest.yml"):
@@ -271,14 +459,32 @@ class WorkflowTruthWiringTests(unittest.TestCase):
                 names = [s.get("name", "") for s in steps]
                 t = next(i for i, n in enumerate(names) if n.startswith("Record run-level truth"))
                 self.assertNotIn("|| true", steps[t]["run"])
-                # run_truth.json lives in OUTPUT_DIR/manifests; the 90-day checkpoint artifact
-                # uploads OUTPUT_DIR after the truth step, and the resume upload carries raw/ lineage.
+                # run_truth.json lives in OUTPUT_DIR/manifests; the checkpoint artifact (60 days
+                # pre-race, 90 days full-historical) uploads OUTPUT_DIR after the truth step, and
+                # the resume upload carries raw/ lineage.
                 c = names.index("Upload extraction checkpoint artifact")
                 r = names.index("Upload resumable raw checkpoint for the next run")
                 self.assertLess(t, c)
                 self.assertLess(t, r)
                 self.assertEqual(steps[c]["with"]["path"], "${{ env.OUTPUT_DIR }}")
                 self.assertIn("always()", steps[c]["if"])
+
+    def test_validation_job_records_what_it_actually_did(self):
+        for name in ("openf1-prerace-auto-ingest.yml", "openf1-full-historical-auto-ingest.yml"):
+            with self.subTest(workflow=name):
+                doc = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text())
+                steps = doc["jobs"]["validate_report_and_upload"]["steps"]
+                names = [s.get("name", "") for s in steps]
+                v = next(i for i, n in enumerate(names) if n.startswith("Record validation truth"))
+                u = names.index("Upload final validated artifact")
+                self.assertLess(v, u)
+                self.assertIn("always()", steps[v]["if"])
+                self.assertIn("steps.validate.outcome", steps[v]["run"])
+                self.assertIn("steps.report.outcome", steps[v]["run"])
+                self.assertNotIn("|| true", steps[v]["run"])
+                ids = {s.get("id") for s in steps}
+                self.assertTrue({"report", "validate"} <= ids)
+                self.assertEqual(steps[u]["with"]["path"], "${{ env.OUTPUT_DIR }}")
 
 
 if __name__ == "__main__":
