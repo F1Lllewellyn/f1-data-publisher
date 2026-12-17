@@ -405,14 +405,88 @@ def backstop(records, now, *, fetch=github_get):
     return out
 
 
+STATUS_MEANING = {
+    "PARTIAL_ORIGINAL_BYTES_RETAINED":
+        "Verified original bytes WERE retained for this session, but no replica covered "
+        "the complete window. This is not green: the window is incomplete.",
+    "FAIL_MISSED_CAPTURE_WINDOW":
+        "No artifact passed verification, so no verified original bytes are retained "
+        "for this window.",
+    "FAIL_CATALOG_TRUNCATED":
+        "The artifact listing was truncated, so whether bytes were retained is UNKNOWN. "
+        "This is not proof of a miss.",
+    "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE":
+        "External custody evidence (run, attempt, digest or calendar) was unavailable, "
+        "so whether bytes were retained is UNKNOWN. This is not proof of a miss.",
+    "FAIL_WATCHDOG_ERROR":
+        "The watchdog itself failed, so whether bytes were retained is UNKNOWN.",
+}
+
+
+def _artifact_line(entry, run_url, verified):
+    fields = [f"artifact `{entry.get('artifact')}` (id {entry.get('artifact_id')})",
+              f"replica {entry.get('replica')}",
+              f"run {run_url}/{entry.get('run_id')} attempt {entry.get('run_attempt')}",
+              f"zip digest `{entry.get('artifact_digest')}`"]
+    if verified and "complete_window" in entry:
+        fields.append("complete window" if entry["complete_window"] else "partial window")
+    if entry.get("reason"):
+        fields.append(f"reason `{entry['reason']}`")
+    return "- " + ", ".join(fields)
+
+
+def alert_body(report, *, session_id, drill, watchdog_run_url, runs_base_url, report_artifact):
+    """Issue text that says exactly what the report shows was, or was not, retained."""
+    status = report.get("status") if isinstance(report, dict) else None
+    status = status if isinstance(status, str) and status else "UNKNOWN"
+    kind = ("DRILL (synthetic recorder, no provider data; an expected-negative drill "
+            "outcome is not an outage)" if drill else "LIVE session")
+    lines = [f"Session `{session_id}`: {kind}.", "",
+             f"Watchdog status: `{status}`.", ""]
+    if status == "UNKNOWN":
+        lines.append("The watchdog report is missing or unreadable, so whether bytes were "
+                     "retained is UNKNOWN (infrastructure failure, not proof of a miss).")
+    else:
+        lines.append(STATUS_MEANING.get(status, "Unrecognised status; treat retention as UNKNOWN."))
+    report = report if isinstance(report, dict) else {}
+    verified = [v for v in report.get("verified") or [] if isinstance(v, dict)]
+    rejected = [r for r in report.get("rejected") or [] if isinstance(r, dict)]
+    if verified:
+        lines += ["", "Verified (manifest-bound) original bytes retained:"]
+        lines += [_artifact_line(v, runs_base_url, True) for v in verified]
+    if rejected:
+        lines += ["", "Artifacts found but NOT verified (raw unverified fragments may exist "
+                  "in them; they do not count as captured bytes):"]
+        lines += [_artifact_line(r, runs_base_url, False) for r in rejected]
+    if status == "FAIL_MISSED_CAPTURE_WINDOW" and not verified and not rejected:
+        lines += ["", "No capture artifact for this session was found at all."]
+    lines += ["", f"Watchdog run: {watchdog_run_url}",
+              f"Full report: artifact `{report_artifact}` of that run (report.json)."]
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=["watchdog", "backstop"])
+    ap.add_argument("command", choices=["watchdog", "backstop", "alert-body"])
     ap.add_argument("--session-id", default="")
     ap.add_argument("--drill-anchor", default="")
     ap.add_argument("--calendar", type=Path, default=cal.DEFAULT_CALENDAR)
     ap.add_argument("--report", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.command == "alert-body":
+        try:
+            report = json.loads(args.report.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = None
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        repo = os.environ.get("GITHUB_REPOSITORY", "")
+        run_id = os.environ.get("GITHUB_RUN_ID", "")
+        sys.stdout.write(alert_body(
+            report, session_id=args.session_id, drill=bool(args.drill_anchor),
+            watchdog_run_url=f"{server}/{repo}/actions/runs/{run_id}",
+            runs_base_url=f"{server}/{repo}/actions/runs",
+            report_artifact=os.environ.get("REPORT_ARTIFACT", "")))
+        return 0
     now = dt.datetime.now(dt.timezone.utc)
     try:
         records, _ = cal.load_records(args.calendar, args.drill_anchor or None)
