@@ -1,0 +1,28 @@
+name: F1 2027 Live Capture Offline Tests
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/live_capture/f1_2027_*.py'
+      - 'configs/live_capture/f1_2027_session_calendar.json'
+      - 'tests/test_f1_2027_*.py'
+      - '.github/workflows/f1-2027-live-capture*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Calendar, planner, capture and watchdog tests (no provider, no credentials)
+        run: python -m unittest discover -s tests -p 'test_f1_2027_*.py' -v
+      - name: Calendar verification report
+        run: python scripts/live_capture/f1_2027_calendar_v1.py verify

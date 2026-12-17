@@ -1,0 +1,66 @@
+name: F1 2027 Live Capture Watchdog
+
+# Dispatched by each arming chain 30 minutes after a window closes. Fails,
+# and opens an issue, unless a capture artifact's bytes match its manifest
+# and were first observed inside the window.
+run-name: F1 2027 watchdog ${{ inputs.session_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        required: true
+        type: string
+      drill_anchor:
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: f1-2027-watchdog-${{ inputs.session_id }}
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SESSION_ID: ${{ inputs.session_id }}
+      DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Verify retained original bytes for the closed window
+        run: |
+          python scripts/live_capture/f1_2027_capture_watchdog_v1.py watchdog \
+            --session-id "$SESSION_ID" --drill-anchor "$DRILL_ANCHOR" \
+            --report _runtime/f1_2027_watchdog/report.json
+      - name: Keep the watchdog report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1-2027-watchdog-${{ inputs.session_id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _runtime/f1_2027_watchdog/**
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Open a missed-window issue
+        if: failure()
+        run: |
+          set -euo pipefail
+          TITLE="[F1-2027-CAPTURE-MISSED] $SESSION_ID"
+          if gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$TITLE"; then
+            echo "issue already open"; exit 0
+          fi
+          STATUS=$(python -c "import json;print(json.load(open('_runtime/f1_2027_watchdog/report.json')).get('status','UNKNOWN'))" 2>/dev/null || echo UNKNOWN)
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" \
+            -f body="Watchdog status: \`$STATUS\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. No verified original bytes were found for this window."

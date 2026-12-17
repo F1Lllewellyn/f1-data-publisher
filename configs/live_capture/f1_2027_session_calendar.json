@@ -1,0 +1,706 @@
+{
+  "schema": "f1-2027-session-calendar-v1",
+  "season": 2027,
+  "notes": [
+    "Race sessions only. FP, sprint qualifying, sprint and qualifying are added when the official per-event timetable gives their dates and times.",
+    "A session is armed only when the verifier marks it VERIFIED. See docs/live_capture_2027/DESIGN.md."
+  ],
+  "sources": {
+    "F1_OFFICIAL_START_TIMES_2027": {
+      "kind": "official",
+      "publisher": "Formula 1",
+      "url": "https://formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G",
+      "published_utc": "2026-12-09T11:11:00Z",
+      "retrieved_utc": "2026-12-17T00:40:00Z"
+    },
+    "MOTORSPORT_COM_START_TIMES_2027": {
+      "kind": "press",
+      "publisher": "Motorsport.com",
+      "url": "https://motorsport.com/f1/news/f1-2027-race-start-times-in-full/10881745/",
+      "published_utc": null,
+      "retrieved_utc": "2026-12-17T00:41:00Z",
+      "note": "Page shows 'Edited: Dec 9, 2026, 12:44 PM' with no timezone."
+    },
+    "RACINGNEWS365_START_TIMES_2027": {
+      "kind": "press",
+      "publisher": "RacingNews365",
+      "url": "https://racingnews365.com/2027-f1-calendar-grand-prix-start-times-confirmed-by-fia",
+      "published_utc": "2026-12-09T11:20:00Z",
+      "retrieved_utc": "2026-12-17T00:45:00Z"
+    }
+  },
+  "events": [
+    {
+      "round": 1,
+      "event_id": "2027_bahrain",
+      "name": "Bahrain Grand Prix",
+      "timezone": "Asia/Bahrain",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-03-14T18:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-03-14T18:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-03-14T18:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-03-14T18:00",
+              "utc_start": "2027-03-14T15:00:00Z",
+              "note": "derived from UK time 15:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "event_id": "2027_saudi_arabia",
+      "name": "Saudi Arabian Grand Prix",
+      "timezone": "Asia/Riyadh",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-03-21T21:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-03-21T21:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-03-21T21:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-03-21T21:00",
+              "utc_start": "2027-03-21T18:00:00Z",
+              "note": "derived from UK time 18:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "event_id": "2027_australia",
+      "name": "Australian Grand Prix",
+      "timezone": "Australia/Melbourne",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-04-04T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-04-04T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-04-04T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-04-04T15:00",
+              "utc_start": "2027-04-04T04:00:00Z",
+              "note": "derived from UK time 05:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "event_id": "2027_japan",
+      "name": "Japanese Grand Prix",
+      "timezone": "Asia/Tokyo",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-04-11T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-04-11T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-04-11T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-04-11T15:00",
+              "utc_start": "2027-04-11T06:00:00Z",
+              "note": "derived from UK time 07:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "event_id": "2027_china",
+      "name": "Chinese Grand Prix",
+      "timezone": "Asia/Shanghai",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-04-18T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-04-18T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-04-18T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-04-18T15:00",
+              "utc_start": "2027-04-18T07:00:00Z",
+              "note": "derived from UK time 08:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "event_id": "2027_miami",
+      "name": "Miami Grand Prix",
+      "timezone": "America/New_York",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-05-02T16:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-05-02T16:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-05-02T16:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-05-02T16:00",
+              "utc_start": "2027-05-02T20:00:00Z",
+              "note": "derived from UK time 21:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "event_id": "2027_canada",
+      "name": "Canadian Grand Prix",
+      "timezone": "America/Toronto",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-05-23T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-05-23T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-05-23T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-05-23T15:00",
+              "utc_start": "2027-05-23T19:00:00Z",
+              "note": "derived from UK time 20:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "event_id": "2027_monaco",
+      "name": "Monaco Grand Prix",
+      "timezone": "Europe/Monaco",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-06-06T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-06-06T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-06-06T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-06-06T15:00",
+              "utc_start": "2027-06-06T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "event_id": "2027_portugal",
+      "name": "Portuguese Grand Prix",
+      "timezone": "Europe/Lisbon",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-06-20T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-06-20T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-06-20T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-06-20T15:00",
+              "utc_start": "2027-06-20T14:00:00Z",
+              "note": "derived from UK time 15:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "event_id": "2027_great_britain",
+      "name": "British Grand Prix",
+      "timezone": "Europe/London",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-07-04T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-07-04T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-07-04T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-07-04T15:00",
+              "utc_start": "2027-07-04T14:00:00Z",
+              "note": "derived from UK time 15:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "event_id": "2027_austria",
+      "name": "Austrian Grand Prix",
+      "timezone": "Europe/Vienna",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-07-11T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-07-11T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-07-11T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-07-11T15:00",
+              "utc_start": "2027-07-11T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "event_id": "2027_belgium",
+      "name": "Belgian Grand Prix",
+      "timezone": "Europe/Brussels",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-07-25T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-07-25T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-07-25T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-07-25T15:00",
+              "utc_start": "2027-07-25T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "event_id": "2027_hungary",
+      "name": "Hungarian Grand Prix",
+      "timezone": "Europe/Budapest",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-08-01T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-08-01T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-08-01T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-08-01T15:00",
+              "utc_start": "2027-08-01T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "event_id": "2027_italy",
+      "name": "Italian Grand Prix",
+      "timezone": "Europe/Rome",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-09-05T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-09-05T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-09-05T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-09-05T15:00",
+              "utc_start": "2027-09-05T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "event_id": "2027_spain",
+      "name": "Spanish Grand Prix",
+      "timezone": "Europe/Madrid",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-09-12T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-09-12T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-09-12T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-09-12T15:00",
+              "utc_start": "2027-09-12T13:00:00Z",
+              "note": "derived from UK time 14:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 16,
+      "event_id": "2027_azerbaijan",
+      "name": "Azerbaijan Grand Prix",
+      "timezone": "Asia/Baku",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-09-26T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-09-26T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-09-26T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-09-26T15:00",
+              "utc_start": "2027-09-26T11:00:00Z",
+              "note": "derived from UK time 12:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 17,
+      "event_id": "2027_turkey",
+      "name": "Turkish Grand Prix",
+      "timezone": "Europe/Istanbul",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-10-03T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-10-03T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-10-03T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-10-03T15:00",
+              "utc_start": "2027-10-03T12:00:00Z",
+              "note": "derived from UK time 13:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 18,
+      "event_id": "2027_singapore",
+      "name": "Singapore Grand Prix",
+      "timezone": "Asia/Singapore",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-10-10T20:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-10-10T20:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-10-10T20:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-10-10T20:00",
+              "utc_start": "2027-10-10T12:00:00Z",
+              "note": "derived from UK time 13:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 19,
+      "event_id": "2027_united_states",
+      "name": "United States Grand Prix",
+      "timezone": "America/Chicago",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-10-24T15:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-10-24T15:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-10-24T15:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-10-24T15:00",
+              "utc_start": "2027-10-24T20:00:00Z",
+              "note": "derived from UK time 21:00 BST printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 20,
+      "event_id": "2027_mexico_city",
+      "name": "Mexico City Grand Prix",
+      "timezone": "America/Mexico_City",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-10-31T14:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-10-31T14:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-10-31T14:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-10-31T14:00",
+              "utc_start": "2027-10-31T20:00:00Z",
+              "note": "derived from UK time 20:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 21,
+      "event_id": "2027_sao_paulo",
+      "name": "Sao Paulo Grand Prix",
+      "timezone": "America/Sao_Paulo",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-11-07T14:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-11-07T14:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-11-07T14:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-11-07T14:00",
+              "utc_start": "2027-11-07T17:00:00Z",
+              "note": "derived from UK time 17:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 22,
+      "event_id": "2027_las_vegas",
+      "name": "Las Vegas Grand Prix",
+      "timezone": "America/Los_Angeles",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-11-20T20:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-11-20T20:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-11-20T20:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-11-20T20:00",
+              "utc_start": "2027-11-21T04:00:00Z",
+              "note": "derived from UK time 04:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 23,
+      "event_id": "2027_qatar",
+      "name": "Qatar Grand Prix",
+      "timezone": "Asia/Qatar",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-12-05T19:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-12-05T19:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-12-05T19:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-12-05T19:00",
+              "utc_start": "2027-12-05T16:00:00Z",
+              "note": "derived from UK time 16:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 24,
+      "event_id": "2027_abu_dhabi",
+      "name": "Abu Dhabi Grand Prix",
+      "timezone": "Asia/Dubai",
+      "sessions": [
+        {
+          "session_type": "race",
+          "local_start": "2027-12-12T17:00",
+          "attestations": [
+            {
+              "source": "F1_OFFICIAL_START_TIMES_2027",
+              "local_start": "2027-12-12T17:00"
+            },
+            {
+              "source": "MOTORSPORT_COM_START_TIMES_2027",
+              "local_start": "2027-12-12T17:00"
+            },
+            {
+              "source": "RACINGNEWS365_START_TIMES_2027",
+              "local_start": "2027-12-12T17:00",
+              "utc_start": "2027-12-12T13:00:00Z",
+              "note": "derived from UK time 13:00 GMT printed by source"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
