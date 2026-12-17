@@ -757,5 +757,86 @@ class WorkflowGuardTests(unittest.TestCase):
             self.assertTrue((WORKFLOWS / name).exists(), name)
 
 
+class AlertBodyTests(unittest.TestCase):
+    """Codex A4: the alert must say what the report shows was retained."""
+
+    def body(self, report, drill=True):
+        return wd.alert_body(report, session_id="drill_X_1", drill=drill,
+                             watchdog_run_url="https://gh/r/actions/runs/9",
+                             runs_base_url="https://gh/r/actions/runs",
+                             report_artifact="f1-2027-watchdog-drill_X_1-9-1")
+
+    def entry(self, **over):
+        e = {"artifact": "f1-2027-capture-drill_X_1-a-11-1", "artifact_id": 101, "run_id": 11,
+             "run_attempt": 1, "replica": "a", "artifact_digest": "sha256:" + "ab" * 32,
+             "reason": "CAPTURED_ORIGINAL_BYTES_PARTIAL", "complete_window": False}
+        e.update(over)
+        return e
+
+    def test_partial_says_bytes_were_retained(self):
+        text = self.body({"status": "PARTIAL_ORIGINAL_BYTES_RETAINED",
+                          "verified": [self.entry(), self.entry(replica="b", artifact_id=102)],
+                          "rejected": []})
+        self.assertIn("Verified original bytes WERE retained", text)
+        self.assertIn("not green", text)
+        self.assertNotIn("No verified original bytes", text)
+        self.assertIn("id 101", text)
+        self.assertIn("id 102", text)
+        self.assertIn("partial window", text)
+        self.assertIn("https://gh/r/actions/runs/11 attempt 1", text)
+        self.assertIn("DRILL", text)
+
+    def test_missed_with_unverified_fragments(self):
+        text = self.body({"status": "FAIL_MISSED_CAPTURE_WINDOW", "verified": [],
+                          "rejected": [self.entry(reason="ARTIFACT_LAYOUT", complete_window=False)]})
+        self.assertIn("no verified original bytes are retained", text)
+        self.assertIn("raw unverified fragments", text)
+        self.assertIn("ARTIFACT_LAYOUT", text)
+        self.assertNotIn("No capture artifact for this session was found at all", text)
+        self.assertNotIn("partial window", text)   # unverified: no coverage claim
+
+    def test_missed_with_no_artifact(self):
+        text = self.body({"status": "FAIL_MISSED_CAPTURE_WINDOW", "verified": [], "rejected": []},
+                         drill=False)
+        self.assertIn("No capture artifact for this session was found at all", text)
+        self.assertIn("LIVE session", text)
+        self.assertNotIn("DRILL", text)
+
+    def test_unknown_states_never_claim_a_miss(self):
+        for status in ("FAIL_CATALOG_TRUNCATED", "FAIL_CUSTODY_EVIDENCE_UNAVAILABLE",
+                       "FAIL_WATCHDOG_ERROR"):
+            text = self.body({"status": status, "verified": [], "rejected": []})
+            self.assertIn("UNKNOWN", text, status)
+            self.assertNotIn("No capture artifact for this session was found at all", text)
+        for report in (None, {}, {"status": 7}, "garbage"):
+            text = self.body(report)
+            self.assertIn("UNKNOWN", text)
+            self.assertIn("not proof of a miss", text)
+
+    def test_cli_reads_report_and_missing_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            path.write_text(json.dumps({"status": "PARTIAL_ORIGINAL_BYTES_RETAINED",
+                                        "verified": [self.entry()], "rejected": []}))
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                self.assertEqual(wd.main(["alert-body", "--session-id", "drill_X_1",
+                                          "--drill-anchor", "2026-12-17T09:41:00Z",
+                                          "--report", str(path)]), 0)
+            self.assertIn("WERE retained", out.getvalue())
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                wd.main(["alert-body", "--session-id", "s", "--report", str(Path(tmp) / "none.json")])
+            self.assertIn("UNKNOWN", out.getvalue())
+            self.assertFalse((Path(tmp) / "none.json").exists())
+
+    def test_workflow_uses_status_specific_body(self):
+        body = (WORKFLOWS / "f1-2027-live-capture-watchdog.yml").read_text()
+        self.assertNotIn("No verified original bytes were found for this window", body)
+        self.assertIn("alert-body", body)
+        self.assertIn('grep -Fxq "$TITLE"', body)   # deduplication kept
+        self.assertIn("if: failure()", body)        # partial stays non-green and alerts
+
+
 if __name__ == "__main__":
     unittest.main()

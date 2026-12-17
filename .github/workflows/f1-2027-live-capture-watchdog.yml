@@ -53,7 +53,7 @@ jobs:
           path: _runtime/f1_2027_watchdog/**
           if-no-files-found: warn
           retention-days: 90
-      - name: Open a missed-window issue
+      - name: Open a capture alert issue (status-specific text)
         if: failure()
         run: |
           set -euo pipefail
@@ -61,6 +61,12 @@ jobs:
           if gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$TITLE"; then
             echo "issue already open"; exit 0
           fi
-          STATUS=$(python -c "import json;print(json.load(open('_runtime/f1_2027_watchdog/report.json')).get('status','UNKNOWN'))" 2>/dev/null || echo UNKNOWN)
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" \
-            -f body="Watchdog status: \`$STATUS\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. No verified original bytes were found for this window."
+          # Status-specific text: partial bytes, unverified fragments, no artifact
+          # and unknown (infrastructure) are distinct outcomes and must read so.
+          REPORT_ARTIFACT="f1-2027-watchdog-${SESSION_ID}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            python scripts/live_capture/f1_2027_capture_watchdog_v1.py alert-body \
+            --session-id "$SESSION_ID" --drill-anchor "$DRILL_ANCHOR" \
+            --report _runtime/f1_2027_watchdog/report.json > _alert_body.md \
+            || printf 'Session `%s`: watchdog failed and the alert text could not be built; retention UNKNOWN.\nRun: %s/%s/actions/runs/%s\n' \
+                 "$SESSION_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > _alert_body.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -F body=@_alert_body.md
