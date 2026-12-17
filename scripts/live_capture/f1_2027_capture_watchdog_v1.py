@@ -71,48 +71,102 @@ def github_get(path, *, token=None):
     return payload
 
 
-def verify_artifact(zip_bytes, record):
-    """Return (ok, reason). Every check must pass; a forged manifest fails."""
+CAPTURE_WORKFLOW_PATH = ".github/workflows/" + CAPTURE_WORKFLOW
+MAX_PAGES = 10          # 1,000 runs or artifacts per listing, then say so
+WINDOW_FIELDS = ("scheduled_start_utc", "window_start_utc", "window_end_utc")
+
+
+def paged(fetch, path, key):
+    """Read every page of a GitHub listing, bounded. Returns (items, truncated)."""
+    items = []
+    sep = "&" if "?" in path else "?"
+    for page in range(1, MAX_PAGES + 1):
+        payload = json.loads(fetch(f"{path}{sep}per_page=100&page={page}"))
+        if not isinstance(payload, dict) or not isinstance(payload.get(key), list):
+            raise ValueError("CATALOG_MALFORMED")
+        items.extend(payload[key])
+        if len(payload[key]) < 100:
+            return items, False
+    return items, True
+
+
+def parse_artifact_name(name, session_id):
+    """f1-2027-capture-<session>-<replica>-<run_id>-<attempt>, exactly."""
+    prefix = f"f1-2027-capture-{session_id}-"
+    if not isinstance(name, str) or not name.startswith(prefix):
+        return None
+    parts = name[len(prefix):].split("-")
+    if len(parts) != 3 or parts[0] not in {"a", "b", "manual"}:
+        return None
+    if not (parts[1].isdigit() and parts[2].isdigit()):
+        return None
+    return {"replica": parts[0], "run_id": int(parts[1]), "attempt": int(parts[2])}
+
+
+def verify_artifact(zip_bytes, record, run=None, ident=None):
+    """Return (ok, reason, complete). Every check must pass; a forged or
+    re-labelled manifest fails. A verified PARTIAL capture is ok but not
+    complete."""
     try:
         with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
             names = archive.namelist()
             manifests = [n for n in names if n.split("/")[-1] == MANIFEST]
             packets = [n for n in names if n.split("/")[-1] == PACKETS]
             if len(manifests) != 1 or len(packets) != 1:
-                return False, "ARTIFACT_LAYOUT"
+                return False, "ARTIFACT_LAYOUT", False
             manifest = json.loads(archive.read(manifests[0]))
             raw = archive.read(packets[0])
     except (zipfile.BadZipFile, KeyError, ValueError, OSError):
-        return False, "ARTIFACT_UNREADABLE"
+        return False, "ARTIFACT_UNREADABLE", False
     if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
-        return False, "SCHEMA"
+        return False, "SCHEMA", False
     if manifest.get("session_id") != record["session_id"]:
-        return False, "SESSION_MISMATCH"
+        return False, "SESSION_MISMATCH", False
+    if any(manifest.get(f) != record[f] for f in WINDOW_FIELDS):
+        return False, "WINDOW_MISMATCH", False
     if manifest.get("drill") is not (record["session_type"] == "drill"):
-        return False, "DRILL_FLAG_MISMATCH"
-    if manifest.get("result") not in {"CAPTURED_ORIGINAL_BYTES", "CAPTURED_ORIGINAL_BYTES_PARTIAL"}:
-        return False, "RESULT_NOT_CAPTURED"
+        return False, "DRILL_FLAG_MISMATCH", False
+    if run is not None and ident is not None:
+        # Bind the manifest to the Actions run and artifact it came from.
+        if (run.get("path") != CAPTURE_WORKFLOW_PATH
+                or run.get("event") != "workflow_dispatch"
+                or (run.get("repository") or {}).get("full_name") != REPO):
+            return False, "RUN_NOT_CAPTURE_WORKFLOW", False
+        if (ident["run_id"] != run.get("id")
+                or str(manifest.get("github_run_id")) != str(run.get("id"))
+                or str(manifest.get("github_run_attempt")) != str(ident["attempt"])
+                or manifest.get("replica") != ident["replica"]):
+            return False, "RUN_IDENTITY_MISMATCH", False
+        if manifest.get("github_sha") != run.get("head_sha"):
+            return False, "COMMIT_MISMATCH", False
+    result = manifest.get("result")
+    if result not in {"CAPTURED_ORIGINAL_BYTES", "CAPTURED_ORIGINAL_BYTES_PARTIAL"}:
+        return False, "RESULT_NOT_CAPTURED", False
     if any(manifest.get(flag) is not False for flag in FALSE_FLAGS):
-        return False, "AUTHORITY_FLAG_SET"
+        return False, "AUTHORITY_FLAG_SET", False
     if not raw or manifest.get("original_packet_bytes") != len(raw):
-        return False, "BYTE_COUNT_MISMATCH"
+        return False, "BYTE_COUNT_MISMATCH", False
     if manifest.get("original_packet_sha256") != hashlib.sha256(raw).hexdigest():
-        return False, "SHA256_MISMATCH"
+        return False, "SHA256_MISMATCH", False
     if type(manifest.get("packet_lines")) is not int or manifest["packet_lines"] < 1:
-        return False, "NO_PACKET_LINES"
+        return False, "NO_PACKET_LINES", False
     if manifest.get("event_time_utc") is not None:
-        return False, "EVENT_TIME_CLAIMED_AT_CAPTURE"
+        return False, "EVENT_TIME_CLAIMED_AT_CAPTURE", False
     try:
         first = cal.parse_utc(manifest.get("first_observed_utc"))
         ingested = cal.parse_utc(manifest.get("ingested_utc"))
     except (cal.CalendarError, ValueError):
-        return False, "CLOCKS_MISSING"
+        return False, "CLOCKS_MISSING", False
     ws, we = cal.parse_utc(record["window_start_utc"]), cal.parse_utc(record["window_end_utc"])
     if not ws <= first <= we:
-        return False, "FIRST_OBSERVED_OUTSIDE_WINDOW"
+        return False, "FIRST_OBSERVED_OUTSIDE_WINDOW", False
     if ingested < first:
-        return False, "INGESTED_BEFORE_OBSERVED"
-    return True, manifest["result"]
+        return False, "INGESTED_BEFORE_OBSERVED", False
+    complete = (result == "CAPTURED_ORIGINAL_BYTES"
+                and manifest.get("window_coverage") == "COMPLETE_WINDOW")
+    if result == "CAPTURED_ORIGINAL_BYTES" and not complete:
+        return False, "COVERAGE_LABEL_INCONSISTENT", False
+    return True, result, complete
 
 
 def assess(record, now, *, fetch=github_get):
@@ -120,39 +174,53 @@ def assess(record, now, *, fetch=github_get):
     if now < cal.parse_utc(record["window_end_utc"]):
         return {"status": "HOLD_WINDOW_NOT_CLOSED", "session_id": record["session_id"]}
     since = cal.iso(cal.parse_utc(record["window_start_utc"]) - dt.timedelta(hours=2))
-    runs = json.loads(fetch(f"actions/workflows/{CAPTURE_WORKFLOW}/runs"
-                            f"?event=workflow_dispatch&created=%3E%3D{since}&per_page=100"))
-    if not isinstance(runs, dict) or not isinstance(runs.get("workflow_runs"), list):
-        raise ValueError("RUN_CATALOG_MALFORMED")
-    prefix = f"f1-2027-capture-{record['session_id']}-"
+    runs, truncated = paged(fetch, f"actions/workflows/{CAPTURE_WORKFLOW}/runs"
+                                   f"?event=workflow_dispatch&created=%3E%3D{since}",
+                            "workflow_runs")
     verified, rejected = [], []
-    for run in runs["workflow_runs"]:
+    for run in runs:
         run_id = run.get("id") if isinstance(run, dict) else None
         if type(run_id) is not int or run.get("status") != "completed":
             continue
-        listing = json.loads(fetch(f"actions/runs/{run_id}/artifacts?per_page=100"))
-        for art in listing.get("artifacts", []) if isinstance(listing, dict) else []:
-            name = art.get("name", "")
-            if not name.startswith(prefix) or art.get("expired") or type(art.get("id")) is not int:
+        arts, more = paged(fetch, f"actions/runs/{run_id}/artifacts", "artifacts")
+        truncated = truncated or more
+        for art in arts:
+            ident = parse_artifact_name(art.get("name"), record["session_id"])
+            if ident is None or art.get("expired") or type(art.get("id")) is not int:
                 continue
-            ok, reason = verify_artifact(fetch(f"actions/artifacts/{art['id']}/zip"), record)
-            entry = {"artifact": name, "run_id": run_id, "reason": reason}
+            ok, reason, complete = verify_artifact(
+                fetch(f"actions/artifacts/{art['id']}/zip"), record, run, ident)
+            entry = {"artifact": art["name"], "artifact_id": art["id"], "run_id": run_id,
+                     "run_attempt": ident["attempt"], "replica": ident["replica"],
+                     "head_sha": run.get("head_sha"), "reason": reason,
+                     "complete_window": complete,
+                     "artifact_digest": art.get("digest")}
             (verified if ok else rejected).append(entry)
-    replicas = sorted({v["artifact"][len(prefix):].split("-")[0] for v in verified})
-    status = "OK_ORIGINAL_BYTES_RETAINED" if verified else "FAIL_MISSED_CAPTURE_WINDOW"
-    if verified and len(replicas) < 2:
-        status = "OK_SINGLE_REPLICA_ONLY"
+    complete_replicas = sorted({v["replica"] for v in verified if v["complete_window"]})
+    partial_replicas = sorted({v["replica"] for v in verified if not v["complete_window"]})
+    if complete_replicas:
+        status = ("OK_COMPLETE_WINDOW_RETAINED" if len(complete_replicas) >= 2
+                  else "OK_COMPLETE_SINGLE_REPLICA")
+    elif verified:
+        status = "PARTIAL_ORIGINAL_BYTES_RETAINED"
+    elif truncated:
+        status = "FAIL_CATALOG_TRUNCATED"
+    else:
+        status = "FAIL_MISSED_CAPTURE_WINDOW"
     return {"status": status, "session_id": record["session_id"],
             "window_start_utc": record["window_start_utc"],
             "window_end_utc": record["window_end_utc"],
-            "verified": verified, "rejected": rejected, "replicas_verified": replicas,
+            "verified": verified, "rejected": rejected,
+            "replicas_complete": complete_replicas, "replicas_partial": partial_replicas,
+            "catalog_truncated": truncated,
+            "provider_identity": "NOT_VERIFIED_CALENDAR_CONTEXT_ONLY",
             "source_complete": False, "forecast_eligible": False}
 
 
-def live_chains(runs_payload):
+def live_chains(runs):
     """Chains with a queued or running armer, read from the run name."""
     alive = set()
-    for run in runs_payload.get("workflow_runs", []):
+    for run in runs:
         if not isinstance(run, dict) or run.get("status") not in {
                 "queued", "in_progress", "waiting", "requested", "pending"}:
             continue
@@ -172,8 +240,9 @@ def backstop(records, now, *, fetch=github_get):
     if step["action"] != "dormant":
         alive = set()
         for status in ("queued", "in_progress"):
-            alive |= live_chains(json.loads(fetch(
-                f"actions/workflows/{ARMER_WORKFLOW}/runs?status={status}&per_page=100")))
+            runs, _ = paged(fetch, f"actions/workflows/{ARMER_WORKFLOW}/runs?status={status}",
+                            "workflow_runs")
+            alive |= live_chains(runs)
         out["missing_chains"] = [c for c in CHAINS if c not in alive]
     broken = bool(out["missing_chains"])
     out["status"] = ("FAIL_CHAIN_BROKEN_REARMING" if broken
@@ -207,7 +276,8 @@ def main(argv=None):
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(f"## F1 2027 capture {args.command}\n\n`{result['status']}`\n")
-    return 2 if result["status"].startswith("FAIL_") else 0
+    # PARTIAL is never green: bytes are kept but the window was not covered.
+    return 2 if result["status"].startswith(("FAIL_", "PARTIAL_")) else 0
 
 
 if __name__ == "__main__":

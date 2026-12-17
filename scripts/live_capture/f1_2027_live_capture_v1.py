@@ -42,6 +42,7 @@ CHECKPOINTS = "observation_checkpoints.csv"
 MANIFEST = "custody_manifest.json"
 ADMIT_EARLY_MIN = 30          # capture may start (and wait) this early
 POLL_SECONDS = 15
+COMPLETE_START_TOLERANCE_S = 120   # runner start-up slack at the window open
 PUBLISHER_TS = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)")
 CHILD_CODE = (
     "import sys\n"
@@ -187,6 +188,7 @@ def capture(output, session_id, *, replica="a", calendar_path=cal.DEFAULT_CALEND
         "ingested_utc": None,
         "recording_started_utc": None, "recording_finished_utc": None,
         "original_packet_bytes": 0, "original_packet_sha256": None, "packet_lines": 0,
+        "window_coverage": "NONE",
         "source_complete": False, "production_published": False,
         "forecast_eligible": False, "prediction_locked": False,
         "stable_engine_executed": False, "promotion_allowed": False,
@@ -245,15 +247,23 @@ def capture(output, session_id, *, replica="a", calendar_path=cal.DEFAULT_CALEND
     first = cal.parse_utc(manifest["first_observed_utc"])
     if not ws <= first <= we:
         return finish("FAIL_OBSERVATION_OUTSIDE_WINDOW", "FIRST_OBSERVED_OUTSIDE_WINDOW", code=2)
+    # Complete-window success needs recording from (near) the window start
+    # until the window end. Anything else keeps its bytes but is PARTIAL and
+    # exits non-zero, so it can never be read as a complete capture.
+    late = (cal.parse_utc(manifest["recording_started_utc"])
+            > ws + dt.timedelta(seconds=COMPLETE_START_TOLERANCE_S))
+    if late:
+        manifest["reason_codes"].append("RECORDING_STARTED_LATE")
     if not timeboxed:
         # Recorder exited early (auth or disconnect). Keep bytes, flag loudly.
         manifest["reason_codes"].append("RECORDER_EXITED_BEFORE_WINDOW_END")
     pub = manifest["publisher_time_first_utc"]
     if pub is None:
         manifest["reason_codes"].append("NO_PUBLISHER_TIMESTAMPS_PARSED")
-    result = ("CAPTURED_ORIGINAL_BYTES_PARTIAL" if not timeboxed
-              else "CAPTURED_ORIGINAL_BYTES")
-    return finish(result, code=0 if timeboxed else 2)
+    complete = timeboxed and not late
+    manifest["window_coverage"] = "COMPLETE_WINDOW" if complete else "PARTIAL_WINDOW"
+    result = "CAPTURED_ORIGINAL_BYTES" if complete else "CAPTURED_ORIGINAL_BYTES_PARTIAL"
+    return finish(result, code=0 if complete else 2)
 
 
 def main(argv=None):

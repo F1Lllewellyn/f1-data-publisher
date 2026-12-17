@@ -28,6 +28,12 @@ on:
         required: false
         default: ''
         type: string
+      drill_fault:
+        description: Drill-only fault injection (ignored unless drill_anchor is set)
+        required: false
+        default: none
+        type: choice
+        options: [none, capture_dispatch_fails_once]
 
 permissions:
   contents: read
@@ -45,6 +51,7 @@ jobs:
       CHAIN: ${{ inputs.chain }}
       CURSOR: ${{ inputs.cursor }}
       DRILL_ANCHOR: ${{ inputs.drill_anchor }}
+      DRILL_FAULT: ${{ inputs.drill_fault }}
       GH_TOKEN: ${{ github.token }}
       REF: ${{ github.ref_name }}
     steps:
@@ -83,13 +90,20 @@ jobs:
               time.sleep(min(wait, 5 * 3600 + 25 * 60))
           PY
       - name: Dispatch capture replica
+        id: dispatch_capture
         if: ${{ steps.plan.outputs.action == 'capture' }}
         env:
           SESSION_ID: ${{ steps.plan.outputs.session_id }}
         run: |
           set -euo pipefail
+          TARGET=f1-2027-live-capture.yml
+          if [ -n "$DRILL_ANCHOR" ] && [ "$DRILL_FAULT" = "capture_dispatch_fails_once" ]; then
+            # Drill fault: dispatch to a workflow that does not exist (HTTP 404).
+            TARGET=f1-2027-live-capture-drill-fault-missing.yml
+            echo "DRILL FAULT INJECTED: capture dispatch will fail"
+          fi
           for attempt in 1 2 3; do
-            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture.yml/dispatches" \
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/${TARGET}/dispatches" \
                  -f ref="$REF" -f "inputs[session_id]=$SESSION_ID" \
                  -f "inputs[replica]=$CHAIN" -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
               echo "dispatched capture $SESSION_ID replica $CHAIN"; exit 0
@@ -98,6 +112,7 @@ jobs:
           done
           echo "::error::capture dispatch failed for $SESSION_ID"; exit 1
       - name: Dispatch missed-window watchdog
+        id: dispatch_watchdog
         if: ${{ steps.plan.outputs.action == 'watchdog' }}
         env:
           SESSION_ID: ${{ steps.plan.outputs.session_id }}
@@ -114,15 +129,26 @@ jobs:
           echo "::error::watchdog dispatch failed for $SESSION_ID"; exit 1
       - name: Re-arm this chain
         # Runs even if a dispatch failed, so one failure cannot end the chain.
+        # After a failed dispatch the cursor is NOT advanced: the successor
+        # retries the same action (after 5 min) until it succeeds or the action
+        # expires (capture: window end; watchdog: 12 h). This job still fails,
+        # which sends the failure email.
         if: ${{ always() && steps.plan.outputs.action != '' && steps.plan.outputs.action != 'dormant' }}
         env:
-          NEXT_CURSOR: ${{ steps.plan.outputs.cursor }}
+          PLANNED_CURSOR: ${{ steps.plan.outputs.cursor }}
+          DISPATCH_FAILED: ${{ steps.dispatch_capture.outcome == 'failure' || steps.dispatch_watchdog.outcome == 'failure' }}
         run: |
           set -euo pipefail
+          NEXT_CURSOR="$PLANNED_CURSOR"
+          if [ "$DISPATCH_FAILED" = "true" ]; then
+            NEXT_CURSOR="$CURSOR"
+            echo "Dispatch failed: successor retries the same action (cursor kept at '$CURSOR')" | tee -a "$GITHUB_STEP_SUMMARY"
+            sleep 300
+          fi
           for attempt in 1 2 3 4; do
             if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/f1-2027-live-capture-armer.yml/dispatches" \
                  -f ref="$REF" -f "inputs[chain]=$CHAIN" -f "inputs[cursor]=$NEXT_CURSOR" \
-                 -f "inputs[drill_anchor]=$DRILL_ANCHOR"; then
+                 -f "inputs[drill_anchor]=$DRILL_ANCHOR" -f "inputs[drill_fault]=none"; then
               echo "re-armed chain $CHAIN at cursor $NEXT_CURSOR"; exit 0
             fi
             sleep $((attempt * 30))

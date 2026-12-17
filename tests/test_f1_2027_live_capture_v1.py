@@ -189,6 +189,18 @@ class PlanTests(unittest.TestCase):
         now = T("2027-03-15T06:00:00Z")
         self.assertEqual(cal.plan(recs, now, cal.restart_cursor(now))["action"], "dormant")
 
+    def test_unadvanced_cursor_retries_same_action(self):
+        recs = records()
+        first = cal.plan(recs, T("2027-03-14T14:35:00Z"))
+        # Dispatch failed; successor runs 7 min later with the OLD cursor ("").
+        retry = cal.plan(recs, T("2027-03-14T14:42:00Z"), "")
+        self.assertEqual((retry["action"], retry["session_id"], retry["cursor"]),
+                         ("capture", first["session_id"], first["cursor"]))
+        self.assertTrue(retry["late"])
+        # Retrying stops once the window has closed: the watchdog is next.
+        expired = cal.plan(recs, T("2027-03-14T18:31:00Z"), "")
+        self.assertEqual(expired["action"], "watchdog")
+
     def test_bad_cursor_rejected(self):
         with self.assertRaises(ValueError):
             cal.plan(records(), T("2027-03-14T12:00:00Z"), "garbage")
@@ -277,6 +289,21 @@ class CaptureTests(unittest.TestCase):
         for flag in wd.FALSE_FLAGS:
             self.assertIs(m[flag], False)
 
+    def test_complete_window_is_labelled(self):
+        m, code, _ = self.run_capture("2027-03-14T14:35:00Z")
+        self.assertEqual(m["window_coverage"], "COMPLETE_WINDOW")
+
+    def test_late_start_is_partial_not_complete(self):
+        # Chain started late: inside the window, 30 min after it opened.
+        m, code, _ = self.run_capture("2027-03-14T15:15:00Z")
+        self.assertEqual((m["result"], code), ("CAPTURED_ORIGINAL_BYTES_PARTIAL", 2))
+        self.assertEqual(m["window_coverage"], "PARTIAL_WINDOW")
+        self.assertIn("RECORDING_STARTED_LATE", m["reason_codes"])
+
+    def test_start_within_tolerance_is_complete(self):
+        m, code, _ = self.run_capture("2027-03-14T14:46:30Z")
+        self.assertEqual((m["result"], code), ("CAPTURED_ORIGINAL_BYTES", 0))
+
     def test_zero_bytes_in_window_fails(self):
         m, code, _ = self.run_capture("2027-03-14T14:35:00Z", factory_kw={"write": False})
         self.assertEqual((m["result"], code), ("FAIL_NO_ORIGINAL_BYTES", 2))
@@ -284,6 +311,7 @@ class CaptureTests(unittest.TestCase):
     def test_recorder_exiting_early_is_partial_and_loud(self):
         m, code, _ = self.run_capture("2027-03-14T14:35:00Z", factory_kw={"exit_early": True, "lines": 1})
         self.assertEqual((m["result"], code), ("CAPTURED_ORIGINAL_BYTES_PARTIAL", 2))
+        self.assertEqual(m["window_coverage"], "PARTIAL_WINDOW")
         self.assertIn("RECORDER_EXITED_BEFORE_WINDOW_END", m["reason_codes"])
 
     def test_missing_credentials_fail_before_recording(self):
@@ -342,76 +370,150 @@ def make_zip(manifest, raw):
     return buf.getvalue()
 
 
-class WatchdogTests(unittest.TestCase):
-    def setUp(self):
-        clock = FakeClock(T("2027-03-14T14:35:00Z"))
-        self.dir = tempfile.mkdtemp()
-        with mock.patch.dict(os.environ, {"F1_USERNAME": "u", "F1_PASSWORD": "p"}, clear=True):
-            self.manifest, _ = cap.capture(self.dir, "2027_bahrain_race", replica="a",
-                                           clock=clock, sleep=clock.sleep,
-                                           child_factory=fake_child_factory(clock), poll_seconds=600)
-        self.raw = (Path(self.dir) / cap.PACKETS).read_bytes()
-        self.record = cal.find(records(), "2027_bahrain_race")
+RUN_ENV = {"F1_USERNAME": "u", "F1_PASSWORD": "p", "GITHUB_RUN_ID": "11",
+           "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "abc123"}
 
-    def fetcher(self, artifacts):
+
+def run_entry(run_id=11, **over):
+    run = {"id": run_id, "status": "completed", "head_sha": "abc123",
+           "path": ".github/workflows/f1-2027-live-capture.yml",
+           "event": "workflow_dispatch",
+           "repository": {"full_name": wd.REPO}}
+    run.update(over)
+    return run
+
+
+class WatchdogTests(unittest.TestCase):
+    def capture_manifest(self, at="2027-03-14T14:35:00Z", **kw):
+        clock = FakeClock(T(at))
+        d = tempfile.mkdtemp()
+        with mock.patch.dict(os.environ, RUN_ENV, clear=True):
+            manifest, _ = cap.capture(d, "2027_bahrain_race", replica="a",
+                                      clock=clock, sleep=clock.sleep,
+                                      child_factory=fake_child_factory(clock, **kw),
+                                      poll_seconds=600)
+        return manifest, (Path(d) / cap.PACKETS).read_bytes()
+
+    def setUp(self):
+        self.manifest, self.raw = self.capture_manifest()
+        self.record = cal.find(records(), "2027_bahrain_race")
+        self.name_a = "f1-2027-capture-2027_bahrain_race-a-11-1"
+
+    def fetcher(self, artifacts, runs=None):
+        runs = runs if runs is not None else [run_entry(), run_entry(12, status="in_progress")]
+
         def fetch(path, **_):
+            page = int(path.rsplit("page=", 1)[1]) if "page=" in path else 1
             if path.startswith("actions/workflows/"):
-                return json.dumps({"workflow_runs": [
-                    {"id": 11, "status": "completed"}, {"id": 12, "status": "in_progress"}]}).encode()
-            if path.startswith("actions/runs/11/artifacts"):
-                return json.dumps({"artifacts": [
-                    {"id": i, "name": name, "expired": False}
-                    for i, (name, _) in enumerate(artifacts)]}).encode()
+                return json.dumps({"workflow_runs": runs[(page - 1) * 100:page * 100]}).encode()
+            if path.startswith("actions/runs/"):
+                run_id = int(path.split("/")[2])
+                mine = [{"id": i, "name": name, "expired": False, "digest": "sha256:x"}
+                        for i, (name, _) in enumerate(artifacts)
+                        if name.split("-")[-2] == str(run_id)]
+                return json.dumps({"artifacts": mine if page == 1 else []}).encode()
             if path.startswith("actions/artifacts/"):
                 return artifacts[int(path.split("/")[2])][1]
             raise AssertionError("unexpected path " + path)
         return fetch
 
-    def test_verified_capture_passes(self):
-        art = [("f1-2027-capture-2027_bahrain_race-a-11-1", make_zip(self.manifest, self.raw))]
-        r = wd.assess(self.record, T("2027-03-14T19:00:00Z"), fetch=self.fetcher(art))
-        self.assertEqual(r["status"], "OK_SINGLE_REPLICA_ONLY")
-        art.append(("f1-2027-capture-2027_bahrain_race-b-11-1", make_zip(self.manifest, self.raw)))
-        r = wd.assess(self.record, T("2027-03-14T19:00:00Z"), fetch=self.fetcher(art))
-        self.assertEqual(r["status"], "OK_ORIGINAL_BYTES_RETAINED")
-        self.assertEqual(r["replicas_verified"], ["a", "b"])
+    def assess(self, artifacts, runs=None, at="2027-03-14T19:00:00Z"):
+        return wd.assess(self.record, T(at), fetch=self.fetcher(artifacts, runs))
+
+    def test_complete_single_and_double_replica(self):
+        art = [(self.name_a, make_zip(self.manifest, self.raw))]
+        r = self.assess(art)
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")
+        self.assertEqual(r["verified"][0]["run_attempt"], 1)
+        b = dict(self.manifest, replica="b", github_run_id="13")
+        art.append(("f1-2027-capture-2027_bahrain_race-b-13-1", make_zip(b, self.raw)))
+        r = self.assess(art, runs=[run_entry(), run_entry(13)])
+        self.assertEqual(r["status"], "OK_COMPLETE_WINDOW_RETAINED")
+        self.assertEqual(r["replicas_complete"], ["a", "b"])
+
+    def test_partial_only_is_not_green(self):
+        manifest, raw = self.capture_manifest(exit_early=True, lines=1)
+        r = self.assess([(self.name_a, make_zip(manifest, raw))])
+        self.assertEqual(r["status"], "PARTIAL_ORIGINAL_BYTES_RETAINED")
+        self.assertEqual(r["replicas_partial"], ["a"])
+        late, raw = self.capture_manifest(at="2027-03-14T15:15:00Z")
+        r = self.assess([(self.name_a, make_zip(late, raw))])
+        self.assertEqual(r["status"], "PARTIAL_ORIGINAL_BYTES_RETAINED")
+
+    def test_partial_watchdog_exit_is_nonzero(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(wd, "assess", return_value={"status": "PARTIAL_ORIGINAL_BYTES_RETAINED"}), \
+                mock.patch.dict(os.environ, {}, clear=True):
+            code = wd.main(["watchdog", "--session-id", "2027_bahrain_race",
+                            "--report", str(Path(d) / "r.json")])
+        self.assertEqual(code, 2)
 
     def test_no_artifact_is_missed_window(self):
-        r = wd.assess(self.record, T("2027-03-14T19:00:00Z"), fetch=self.fetcher([]))
-        self.assertEqual(r["status"], "FAIL_MISSED_CAPTURE_WINDOW")
+        self.assertEqual(self.assess([])["status"], "FAIL_MISSED_CAPTURE_WINDOW")
 
     def test_watchdog_waits_for_window_close(self):
-        r = wd.assess(self.record, T("2027-03-14T18:00:00Z"), fetch=self.fetcher([]))
+        r = self.assess([], at="2027-03-14T18:00:00Z")
         self.assertEqual(r["status"], "HOLD_WINDOW_NOT_CLOSED")
 
     def test_forged_or_damaged_artifacts_rejected(self):
-        name = "f1-2027-capture-2027_bahrain_race-a-11-1"
+        m = self.manifest
         cases = {
-            "SHA256_MISMATCH": (dict(self.manifest), self.raw[:-1] + b"X"),
-            "BYTE_COUNT_MISMATCH": (dict(self.manifest), self.raw + b"\n"),
-            "SESSION_MISMATCH": (dict(self.manifest, session_id="2027_miami_race"), self.raw),
-            "RESULT_NOT_CAPTURED": (dict(self.manifest, result="FAIL_NO_ORIGINAL_BYTES"), self.raw),
-            "AUTHORITY_FLAG_SET": (dict(self.manifest, forecast_eligible=True), self.raw),
-            "FIRST_OBSERVED_OUTSIDE_WINDOW": (dict(self.manifest, first_observed_utc="2027-03-14T19:00:00Z"), self.raw),
-            "EVENT_TIME_CLAIMED_AT_CAPTURE": (dict(self.manifest, event_time_utc="2027-03-14T15:00:00Z"), self.raw),
-            "DRILL_FLAG_MISMATCH": (dict(self.manifest, drill=True), self.raw),
-            "SCHEMA": (dict(self.manifest, schema="qatar-2026-original-live-packet-custody-v1"), self.raw),
+            "SHA256_MISMATCH": (dict(m), self.raw[:-1] + b"X"),
+            "BYTE_COUNT_MISMATCH": (dict(m), self.raw + b"\n"),
+            "SESSION_MISMATCH": (dict(m, session_id="2027_miami_race"), self.raw),
+            "WINDOW_MISMATCH": (dict(m, window_end_utc="2027-03-14T23:00:00Z"), self.raw),
+            "RESULT_NOT_CAPTURED": (dict(m, result="FAIL_NO_ORIGINAL_BYTES"), self.raw),
+            "AUTHORITY_FLAG_SET": (dict(m, forecast_eligible=True), self.raw),
+            "FIRST_OBSERVED_OUTSIDE_WINDOW": (dict(m, first_observed_utc="2027-03-14T19:00:00Z"), self.raw),
+            "EVENT_TIME_CLAIMED_AT_CAPTURE": (dict(m, event_time_utc="2027-03-14T15:00:00Z"), self.raw),
+            "DRILL_FLAG_MISMATCH": (dict(m, drill=True), self.raw),
+            "SCHEMA": (dict(m, schema="qatar-2026-original-live-packet-custody-v1"), self.raw),
+            "RUN_IDENTITY_MISMATCH": (dict(m, github_run_id="99"), self.raw),
+            "COMMIT_MISMATCH": (dict(m, github_sha="fff"), self.raw),
+            "COVERAGE_LABEL_INCONSISTENT": (dict(m, window_coverage="PARTIAL_WINDOW"), self.raw),
         }
         for reason, (manifest, raw) in cases.items():
             with self.subTest(reason=reason):
-                r = wd.assess(self.record, T("2027-03-14T19:00:00Z"),
-                              fetch=self.fetcher([(name, make_zip(manifest, raw))]))
+                r = self.assess([(self.name_a, make_zip(manifest, raw))])
                 self.assertEqual(r["status"], "FAIL_MISSED_CAPTURE_WINDOW")
                 self.assertEqual(r["rejected"][0]["reason"], reason)
-        r = wd.assess(self.record, T("2027-03-14T19:00:00Z"),
-                      fetch=self.fetcher([(name, b"not a zip")]))
+        r = self.assess([(self.name_a, b"not a zip")])
         self.assertEqual(r["rejected"][0]["reason"], "ARTIFACT_UNREADABLE")
 
-    def test_other_session_artifacts_ignored(self):
-        art = [("f1-2027-capture-2027_saudi_arabia_race-a-11-1", make_zip(self.manifest, self.raw))]
-        r = wd.assess(self.record, T("2027-03-14T19:00:00Z"), fetch=self.fetcher(art))
-        self.assertEqual(r["status"], "FAIL_MISSED_CAPTURE_WINDOW")
-        self.assertEqual(r["rejected"], [])
+    def test_replica_or_attempt_relabelled_in_name_rejected(self):
+        for name in ("f1-2027-capture-2027_bahrain_race-b-11-1",
+                     "f1-2027-capture-2027_bahrain_race-a-11-2"):
+            with self.subTest(name=name):
+                r = self.assess([(name, make_zip(self.manifest, self.raw))])
+                self.assertEqual(r["rejected"][0]["reason"], "RUN_IDENTITY_MISMATCH")
+
+    def test_artifact_from_another_workflow_rejected(self):
+        art = [(self.name_a, make_zip(self.manifest, self.raw))]
+        for over in ({"path": ".github/workflows/f1_autopilot_patch_receiver.yml"},
+                     {"event": "push"}, {"repository": {"full_name": "someone/fork"}}):
+            with self.subTest(over=over):
+                r = self.assess(art, runs=[run_entry(**over)])
+                self.assertEqual(r["rejected"][0]["reason"], "RUN_NOT_CAPTURE_WORKFLOW")
+        r = self.assess(art, runs=[run_entry(head_sha="other")])
+        self.assertEqual(r["rejected"][0]["reason"], "COMMIT_MISMATCH")
+
+    def test_malformed_artifact_names_ignored(self):
+        for name in ("f1-2027-capture-2027_bahrain_race-a-11", "f1-2027-capture-2027_bahrain_race-z-11-1",
+                     "f1-2027-capture-2027_bahrain_race-a-x-1", "f1-2027-capture-2027_saudi_arabia_race-a-11-1"):
+            r = self.assess([(name, make_zip(self.manifest, self.raw))])
+            self.assertEqual((r["status"], r["rejected"]), ("FAIL_MISSED_CAPTURE_WINDOW", []), name)
+
+    def test_valid_replica_beyond_first_100_runs_found(self):
+        runs = [run_entry(1000 + i) for i in range(150)] + [run_entry()]
+        r = self.assess([(self.name_a, make_zip(self.manifest, self.raw))], runs=runs)
+        self.assertEqual(r["status"], "OK_COMPLETE_SINGLE_REPLICA")
+        self.assertFalse(r["catalog_truncated"])
+
+    def test_catalog_beyond_page_cap_is_reported_not_missed(self):
+        runs = [run_entry(1000 + i) for i in range(wd.MAX_PAGES * 100)]
+        r = self.assess([], runs=runs)
+        self.assertEqual(r["status"], "FAIL_CATALOG_TRUNCATED")
+        self.assertTrue(r["catalog_truncated"])
 
     def test_token_never_forwarded_cross_host(self):
         import urllib.request
@@ -486,6 +588,14 @@ class WorkflowGuardTests(unittest.TestCase):
                 stripped = line.strip()
                 if "${{ inputs." in stripped and not stripped.startswith(("run-name", "group", "name:", "if:")):
                     self.assertRegex(stripped, r"^[A-Z_]+: \$\{\{|^F1_(USERNAME|PASSWORD):|^name: ", path.name + ": " + stripped)
+
+    def test_failed_dispatch_keeps_cursor_for_retry(self):
+        body = self.text("f1-2027-live-capture-armer.yml")
+        self.assertIn("steps.dispatch_capture.outcome == 'failure' || steps.dispatch_watchdog.outcome == 'failure'", body)
+        self.assertIn('NEXT_CURSOR="$CURSOR"', body)
+        # Fault injection only in drills, and always cleared on re-arm.
+        self.assertIn('[ -n "$DRILL_ANCHOR" ] && [ "$DRILL_FAULT" = "capture_dispatch_fails_once" ]', body)
+        self.assertIn('-f "inputs[drill_fault]=none"', body)
 
     def test_existing_2026_workflows_untouched(self):
         for name in ("f1-qatar-2026-original-packet-custody.yml",
