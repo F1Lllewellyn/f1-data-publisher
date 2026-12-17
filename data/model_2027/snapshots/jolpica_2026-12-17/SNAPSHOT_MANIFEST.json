@@ -1,0 +1,90 @@
+{
+  "fetched_utc": "2026-12-17T02:34:15Z",
+  "files": {
+    "final_driver_standings_2021.json": {
+      "bytes": 8991,
+      "sha256": "c9e307b33184add91f663682f4bef099184ff08df3828c917fcd8d60b699a65c"
+    },
+    "final_driver_standings_2022.json": {
+      "bytes": 9398,
+      "sha256": "f7ac95d9acae596b89140fe97f9a5e31b6cb70f8b5a5e11ea66fceef16613d3b"
+    },
+    "final_driver_standings_2023.json": {
+      "bytes": 9383,
+      "sha256": "d301d3620f55ffd3d1d48fbfa836b14657ad975080481ed788fe58936277b9dd"
+    },
+    "final_driver_standings_2024.json": {
+      "bytes": 10279,
+      "sha256": "89a7bb459a2fe386ccab068cb19fe2a24ba666e843e8658144c581f564152499"
+    },
+    "final_driver_standings_2025.json": {
+      "bytes": 9159,
+      "sha256": "4bc0b8ec5d9e91916105f8ee6a22206f1c8ddc147369eaadff3d0a99c44d11b0"
+    },
+    "qualifying_2022.json": {
+      "bytes": 196259,
+      "sha256": "4eb1e457dce8c746cae385a699c5fbd1c1df3d3edda09d75948ce75c681fec60"
+    },
+    "qualifying_2023.json": {
+      "bytes": 196327,
+      "sha256": "4099613fe46f6a14d3566558ffe54f97e8887ac3e8ea64455a9c885a5ab8feca"
+    },
+    "qualifying_2024.json": {
+      "bytes": 212779,
+      "sha256": "7737ebcc9d03df66e61f7a6359879006d96261c3361aadd7e828b90816a7133d"
+    },
+    "qualifying_2025.json": {
+      "bytes": 212615,
+      "sha256": "1e6c70933c9e16d3fd6ea1a43cb2d163118a3f797dc156c0c4de84312c8e60db"
+    },
+    "qualifying_2026.json": {
+      "bytes": 222569,
+      "sha256": "ddb17a2e2964f917da6c3050bdf78a0dde681e7d9f5618c9edc35e6fbf735806"
+    },
+    "results_2022.json": {
+      "bytes": 275026,
+      "sha256": "3b61ce3e043e508403716de50b47c0a10468fdd7fa51177a0aab5a8f4bf07802"
+    },
+    "results_2023.json": {
+      "bytes": 279832,
+      "sha256": "b26a4becf39c29960163f820e7cbbbdd3384a1f9094d02470be8e431f476a16f"
+    },
+    "results_2024.json": {
+      "bytes": 302263,
+      "sha256": "9441b67993b7f0b4e0280f27366d06d231a9401fd87a36c36a2c8c199fdac30c"
+    },
+    "results_2025.json": {
+      "bytes": 280658,
+      "sha256": "0e1977d1c3bfdd118893f93873d69bc88cdc16c8b29ef11bfdfe501c8e682cce"
+    },
+    "results_2026.json": {
+      "bytes": 295499,
+      "sha256": "9737fade91f1aa4f636da12610faf92aef3321a9f4faa50b9a982a1db6ff8263"
+    },
+    "schedule_2022.json": {
+      "bytes": 13554,
+      "sha256": "7f604a97bf903bf123a4d8f083d47be2cc69d19f124b3d4fb39a6bff259bfbfd"
+    },
+    "schedule_2023.json": {
+      "bytes": 13549,
+      "sha256": "d37cb55ed93ba0b590c87bb78329cdef6e8dbb08904b78a0ad64c5062e45f5b8"
+    },
+    "schedule_2024.json": {
+      "bytes": 14804,
+      "sha256": "548c75a1f2a5d15ac525ef644ada891e4b66e54e86aaf7295576547e5037034f"
+    },
+    "schedule_2025.json": {
+      "bytes": 14804,
+      "sha256": "ce7ae5dc066dc9255bf0821e75e5b9840bdf59efc5fe393b439656aa778c3e79"
+    },
+    "schedule_2026.json": {
+      "bytes": 14148,
+      "sha256": "a9161acc8778101b32e4b75e0ab18771df0fb1fbefc13489c052b91a1a9bc817"
+    }
+  },
+  "seasons": [
+    2022,
+    2026
+  ],
+  "source": "https://api.jolpi.ca/ergast/f1"
+}
