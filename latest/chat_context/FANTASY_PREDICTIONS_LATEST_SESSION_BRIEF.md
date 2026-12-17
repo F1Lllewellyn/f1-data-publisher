@@ -1,6 +1,6 @@
 # Fantasy Predictions Latest Session Brief
 
-Generated UTC: 2026-12-17T00:34:39Z
+Generated UTC: 2026-12-17T06:30:43Z
 Event: unknown event
 Session: unknown session
 Source status: needs_manual_review
