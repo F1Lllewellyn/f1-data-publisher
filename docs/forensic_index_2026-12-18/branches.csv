@@ -1,0 +1,253 @@
+branch,head,status_vs_main,ahead,behind,last_unique_commit,prs,files_unique_vs_main,top_dirs,last_commit_subject,class
+audit/2026-10-17-high-frequency-telemetry-repair-01,317201cd7,diverged,3,1246,2026-10-18,#312 open,5,"{""audit"": 2, ""configs"": 1, ""scripts"": 1, ""tests"": 1}",Fail closed on invalid telemetry control signals,OPEN PR - unmerged work
+audit/2026-10-17-historical-scientific-backtest-01,5903e69d4,diverged,14,1289,2026-10-17,#311 open,32,"{""audit"": 25, ""scripts"": 4, ""tests"": 3}",Audit 2026 historical scientific backtest eligibility,OPEN PR - unmerged work
+audit/2026-10-17-historical-session-reconciliation-01,61a865a94,diverged,13,1289,2026-10-17,#310 open,24,"{""audit"": 19, ""scripts"": 3, ""tests"": 2}",Complete 2026 historical scientific validation,OPEN PR - unmerged work
+audit/2026-10-18-event-input-provenance-01,a29345a0f,diverged,4,1225,2026-10-18,#313 open,4,"{""tests"": 2, ""docs"": 1, ""scripts"": 1}",Validate driver identities without numeric truncation,OPEN PR - unmerged work
+audit/f1-readiness-fia-integrated-20260920,92cc08da1,diverged,6,2357,2026-09-20,#118 merged,5,"{""scripts"": 4, ""docs"": 1}",Make grid provenance checkpoint durable after review,merged via squash (residual diff only)
+audit/fia-final-grid-hold-20260920,cf3ed4c05,diverged,8,2518,2026-09-20,,5,"{""scripts"": 4, ""docs"": 1}",Document Madrid FIA final grid revision and evidence gate,"NO PR - unmerged work, review"
+audit/fresh-checkout-dashboard-peak-20260920,db3708944,diverged,4,2355,2026-09-20,#119 merged,3,"{"".github"": 2, ""docs"": 1}",Avoid guessing follow-up PR number in durable triage note,merged via squash (residual diff only)
+audit/fresh-checkout-serialized-writers-20260920,0bbebf74f,diverged,5,2357,2026-09-20,#117 merged,4,"{"".github"": 3, ""docs"": 1}",Make workflow triage checkpoint durable after PR merge,merged via squash (residual diff only)
+audit/grid-provenance-checkpoint-20260916,d0c5b166d,diverged,5,2518,2026-09-16,,5,"{""scripts"": 4, ""docs"": 1}",Document grid provenance evidence and remaining finality gate,"NO PR - unmerged work, review"
+audit/madrid-readiness-contract-20260916,140c46451,diverged,2,2518,2026-09-16,,2,"{""scripts"": 2}",test: protect race identity and source blockers in output contract,"NO PR - unmerged work, review"
+autopilot/02f-gate-derived-peak-elite-validation-2026-06-19,ace35f283,diverged,1,8417,2026-06-19,#98 merged,1,"{""docs"": 1}",Add 02F gate peak elite validation discipline,merged via squash (residual diff only)
+autopilot/02g-derived-runtime-status-regeneration-preflight-2026-06-19-minimal,49b80116a,behind,0,8408,,#100 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/02h-1-derived-clean-correction-status-lock-pr101-closure-record-2026-06-19,27aea6633,diverged,1,8407,2026-06-20,#102 merged,1,"{""docs"": 1}",Add 02H-1 derived clean correction status lock,merged via squash (residual diff only)
+autopilot/02h-2-derived-single-send-transport-discipline-guardrail-2026-06-20,94203c5f1,diverged,1,8406,2026-06-20,#103 merged,1,"{""docs"": 1}",Add 02H-2 derived single-send transport discipline guardrail,merged via squash (residual diff only)
+autopilot/02h-3-r6-v33c-v33e-path-blocker-inventory-2026-06-20,e7eb2a636,diverged,1,8393,2026-06-20,#105 merged,1,"{""docs"": 1}",02H-3-R6: add v33C-v33E path blocker inventory,merged via squash (residual diff only)
+autopilot/02h-3a-r2-derived-v33c-v33e-path-blocker-inventory-2026-06-20,12b77f04a,diverged,1,8400,2026-06-20,#104 closed,1,"{""docs"": 1}",Add 02H-3A-R2 derived v33C-v33E path blocker inventory,"closed PR, unmerged - kept"
+autopilot/02h-4-future-runtime-status-regeneration-preflight-readiness-map-2026-06-20,30eeca598,diverged,1,8390,2026-06-20,#106 merged,1,"{""docs"": 1}",02H-4: add future runtime/status regeneration preflight readiness map,merged via squash (residual diff only)
+autopilot/02h-derived-runtime-status-regeneration-request-package-pre-dispatch-validation-2026-06-19,85d132db5,diverged,1,8407,2026-06-20,#101 closed,1,"{""docs"": 1}",Add 02H derived runtime status regeneration request pre-dispatch validation,"closed PR, unmerged - kept"
+autopilot/1c-bridge-green-checkpoint-2026-06-14,d3007aeba,behind,0,8609,,#7 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/continuity-1h-module-3-bridge-transport-recovery-lock-2026-06-22,8217f417b,diverged,1,8366,2026-06-22,#110 merged,1,"{""docs"": 1}",CONTINUITY-1H-MODULE-3: add bridge transport and recovery lock,merged via squash (residual diff only)
+autopilot/continuity-1h-r3-control-room-continuity-index-2026-06-21,ecee2879c,behind,0,8370,,#107 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/continuity-r8-1c-gate-roadmap-lock-2026-06-23-r4,a37289f1f,behind,0,8353,,#116 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/cse-v25-tri-platform-control-map-2026-06-22,f2e8f46f9,diverged,1,8367,2026-06-22,#108 merged,1,"{""docs"": 1}",CSE-v25: add tri-platform continuity specialist control map,merged via squash (residual diff only)
+autopilot/cse-v26-module3-command-compiler-validation-harness-2026-06-22,8d371fd2c,diverged,1,8366,2026-06-22,#109 closed,1,"{""docs"": 1}",CSE-v26: add module 3 command compiler hardening,"closed PR, unmerged - kept"
+autopilot/enhancement-01-immutable-forecast-ledger-r3-seeded-2026-06-18,78bb5752a,behind,0,8447,,#83 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/enhancement-01b-immutable-forecast-ledger-schema-stub-2026-06-18,1ff5e4cca,diverged,1,8446,2026-06-18,#84 merged,1,"{""docs"": 1}",Add Enhancement 01B Immutable Forecast Ledger schema stub,merged via squash (residual diff only)
+autopilot/enhancement-01c-immutable-forecast-ledger-validator-prototype-2026-06-18,7dacc4b60,diverged,1,8443,2026-06-18,#85 merged,1,"{""docs"": 1}",Add Enhancement 01C Immutable Forecast Ledger validator prototype,merged via squash (residual diff only)
+autopilot/enhancement-01d-immutable-forecast-ledger-sample-entries-2026-06-18,1fabbbeb2,diverged,1,8442,2026-06-18,#86 merged,1,"{""docs"": 1}",Add Enhancement 01D Immutable Forecast Ledger sample entries,merged via squash (residual diff only)
+autopilot/enhancement-01e-immutable-forecast-ledger-integration-checkpoint-2026-06-18,69bd4c8ab,diverged,1,8441,2026-06-18,#88 closed,1,"{""docs"": 1}",Add Enhancement 01E Immutable Forecast Ledger integration checkpoint,"closed PR, unmerged - kept"
+autopilot/enhancement-01e-immutable-forecast-ledger-integration-map-2026-06-18,893d7bb98,diverged,1,8441,2026-06-18,#87 merged,1,"{""docs"": 1}",Add Enhancement 01E Immutable Forecast Ledger integration map,merged via squash (residual diff only)
+autopilot/enhancement-01f-immutable-forecast-ledger-sandbox-write-rehearsal-2026-06-18,e7f347a84,diverged,1,8440,2026-06-18,#89 merged,1,"{""docs"": 1}",Add Enhancement 01F Immutable Forecast Ledger sandbox write rehearsal,merged via squash (residual diff only)
+autopilot/enhancement-01g-immutable-forecast-ledger-readiness-checkpoint-2026-06-18,ab36b532d,diverged,1,8439,2026-06-19,#90 merged,1,"{""docs"": 1}",Add Enhancement 01G Immutable Forecast Ledger readiness checkpoint,merged via squash (residual diff only)
+autopilot/enhancement-01h-immutable-forecast-ledger-sandbox-writer-rehearsal-2026-06-18-v4,52e3b6f95,diverged,1,8438,2026-06-19,#91 merged,1,"{""scripts"": 1}",Add Enhancement 01H Immutable Forecast Ledger sandbox writer rehearsal,merged via squash (residual diff only)
+autopilot/enhancement-02a-controlled-activation-preflight-2026-06-19,ff1a56140,behind,0,8428,,#93 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/enhancement-02b-derived-observer-evidence-readiness-map-2026-06-19,aa3e4781f,diverged,1,8427,2026-06-19,#94 merged,1,"{""docs"": 1}",Add derived Enhancement 02B observer evidence readiness map,merged via squash (residual diff only)
+autopilot/enhancement-02c-derived-v33-evidence-revalidation-2026-06-19,5a8a49fcd,diverged,1,8426,2026-06-19,#95 merged,1,"{""docs"": 1}",Add derived Enhancement 02C v33 evidence revalidation readiness classification,merged via squash (residual diff only)
+autopilot/enhancement-02d-derived-v33-evidence-classification-2026-06-19,9338c6d43,diverged,1,8425,2026-06-19,#96 merged,1,"{""docs"": 1}",Add derived Enhancement 02D v33 evidence classification readiness finding,merged via squash (residual diff only)
+autopilot/enhancement-02e-derived-runtime-artifact-locator-2026-06-19-retry,55b1141ad,diverged,1,8424,2026-06-19,#97 merged,1,"{""docs"": 1}",Add derived Enhancement 02E runtime artifact availability map,merged via squash (residual diff only)
+autopilot/enhancement-02f-derived-runtime-artifact-regeneration-plan-2026-06-19-clean,56496322e,diverged,1,8416,2026-06-19,#99 merged,1,"{""docs"": 1}",Add derived Enhancement 02F sandbox runtime recovery gate,merged via squash (residual diff only)
+autopilot/test-gmail-bridge,7fde35a30,behind,0,8461,,#26 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/test-gmail-bridge-2,ce2d1a47f,behind,0,8629,,,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/test-gmail-bridge-8-catchall-v6,154cb96f3,behind,0,8611,,#6 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v26r2-r4-file-hash-verification-lane-2026-06-22,50d25432a,diverged,1,8364,2026-06-22,#112 merged,4,"{""docs"": 2, ""scripts"": 2}",CONTINUITY-V26R2-R4: add file hash verification lane spec [01],merged via squash (residual diff only)
+autopilot/v26r2-r5-operating-basis-lag-gate-2026-06-22,afd9f853c,diverged,1,8363,2026-06-22,#113 merged,2,"{""docs"": 2}",CONTINUITY-V26R2-R5: add operating basis and lag gate update [01],merged via squash (residual diff only)
+autopilot/v26r2-r6-no-automations-bridge-gate-2026-06-22,77b24e546,diverged,1,8360,2026-06-22,#114 merged,2,"{""docs"": 2}",CONTINUITY-V26R2-R6: add no-automations bridge gate rule [01],merged via squash (residual diff only)
+autopilot/v26r2-r7-duplicate-send-hard-latch-2026-06-22-r2,fadf78727,diverged,1,8355,2026-06-22,#115 merged,2,"{""docs"": 2}",CONTINUITY-V26R2-R7: add duplicate-send hard latch [01],merged via squash (residual diff only)
+autopilot/v26r2-rebuild-transport-safe-compiler-2026-06-22-chunk-01-r3,fef196082,diverged,1,8365,2026-06-22,#111 merged,14,"{""scripts"": 8, ""docs"": 6}",CONTINUITY-V26R2-R3: fix receiver test allowlist contract [01],merged via squash (residual diff only)
+autopilot/v29-closed-loop-smoke-test-2026-06-15,9a4830faf,diverged,1,8582,2026-06-15,#10 closed,3,"{""docs"": 1, ""health"": 1, ""logs"": 1}",Smoke test 1C closed-loop verification v29,"closed PR, unmerged - kept"
+autopilot/v30a-session-source-readiness-foundation-2026-06-15,565075f02,behind,0,8581,,#11 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30b-openf1-fastf1-dry-run-adapters-2026-06-15,9021c4477,behind,0,8579,,#12 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30c-public-source-crosscheck-dry-run-2026-06-15,81bfebbef,diverged,1,8580,2026-06-15,#13 closed,6,"{""scripts"": 3, ""docs"": 1, ""health"": 1, ""logs"": 1}",Add v30C public source crosscheck dry-run,"closed PR, unmerged - kept"
+autopilot/v30c-r2-public-source-crosscheck-dry-run-2026-06-15,d44213386,behind,0,8575,,#14 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30d-session-readiness-control-room-dry-run-2026-06-16,ee7e05656,behind,0,8573,,#15 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30e-session-material-change-notifier-dry-run-2026-06-16,8e7139f53,behind,0,8569,,#17 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30f-session-processor-loop-dry-run-2026-06-16,f19e7fbfa,behind,0,8567,,#18 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30g-session-source-fetch-contract-dry-run-2026-06-16,ca6dbe155,behind,0,8565,,#19 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30h-session-source-fetch-adapter-sandbox-2026-06-16,932eec544,behind,0,8563,,#20 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30i-session-source-validation-summary-2026-06-16,f2c9eb8c3,behind,0,8561,,#21 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30j-openf1-sandbox-probe-and-v30i-repair-2026-06-16,5576ae0ca,behind,0,8559,,#22 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30k-source-cache-artifact-writer-2026-06-16,fe9c3ed6c,behind,0,8557,,#23 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30l-control-room-source-cache-summary-2026-06-16,9c68dbe6a,behind,0,8555,,#24 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30m-control-room-snapshot-diff-2026-06-16,1d1e74a72,behind,0,8553,,#25 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30n-sandbox-workbook-readiness-reflection-2026-06-16,6d0130e40,diverged,1,8551,2026-06-16,#27 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30N sandbox workbook readiness reflection,merged via squash (residual diff only)
+autopilot/v30o-material-change-notifier-dry-run-2026-06-16,e0fd29089,diverged,1,8550,2026-06-16,#28 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30O material change notifier dry-run,merged via squash (residual diff only)
+autopilot/v30p-control-room-orchestrator-dry-run-2026-06-16,7165107bb,behind,0,8548,,#29 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30q-live-source-hardening-failure-taxonomy-2026-06-16,6593a9752,behind,0,8546,,#30 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v30q-r2-live-source-taxonomy-hotfix-2026-06-16,ca06a985b,diverged,1,8545,2026-06-16,#31 merged,3,"{""scripts"": 2, ""docs"": 1}",Fix v30Q live-source taxonomy syntax,merged via squash (residual diff only)
+autopilot/v30r-forecast-bundle-ledger-snapshot-writer-2026-06-16,b0a88e7e0,diverged,1,8544,2026-06-16,#32 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30R Forecast Bundle Ledger snapshot writer,merged via squash (residual diff only)
+autopilot/v30s-control-room-forecast-bundle-ledger-wiring-2026-06-16,9af67e40a,diverged,1,8543,2026-06-16,#33 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30S Control Room Forecast Bundle Ledger wiring,merged via squash (residual diff only)
+autopilot/v30t-race-predictions-fantasy-readiness-gate-2026-06-16,e2208be31,diverged,1,8542,2026-06-16,#34 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30T Race Predictions Fantasy readiness gate dry-run,merged via squash (residual diff only)
+autopilot/v30u-r2-executable-format-hardening-2026-06-16,62bdb83c5,diverged,1,8540,2026-06-16,#36 merged,6,"{""scripts"": 5, ""docs"": 1}",Harden v30Q-v30U executable script format,merged via squash (residual diff only)
+autopilot/v30u-session-processor-loop-readiness-orchestrator-2026-06-16,afe00ffbb,diverged,1,8541,2026-06-16,#35 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30U Session Processor Loop readiness orchestrator,merged via squash (residual diff only)
+autopilot/v30v-session-end-watcher-processor-loop-dry-run-2026-06-16,f7f8dd216,diverged,1,8539,2026-06-16,#37 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30V session-end watcher processor-loop dry-run,merged via squash (residual diff only)
+autopilot/v30w-sandbox-live-source-pull-harness-2026-06-16,29e0e19e8,diverged,1,8538,2026-06-16,#38 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30W sandbox-live source pull harness,merged via squash (residual diff only)
+autopilot/v30x-session-processor-loop-replay-validation-2026-06-16,77db97341,diverged,1,8537,2026-06-16,#39 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30X session processor loop replay validation,merged via squash (residual diff only)
+autopilot/v30y-material-change-threshold-notification-gating-2026-06-16,51445e9ba,diverged,1,8536,2026-06-16,#40 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30Y material-change threshold notification gating,merged via squash (residual diff only)
+autopilot/v30y-r2-material-change-threshold-notification-gating-2026-06-16,2d2682df3,diverged,1,8531,2026-06-16,#41 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v30Y R2 material-change threshold notification gating,merged via squash (residual diff only)
+autopilot/v30z-control-room-operator-dashboard-packet-2026-06-16,842dd7590,behind,0,8529,,#42 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31-bridge-hygiene-runtime-status-2026-06-16,a3e2db5a5,behind,0,8571,,#16 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31-session-processor-activation-protocol-design-2026-06-16,4e69dfe72,behind,0,8527,,#43 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31a-controlled-sandbox-live-source-evidence-collection-2026-06-16,11c07433f,behind,0,8525,,#44 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31b-source-evidence-review-gate-2026-06-16,2e58b5c14,behind,0,8523,,#45 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31c-downstream-consumer-contract-wiring-2026-06-16,3d76a81b6,behind,0,8521,,#46 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31d-sandbox-workbook-kpi-reflection-contract-2026-06-16,541456471,behind,0,8519,,#47 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31e-forecast-bundle-ledger-activation-contract-2026-06-16,8b2930a85,behind,0,8517,,#48 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31f-race-fantasy-readiness-metadata-contracts-2026-06-16,37619e4db,behind,0,8515,,#49 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31g-material-notification-preview-gate-2026-06-17,bd5655767,behind,0,8509,,#50 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31h-end-to-end-rehearsal-packet-2026-06-16,ba80284f4,behind,0,8507,,#51 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31i-sandbox-live-rehearsal-operator-review-2026-06-16,c59e3300e,behind,0,8505,,#52 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v31j-activation-review-packet-2026-06-17,18cea8ed4,behind,0,8503,,#53 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32a-activation-authorization-preflight-2026-06-17,e3ad8c8f6,behind,0,8501,,#54 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32b-sandbox-processor-execution-preflight-harness-2026-06-17,df872d128,behind,0,8499,,#55 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32c-controlled-sandbox-processor-execution-2026-06-17,8b8a3cb8b,behind,0,8497,,#56 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32d-sandbox-execution-evidence-review-gate-2026-06-17,a03b2cc7b,behind,0,8495,,#57 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32e-sandbox-workbook-reflection-execution-preflight-2026-06-17,ad9a176f9,behind,0,8493,,#58 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32f-controlled-sandbox-workbook-reflection-execution-2026-06-17,ef33cfe36,behind,0,8491,,#59 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32g-sandbox-workbook-reflection-evidence-review-2026-06-17,ae61cfad9,behind,0,8489,,#60 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32h-r2-forecast-bundle-ledger-write-preflight-2026-06-17,50b19cd17,behind,0,8487,,#61 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32i-controlled-sandbox-forecast-bundle-ledger-snapshot-2026-06-17,b179e034e,behind,0,8482,,#62 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32j-forecast-bundle-ledger-evidence-review-2026-06-17,a2e75c045,behind,0,8480,,#63 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32k-race-predictions-readiness-refresh-preflight-2026-06-17,4954bd0a2,behind,0,8478,,#64 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32l-fantasy-predictions-readiness-refresh-preflight-2026-06-17,c878b84fa,behind,0,8476,,#65 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32m-material-change-notification-preflight-2026-06-17,14f81f8a7,behind,0,8474,,#66 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v32n-operator-handoff-readiness-packet-finalizer-2026-06-17,75394f597,behind,0,8472,,#67 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+autopilot/v33a-operator-review-verifier-2026-06-17,6243d7de8,diverged,1,8470,2026-06-17,#69 closed;#68 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33A operator review verifier,merged via squash (residual diff only)
+autopilot/v33b-r3-end-to-end-dry-run-rehearsal-2026-06-17,e52f5ffe5,diverged,1,8467,2026-06-17,#70 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33B-R3 end-to-end dry-run rehearsal,merged via squash (residual diff only)
+autopilot/v33b-r4-r2-2026-06-17,804aa07b4,diverged,1,8466,2026-06-17,#71 merged,4,"{""scripts"": 3, ""docs"": 1}",Add v33B-R4 R2,merged via squash (residual diff only)
+autopilot/v33c-controlled-sandbox-live-source-pull-2026-06-17,9802e3e61,diverged,1,8461,2026-06-18,#75 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33C controlled sandbox-live source pull,merged via squash (residual diff only)
+autopilot/v33c-end-to-end-rehearsal-evidence-review-2026-06-17,785290b96,diverged,1,8465,2026-06-18,#72 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33C end-to-end rehearsal evidence review,merged via squash (residual diff only)
+autopilot/v33d-advisory-ai-pr-log-reviewer-2026-06-17,2571d0e2b,diverged,1,8462,2026-06-18,#73 merged,3,"{"".github"": 1, ""docs"": 1, ""scripts"": 1}",Add v33D advisory AI PR and log reviewer,merged via squash (residual diff only)
+autopilot/v33d-sandbox-live-source-quality-review-2026-06-18,e6792b654,diverged,1,8459,2026-06-18,#76 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33D sandbox-live source quality review,merged via squash (residual diff only)
+autopilot/v33e-operator-decision-packet-2026-06-17,33627a73f,diverged,1,8461,2026-06-18,#74 closed,3,"{""scripts"": 2, ""docs"": 1}",Add v33E operator decision packet gate,"closed PR, unmerged - kept"
+autopilot/v33e-sandbox-live-processor-execution-2026-06-18,18de12c89,diverged,1,8458,2026-06-18,#77 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33E sandbox-live processor execution,merged via squash (residual diff only)
+autopilot/v33f-sandbox-workbook-reflection-write-2026-06-18,6299f3405,diverged,1,8454,2026-06-18,#78 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33F sandbox workbook reflection write,merged via squash (residual diff only)
+autopilot/v33g-sandbox-forecast-bundle-ledger-snapshot-2026-06-18,0bed8a221,diverged,1,8453,2026-06-18,#79 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33G sandbox Forecast Bundle Ledger snapshot,merged via squash (residual diff only)
+autopilot/v33h-race-fantasy-readiness-metadata-refresh-2026-06-18,c85d36514,diverged,1,8452,2026-06-18,#80 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33H Race/Fantasy readiness metadata refresh,merged via squash (residual diff only)
+autopilot/v33i-material-change-notification-rehearsal-2026-06-18,f196dbe44,diverged,1,8451,2026-06-18,#81 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33I material-change notification rehearsal,merged via squash (residual diff only)
+autopilot/v33j-final-activation-decision-packet-2026-06-18,e382581ba,diverged,1,8450,2026-06-18,#82 merged,3,"{""scripts"": 2, ""docs"": 1}",Add v33J final activation decision packet,merged via squash (residual diff only)
+claude/alert-mention-1797516862,4cfae6d2d,behind,0,21,,#399 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+claude/openf1-ingest-bounded-resume-2026-12-16,ecf3d77f8,behind,0,42,,#388 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+claude/project-thread-495lr2,7c74f5d9d,behind,0,39,,#390 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+claude/project-thread-495lr2-truth,3e5977ebc,behind,0,32,,#392 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+claude/project-thread-cqw370,ba12d6be2,diverged,13,36,2026-12-17,#393 merged,54,"{""data"": 41, ""scripts"": 9, ""tests"": 3, "".github"": 1}","model_2027: record Matt's C3-A/C4-A decisions (labels, docs, tests only)",merged via squash (residual diff only)
+claude/project-thread-epita7,6cdb345f1,diverged,2,8,2026-12-18,#411 open,1,"{""docs"": 1}","docs: apply Codex corrections (Monaco 6% timing unproven, fantasy outputs overstated)",OPEN PR - unmerged work
+claude/project-thread-ml5boo,c0eb29947,diverged,5,7,2026-12-18,#410 open;#398 merged;#396 merged;#391 merged;#389 merged,3,"{""docs"": 1, ""scripts"": 1, ""tests"": 1}",Live capture custody: fail closed on any executable the copy workflow runs that is not a reviewed Py,OPEN PR - unmerged work
+codex/issue-194-live-revision-shadow,0219549e0,behind,0,1700,,#195 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+docs/continuity-post-gate2b1-20261003,5669c0cf0,behind,0,1911,,#125 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+docs/f1-project-roadmap-continuity-20261002,f34a7a2a9,behind,0,1933,,#124 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+docs/peak-gate1-live-evidence-20260921,53890efd0,diverged,2,2337,2026-09-21,#121 merged,1,"{""docs"": 1}",docs: distinguish original and post-merge run attempts,merged via squash (residual diff only)
+dr002-fia-austin-doc50-offline-verify-20261028,86891c1ab,behind,0,863,,#338 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-fia-final-grid-reusable-boundary-20261028,577152e7d,behind,0,858,,#341 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2a-integrity-contract-20260927,19a13debc,behind,0,2099,,,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2a-isolated-contract-tests-20260927,24a6fb143,behind,0,2085,,#122 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b1-offline-receipts-20260929,f14db284e,behind,0,2031,,#123 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b2a-capture-provenance-pilot-20261003,61b0a93e9,behind,0,1908,,#126 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b3a-frozen-evidence-containment-20261003,1977863d7,behind,0,1901,,#127 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b3b1-shadow-execution-adapter-20261003,855d6c6cb,behind,0,1885,,#128 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b4-lock-boundary-revision-20261003,fc5a1678c,behind,0,1883,,#129 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b5-full-shadow-assessment-20261003,6e8d08cb5,behind,0,1877,,#132 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-gate2b6-replay-leakage-evidence-20261003,e0ce81ba2,behind,0,1872,,#134 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7a-contained-producer-shadow-20261003,e488e80ca,behind,0,1868,,#137 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7b-frozen-input-producer-mode-20261003,67693ce3b,behind,0,1866,,#139 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7c1-frozen-producer-shadow-workflow-20261003,e4bbd95f3,behind,0,1864,,#141 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7c2-live-frozen-shadow-evidence-20261003,bf8b10e9c,behind,0,1857,,#143 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7d1-github-attested-shadow-20261003,528450efc,behind,0,1855,,#145 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7d2-live-attested-shadow-evidence-20261003,7d6f318ba,behind,0,1849,,#147 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7e1-github-attested-source-capture-20261003,a03285745,behind,0,1837,,#149 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7e2-live-attested-source-capture-evidence-20261004,a6b20c94c,behind,0,1816,,#151 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7f1-github-attestation-binding-bridge-20261004,6af22e673,behind,0,1803,,#153 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7f2-verified-source-consumer-20261004,f1c8c7db8,behind,0,1794,,#156 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7g1-stable-engine-surface-20261005,5485b4af1,behind,0,1773,,#163 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7g2-stable-artifact-custody-20261005,208294879,behind,0,1771,,#166 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7g3-stable-lane-metadata-truth-20261005,084079f10,behind,0,1766,,#169 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7h1-attested-lock-shadow-20261005,b36ea7a6b,behind,0,1759,,#172 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7h2-live-attested-lock-shadow-20261005,a042a1bbb,behind,0,1755,,#175 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7h3-lock-shadow-workflow-identity-20261006,1a9569186,behind,0,1739,,#180 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7i1-attested-outcome-boundary-shadow-20261005,7c0652a30,diverged,4,1742,2026-10-06,#178 closed,4,"{"".github"": 1, ""docs"": 1, ""scripts"": 1, ""tests"": 1}",Document pre-2B-7I1 outcome-boundary shadow capability,"closed PR, unmerged - kept"
+dr002-pre2b7i1r-attested-outcome-boundary-shadow-20261006,ce420cdbf,behind,0,1734,,#183 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7i2-live-attested-outcome-boundary-20261006,a4d7d8441,behind,0,1732,,#186 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7i3-outcome-workflow-identity-20261006,f7fa4a3e4,behind,0,1728,,#189 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7j1-attested-revision-shadow-20261006,bb15afcf0,behind,0,1721,,#192 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k1-observer-coverage-contract-20261007,a90e58989,behind,0,1693,,#198 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k2-openf1-stream-version-evidence-20261007,fbd5fef6e,behind,0,1686,,#201 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k3-openf1-stream-capture-shadow-20261007,82b12b1c8,behind,0,1677,,#204 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r1-openf1-historical-rest-capture-20261007,eb2886e52,behind,0,1667,,#208 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r10-exact-historical-dual-replay-20261008,365b29a09,behind,0,1607,,#235 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r11-fia-grid-document-candidate-20261009,8e646cf13,behind,0,1594,,#238 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r12-fia-final-grid-capture-shadow-20261009,91bb6232e,behind,0,1591,,#241 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r14-openf1-starting-grid-offline-adapter-20261009,0e9e1186e,behind,0,1589,,#245 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r15-openf1-starting-grid-historical-shadow-20261009,b0bb7ab07,behind,0,1581,,#248 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r16-openf1-qualifying-grid-race-target-20261009,7029c94d7,behind,0,1579,,#251 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r19-openf1-shadow-diagnostics-20261014,0798c3b0d,behind,0,1424,,#256 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r2-openf1-source-closure-provenance-shadow-20261007,76c632eea,behind,0,1648,,#211 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r21-three-source-compatibility-20261014,26728c4b0,behind,0,1414,,#260 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r22-one-real-baku-three-source-replay-20261014,577870f4f,behind,0,1406,,#263 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r23-offline-grid-projection-20261014,a301b3810,behind,0,1400,,#266 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r24-one-real-baku-grid-projection-20261014,72d22921a,behind,0,1396,,#269 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r25-one-baku-frozen-producer-20261014,8ad87f6a9,behind,0,1394,,#272 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r26-precutoff-candidate-20261014,0ec32a630,behind,0,1390,,#275 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r27-actions-artifact-intake-20261014,bf27864ed,behind,0,1388,,#278 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r28-manual-shadow-custody-attestation-20261014,7d04d479c,behind,0,1386,,#281 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r3-historical-rest-shadow-evidence-20261008,b33931185,behind,0,1645,,#214 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r30-utc-parser-repair-20261015,64f35e6af,behind,0,1367,,#285 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r32-real-source-producer-to-lock-20261015,7054a761e,diverged,1,1365,2026-10-15,#289 open,1,"{""docs"": 1}",Document K4R32 producer-to-lock rehearsal HOLD,OPEN PR - unmerged work
+dr002-pre2b7k4r4-openf1-weather-producer-adapter-20261008,e02b86bde,behind,0,1641,,#217 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r5-weather-frozen-producer-composition-20261008,2e9f5b76a,behind,0,1634,,#220 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r6-openf1-drivers-producer-adapter-20261008,1a5f14975,behind,0,1629,,#223 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r7-drivers-historical-rest-shadow-20261008,4ed3d2c09,behind,0,1623,,#226 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r8-drivers-live-shadow-evidence-20261008,b77fe5002,behind,0,1616,,#229 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-pre2b7k4r9-dual-source-frozen-producer-shadow-20261008,90933c274,behind,0,1613,,#232 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+dr002-preaustin-saved-source-trust-verify-20261015,ed5de567a,behind,0,1354,,#295 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+experimental/2026-10-29-fia-final-grid-adversarial-chain-01,dbc41283a,behind,0,833,,#350 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+experimental/2026-10-29-fia-final-grid-capture-intake-01,11ab71542,behind,0,850,,#344 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+experimental/2026-10-29-fia-native-identity-compat-01,292f3f63d,behind,0,840,,#347 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+experimental/2026-10-30-fia-capture-attestation-binding-01,3c6d484a9,behind,0,818,,#352 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+experimental/2026-10-30-openf1-normal-incremental-budget-01,4538a38d6,diverged,2,800,2026-10-31,#357 closed,3,"{""tests"": 2, ""scripts"": 1}",Keep unresolved OpenF1 429 recovery blocked,"closed PR, unmerged - kept"
+experimental/2026-10-31-elite-artifact-egress-01,7bbae30fd,diverged,3,792,2026-10-31,#358 open,2,"{""scripts"": 1, ""tests"": 1}",Hold unverified Elite artifact inputs,OPEN PR - unmerged work
+experimental/2026-10-31-mexico-targeted-telemetry-01,312d4a558,diverged,3,800,2026-10-31,#360 closed,7,"{""tests"": 4, ""scripts"": 3}",Prepare bounded targeted OpenF1 telemetry with dual rate limits (#359),"closed PR, unmerged - kept"
+experimental/2026-11-01-mexico-prospective-evidence-only,89af937b7,diverged,1,748,2026-11-01,,3,"{""experimental_evidence"": 3}",evidence: one-time Mexico prospective experimental forecast 2026-11-01,"NO PR - unmerged work, review"
+experimental/2026-11-08-sao-paulo-prospective-benchmark-v1,8062e992d,diverged,3,573,2026-11-08,,3,"{""experiments"": 3}",custody: append sourced race-hour rain forecasts without modifying frozen benchmark,"NO PR - unmerged work, review"
+f1-agent-handoff-v1-20261003,3226721fb,behind,0,1881,,#130 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+f1-dispatch-canary-no-provider-2026-10-24,d74642f67,behind,0,1029,,#319 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/1c-autopilot-force-stage-2026-06-13,c3ed4e954,behind,0,8628,,#2 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/1c-autopilot-force-stage-v2-2026-06-13,ad1e8573f,behind,0,8626,,#3 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/1c-catchall-yaml-syntax-v4-2026-06-14,44c7a1e1d,behind,0,8614,,,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/1c-catchall-yaml-syntax-v6-2026-06-14,648906f22,behind,0,8613,,#5 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/1c-repository-dispatch-catchall-2026-06-14,100c066bc,behind,0,8615,,#4 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/2026-11-08-sp-postrace-custody-failsafe,0b40722e2,behind,0,571,,#365 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/peak-safe-test-worktree-20260921,1d56f4bf3,diverged,1,2340,2026-09-21,#120 merged,5,"{""scripts"": 4, ""docs"": 1}",Keep peak Auto-Repair preflight out of tracked snapshots,merged via squash (residual diff only)
+fix/v28a-r5-bridge-workflow-permission-repair-2026-06-14,a7445fd2d,behind,0,8592,,#8 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+fix/v29-receiver-workflow-cli-flags-2026-06-15,ac2efb849,behind,0,8583,,#9 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+forensic/ledger-source-recovery-2026-06-18-v2,5f2ca7d10,behind,0,8434,,#92 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+install/1c-gmail-autopilot-bridge-2026-06-13-v6-cmd-native,852ef608e,behind,0,8638,,#1 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+k4r38r1-runner-temp-repair-20261016,ecca9a5cb,behind,0,1320,,#299 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+k4r42-austin-trust-capability-20261016,622b38368,behind,0,1302,,#306 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+main,3b2a8382f,identical,0,0,,,0,{},,default
+maint-peak-elite-heredoc-validator-fix-20261004,f9c603331,behind,0,1779,,#158 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+maint-peak-elite-safe-push-dirty-worktree-20261005,a4ce60055,behind,0,1776,,#160 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-10-19-dashboard-event-readiness-01,876e08a5c,diverged,1,1172,2026-10-20,#314 merged,2,"{""scripts"": 1, ""tests"": 1}",fix: fail closed dashboard event readiness,merged via squash (residual diff only)
+repair/2026-10-24-guarded-workflow-dispatch-01,d2e5b4ab0,behind,0,985,,#326 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-10-24-workbook-active-event-selection-01,58ce0bd72,behind,0,1013,,#324 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-10-25-source-closure-publication-guard-01,d54a842c0,behind,0,974,,#328 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-10-26-source-closure-request-quality-01,1d2e36ae1,behind,0,925,,#332 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-07-sp-capture-freshness-direct-dev-01,a437c0109,behind,0,595,,#364 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-14-issue-367-integrated-recovery,b83ec4667,behind,0,464,,#368 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-14-persistence-guard-contract-alignment-v1,11dbbf2b2,diverged,3,488,2026-11-14,#366 open,3,"{"".github"": 1, ""scripts"": 1, ""tests"": 1}",ci: prevent persistence-guard / output-bridge contract drift on PR,OPEN PR - unmerged work
+repair/2026-11-20-issue-367-f1tv-auth-secret-preflight,fc2accd62,behind,0,365,,#375 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fastf1-39-auth-boundary,ddf254f1c,behind,0,371,,#374 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fastf1-live-fp3-wire-probe,c98996dc6,behind,0,385,,#373 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-event-g1-publisher-controlled,92d6f3d14,behind,0,352,,#379 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-event-source-closure-readonly-proof,2980ce7a3,behind,0,355,,#378 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-evidence-canary,ab283004b,behind,0,392,,#371 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-historical-push-rescue,b9bbd3d9d,behind,0,363,,#377 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-peak-original-chain-dispatch-once,311152d40,behind,0,345,,#382 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-production-processor-dispatch-once,2e3780962,behind,0,347,,#381 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-fp3-session-processor-readonly-endtoend,b830d54e3,behind,0,349,,#380 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-live-capture-immutable-custody,7bf2a5beb,behind,0,392,,#370 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-live-feed-runner-isolation,242a1117f,behind,0,396,,#369 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-meta-shell-inline-fi-balance,cc0d0f35f,behind,0,336,,#383 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-post-session-historical-custody-watch,69b2605e9,behind,0,384,,#372 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-postwindow-source-custody,42ced567e,behind,0,387,,,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-20-issue-367-qualifying-live-5min-failclosed-capture,58551853b,behind,0,359,,#376 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-21-issue-367-post-release-continuity,d31b157c8,behind,0,301,,#386 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-21-issue367-postfix-peak-real-run-probe,79f360b1e,behind,0,332,,#384 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-21-issue367-v22-postpeak-original-dispatch,309c64333,behind,0,319,,#385 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+repair/2026-11-22-issue-367-surgical-recovery,917295fd7,behind,0,252,,#387 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+sandbox/2026-11-08-sp-live-preflight,56f244a86,diverged,1,573,2026-11-08,,1,"{"".github"": 1}","ci(sandbox): one-time Sao Paulo live source and session preflight, no production or forecast writes","NO PR - unmerged work, review"
+test/2026-10-21-efficient-artifact-access-01,33c0c413e,diverged,1,1123,2026-10-21,,1,"{"".github"": 1}",Test efficient synthetic artifact access,"NO PR - unmerged work, review"
+test/2026-10-23-real-zip-member-range-01,4780ed3b5,diverged,1,1082,2026-10-23,,1,"{"".github"": 1}",test: prove bounded real artifact ZIP member retrieval,"NO PR - unmerged work, review"
+test/2026-10-24-retained-zip-central-directory-index-01,8095eb12f,diverged,5,1035,2026-10-24,#316 open,4,"{"".github"": 1, ""audit"": 1, ""scripts"": 1, ""tests"": 1}",Record bounded retained ZIP central-directory index result,OPEN PR - unmerged work
+test/2026-10-25-workflow-fingerprint-compatibility-01,b93dc898f,behind,0,938,,#330 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
+test/2026-10-26-collector-fingerprint-compatibility-01,cbf3f0fc1,behind,0,973,,#334 merged,0,{},,fully merged (0 unique commits) - safe-to-prune candidate
