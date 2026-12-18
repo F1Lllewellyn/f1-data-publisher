@@ -73,6 +73,14 @@ That lets a run start its own successor.
    it runs, and the transitive closure of local modules they import
    (today: watchdog, relay, calendar, live-capture). Dynamic imports,
    packages, symlinks, unreadable files or unknown lineage fail closed.
+   The copy workflow must also keep its reviewed shape (Codex R1, 2026-12-18):
+   remote `owner/repo@ref` actions only, no `shell:`, `working-directory:`
+   or `defaults:` override, and every shell command is either
+   `python scripts/<file>.py ...` or one of `set`, `echo`, `printf`, `exit`,
+   `true`, `false`, `grep`, `test`/`[` and `gh api`. Anything else (a
+   sourced or `bash`-run helper, `./x`, a local action, `python -c/-m`,
+   command substitution, heredocs) makes the code set unverifiable, so a
+   copy on a later commit is not trusted. Same-commit copies are unaffected.
    Matt approved this direction on 2026-12-18 (decision P410-PROV,
    option 1) after drill 2026-12-18 showed commit equality failing custody
    when a scheduled dashboard commit moved main mid-session. An alert for
