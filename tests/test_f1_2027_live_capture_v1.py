@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import urllib.error
 import unittest
 from unittest import mock
 import zipfile
@@ -732,8 +733,8 @@ class SecondCopyCustodyTests(unittest.TestCase):
     fetcher = WatchdogTests.fetcher
 
     def assess(self, artifacts, copy_runs=(), copy_arts=None, runs=None, at="2027-03-14T19:00:00Z",
-               phase="first"):
-        """copy_arts: {copy_run_id: [(name, zip_bytes[, digest])]}"""
+               phase="first", code=None):
+        """copy_arts: {copy_run_id: [(name, zip_bytes[, digest])]}; code: {sha: {path: git blob}}"""
         base = self.fetcher(artifacts, runs=runs)
         blobs, listing = [], {}
         for rid, items in (copy_arts or {}).items():
@@ -744,6 +745,11 @@ class SecondCopyCustodyTests(unittest.TestCase):
                                      "digest": item[2] if len(item) > 2 else digest(item[1])})
 
         def fetch(path, **kw):
+            if path.startswith("contents/") and code is not None and "f1_2027_session_calendar.json" not in path:
+                fpath, ref = path[len("contents/"):].split("?ref=")
+                if ref not in code or fpath not in code[ref]:
+                    raise urllib.error.HTTPError(path, 404, "nf", {}, None)
+                return json.dumps({"sha": code[ref][fpath]}).encode()
             if path.startswith("actions/workflows/f1-2027-live-capture-drive-copy.yml/runs"):
                 page = int(path.rsplit("page=", 1)[1]) if "page=" in path else 1
                 return json.dumps({"workflow_runs": list(copy_runs) if page == 1 else []}).encode()
@@ -993,7 +999,7 @@ class SecondCopyCustodyTests(unittest.TestCase):
         """D1-R2 follow-up: Codex's counterexample (foreign head, branch, attempt 7) and kin."""
         good = real_drive_report(self.zip_a)
         foreign = [
-            ("HEAD_SHA", dict(head_sha="unreviewed-foreign-head")),
+            ("COPY_CODE_UNVERIFIABLE", dict(head_sha="unreviewed-foreign-head")),
             ("HEAD_BRANCH", dict(head_branch="unreviewed-branch")),
             ("TRIGGERING_ACTOR", dict(triggering_actor={"login": "F1Lllewellyn"})),
             ("EVENT", dict(event="push")),
@@ -1019,6 +1025,43 @@ class SecondCopyCustodyTests(unittest.TestCase):
         r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, run_attempt=7)],
                         copy_arts={500: [(self.DRIVE, report_zip(good))]})
         self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_REPORT_PRODUCER")
+
+    def code(self, **override):
+        base = {p: "a" * 40 for p in wd.COPY_CODE_PATHS}
+        base.update(override)
+        return base
+
+    def test_copy_on_later_commit_with_identical_copy_code_verifies(self):
+        """Drill 2026-12-18: a scheduled dashboard commit moved main between capture and copy.
+        Same branch, every executed copy file byte-identical: the copy counts."""
+        good = real_drive_report(self.zip_a)
+        good["producer"] = producer_of(500, sha="def456")
+        blobs = {"abc123": self.code(), "def456": self.code()}
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, head_sha="def456")],
+                        copy_arts={500: [(self.DRIVE, report_zip(good))]}, code=blobs)
+        self.assertEqual(r["verified"][0]["second_copy"], "VERIFIED")
+        self.assertEqual(r["custody_status"], "SECOND_COPY_VERIFIED")
+
+    def test_copy_on_later_commit_with_changed_copy_code_never_verifies(self):
+        good = real_drive_report(self.zip_a)
+        good["producer"] = producer_of(500, sha="def456")
+        for path in wd.COPY_CODE_PATHS:
+            blobs = {"abc123": self.code(), "def456": self.code(**{path: "b" * 40})}
+            r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, head_sha="def456")],
+                            copy_arts={500: [(self.DRIVE, report_zip(good))]}, code=blobs)
+            self.assertEqual(r["verified"][0]["second_copy"], "UNVERIFIED_COPY_RUN_PROVENANCE", path)
+            self.assertEqual(r["verified"][0]["second_copy_provenance_problem"], "COPY_CODE_DIFFERS", path)
+        # unreadable code at either commit fails closed; a different branch never qualifies
+        r = self.assess([(self.name_a, self.zip_a)], copy_runs=[copy_run(500, head_sha="def456")],
+                        copy_arts={500: [(self.DRIVE, report_zip(good))]}, code={"abc123": self.code()})
+        self.assertEqual(r["verified"][0]["second_copy_provenance_problem"], "COPY_CODE_UNVERIFIABLE")
+        r = self.assess([(self.name_a, self.zip_a)],
+                        copy_runs=[copy_run(500, head_sha="def456", head_branch="other")],
+                        copy_arts={500: [(self.DRIVE, report_zip(good))]},
+                        code={"abc123": self.code(), "def456": self.code()})
+        self.assertEqual(r["verified"][0]["second_copy_provenance_problem"], "HEAD_BRANCH")
+        self.assertIn(".github/workflows/f1-2027-live-capture-drive-copy.yml", wd.COPY_CODE_PATHS)
+        self.assertIn("scripts/live_capture/f1_2027_drive_relay_v1.py", wd.COPY_CODE_PATHS)
 
     def test_contradictory_success_receipts_rejected(self):
         """Codex: manifest error=RELAY_ERROR with reused_existing='not boolean' passed."""

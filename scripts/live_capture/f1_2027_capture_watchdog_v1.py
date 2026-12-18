@@ -305,11 +305,40 @@ def zip_member_hashes(zip_bytes):
 COPY_RUN_ACTOR = "github-actions[bot]"
 
 
-def copy_run_provenance_problem(copy_run, capture_run):
+# Every file the Drive-copy run executes. A copy run on a later commit of the
+# same branch is accepted only if each of these is byte-identical (same git
+# blob) at the capture run's commit and at the copy run's commit. Main moves
+# during a session (scheduled dashboard commits every few hours, drill
+# 2026-12-18), so commit equality alone would fail custody for reviewed code.
+COPY_CODE_PATHS = (
+    ".github/workflows/" + DRIVE_COPY_WORKFLOW,
+    "scripts/live_capture/f1_2027_drive_relay_v1.py",
+    "scripts/live_capture/f1_2027_capture_watchdog_v1.py",
+    "scripts/live_capture/f1_2027_calendar_v1.py",
+)
+
+
+def code_blobs(fetch, sha, cache):
+    """{path: git blob sha} of COPY_CODE_PATHS at a commit; raises if unreadable."""
+    if sha not in cache:
+        out = {}
+        for path in COPY_CODE_PATHS:
+            payload = json.loads(fetch(f"contents/{path}?ref={sha}"))
+            blob = payload.get("sha") if isinstance(payload, dict) else None
+            if not (isinstance(blob, str) and re.fullmatch(r"[0-9a-f]{40}", blob)):
+                raise ValueError("CODE_BLOB_UNREADABLE")
+            out[path] = blob
+        cache[sha] = out
+    return cache[sha]
+
+
+def copy_run_provenance_problem(copy_run, capture_run, fetch=None, blob_cache=None):
     """Why a copy run is not the reviewed producer for this capture run, or None.
 
     The copy run must have been started by the capture run (bot dispatch) on the
-    same branch and commit, in the same repository, from the exact workflow file.
+    same branch, in the same repository, from the exact workflow file, and must
+    run the same code: either the same commit, or a later commit on which every
+    file in COPY_CODE_PATHS has the same git blob as at the capture's commit.
     A copy produced by any other code is not accepted, whatever its report says.
     """
     if not isinstance(capture_run, dict):
@@ -321,12 +350,22 @@ def copy_run_provenance_problem(copy_run, capture_run):
     repo = (capture_run.get("repository") or {}).get("full_name")
     if not repo or (copy_run.get("repository") or {}).get("full_name") != repo:
         return "REPOSITORY"
-    if not capture_run.get("head_sha") or copy_run.get("head_sha") != capture_run.get("head_sha"):
-        return "HEAD_SHA"
     if not capture_run.get("head_branch") or copy_run.get("head_branch") != capture_run.get("head_branch"):
         return "HEAD_BRANCH"
     if type(copy_run.get("run_attempt")) is not int or copy_run["run_attempt"] < 1:
         return "RUN_ATTEMPT"
+    cap_sha, copy_sha = capture_run.get("head_sha"), copy_run.get("head_sha")
+    if not (isinstance(cap_sha, str) and cap_sha and isinstance(copy_sha, str) and copy_sha):
+        return "HEAD_SHA"
+    if copy_sha != cap_sha:
+        if fetch is None:
+            return "HEAD_SHA"
+        cache = blob_cache if blob_cache is not None else {}
+        try:
+            if code_blobs(fetch, cap_sha, cache) != code_blobs(fetch, copy_sha, cache):
+                return "COPY_CODE_DIFFERS"
+        except (urllib.error.HTTPError, OSError, ValueError, TypeError):
+            return "COPY_CODE_UNVERIFIABLE"
     return None
 
 
@@ -352,9 +391,9 @@ def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capt
     if not mine:
         return {"second_copy": "MISSING"}
     best = None
-    reviewed = []
+    reviewed, blob_cache = [], {}
     for copy_run in sorted(mine, key=lambda r: r["id"]):
-        problem = copy_run_provenance_problem(copy_run, capture_run)
+        problem = copy_run_provenance_problem(copy_run, capture_run, fetch, blob_cache)
         if problem:
             best = best or {"second_copy": "UNVERIFIED_COPY_RUN_PROVENANCE",
                             "second_copy_run_id": copy_run["id"],

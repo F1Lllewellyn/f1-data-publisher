@@ -65,6 +65,12 @@ That lets a run start its own successor.
    `[F1-2027-CAPTURE-CUSTODY]` issue, independently of the copy run's own
    alert job. The first-copy download in the copy run is capped at 256 MiB
    (watchdog `MAX_ZIP`); a larger artifact fails the copy and is reported.
+   A copy run counts only on the capture run's branch and either its commit
+   or a later commit on which every file the copy run executes
+   (`COPY_CODE_PATHS`: copy workflow, relay, watchdog, calendar) has the
+   same git blob. Main moves during sessions (scheduled dashboard commits);
+   drill 2026-12-18 showed commit equality alone failing custody for
+   byte-identical reviewed code.
    If only one replica verifies, it reports `OK_SINGLE_REPLICA_ONLY`.
 5. **Backstop** (`f1-2027-live-capture-backstop.yml`). This is the only cron,
    and it needs to be right within days, not minutes. It re-arms a missing
