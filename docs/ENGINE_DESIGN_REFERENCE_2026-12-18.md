@@ -3,6 +3,7 @@
 - **Written:** 2026-12-18 by Claude, at Matt's request ("a thorough design review of the engine ... so it can be the shared reference for everyone working on the engine").
 - **Scope:** read-only. Nothing live was changed, dispatched, merged or rescheduled to write this.
 - **Repo snapshot:** `main` at `b233d2b6c` (2026-12-18).
+- **Revised:** 2026-12-18, applying Codex's two corrections (Monaco 6% timing unproven; fantasy outputs overstated).
 - **Builds on:** `2026-12-17_2045_Toronto_Claude_Assessment_Prediction_Engine_Architecture.md` (grades and risks; not repeated here) and `2026-12-18_0435_Toronto_Claude_Proposal_Offseason_2026_Replay_Plan.md` (offseason plan; summarised, not redone). Codex's view comes from its existing handoff files. No new Codex review was requested.
 
 ## How to read the labels
@@ -83,7 +84,7 @@ There have been three generations. They read practice very differently.
 ### 1.4 How it worked in 2026
 
 - **Live, pre-qualifying rows existed for only 6 events and none were locked [C].** `history/forecasts/` has `post_fp3` folders for Austria, Spa, Hungary, Monza, Madrid and Austin. Their timestamps fall between FP3 and qualifying [I: checked against the usual session times, not against each event's official timetable]. They came from the heuristic producer, which does not read practice. `ledgers/locked_forecast_ledger_v2.jsonl` has 0 lines. Rows only start at Barcelona; nothing exists for Mexico, São Paulo, Las Vegas, Qatar or Abu Dhabi.
-- **The workbook engine had no pre-qualifying forecast at Monaco [D: replay plan §2].** Its Monaco rows are post-qualifying. They gave VER a 6% non-finish chance, but he retired on lap 0. Red Bull's own rate over rounds 1-5 was 30%.
+- **The workbook engine had no pre-qualifying forecast at Monaco [D: replay plan §2].** Its Monaco rows are post-qualifying. They gave VER a 6% non-finish chance, but he retired on lap 0. Red Bull's own rate over rounds 1-5 was 30%. **Correction (Codex, 2026-12-18):** the row carries a 2026-06-06 22:01Z label, but nothing proves it was written before the race. Treat it as `CONTEMPORANEOUS_UNLOCKED` with unproven timing, not as a pre-race forecast.
 - **Offline replay, pre-qualifying gate, rounds 1-11 [C: `challenger_selection_dev_r1-11_v3`].**
   - Only **7 of 11** development rounds have a `post_fp3` gate. Sprint weekends have none in the replay yet.
   - Baseline 0.3478 primary Brier. Team pace kept: -0.0196 (one-sided 95% upper bound -0.0084). PU reliability kept: -0.0023 (bound -0.0002). Final challenger: 0.3260.
@@ -148,7 +149,7 @@ v17 (driver x track x car x weekend reasoning plus Monte Carlo) was the practica
 
 - The workbook engine read Monaco qualifying well: the "v24 Monaco lesson", that each track ranks factors differently. It underweighted reliability (China "Verstappen risk underweighted", then Monaco VER).
 - The heuristic producer has no measured skill. None of its rows were locked or durably scored.
-- The baseline replay beat both floors at every gate. At Monaco VER it would have scored far better than the workbook, because it carried an honest field non-finish rate (0.23 vs 0.06).
+- The baseline replay beat both floors at every gate. At Monaco VER it would have scored far better than the workbook row, because it carried an honest field non-finish rate (0.23 vs 0.06). The workbook row's pre-race timing is unproven (see 1.4).
 
 ---
 
@@ -219,11 +220,11 @@ The cost is slow evidence. Promotion is mid-season 2027 at best, and only if the
 
 - Fantasy is scored on points per asset against price and budget over a season, not on who wins. It needs expected points and their spread for each driver and constructor, plus DNF risk. Those are different outputs and a different evaluation, so it is a separate contract on shared evidence [D: roadmap §2, §10].
 - No automatic transfers or chips: a wrong automated move cannot be undone after the deadline [D: consumption rules; I on the reason].
-- [I] The 2027 models already produce what fantasy needs per driver: a finishing-position distribution and a non-finish chance from 10,000 simulations. Converting those into expected fantasy points (finish points, position gained, overtakes, DNF penalty) is a short, well-defined step. It has not been built. Strategy (chips, transfer timing, budget growth) is an optimisation on top of those expected points and is a separate work stream.
+- [C] **Correction (Codex, 2026-12-18).** The 2027 models output only P(win), P(top 3), P(top 10) and expected position per driver (`simulate()` in `baseline_2027_grid_v1.py`). They do not emit a full finishing-position distribution, a per-driver non-finish chance (the baseline uses one field rate internally; the challenger's PU rate is internal too), positions gained, overtakes, qualifying or sprint results, or constructor totals. Expected fantasy points would need new outputs and new targets, each pre-registered and scored. That is real model work, not a conversion step [I]. It has not been built. Strategy (chips, transfer timing, budget growth) is an optimisation on top of those expected points and is a separate work stream.
 
 ### 7.3 How it worked in 2026 [C, I]
 
-No forecast from the engine ever reached fantasy as a locked, pre-deadline number. The 6 pre-qualifying rows in history came from the heuristic, which ignores practice. The risk board ran, but its `reliability_signal_available` flag marks whether data exists, not whether a car is at risk. Monaco VER shows the cost: a fantasy pick needed a pre-qualifying DNF warning, and the workbook said 6%.
+No forecast from the engine ever reached fantasy as a locked, pre-deadline number. The 6 pre-qualifying rows in history came from the heuristic, which ignores practice. The risk board ran, but its `reliability_signal_available` flag marks whether data exists, not whether a car is at risk. Monaco VER shows the cost: a fantasy pick needed a pre-qualifying DNF warning, and the only workbook figure found (6%, post-qualifying, timing unproven) did not give one.
 
 **[I] Recommendation.** Treat the fantasy deadline as the hard deadline for the pre-qualifying lock. Lock = qualifying start minus a margin (sprint: sprint qualifying start minus a margin). Add an expected-fantasy-points output to the baseline and challenger, and score it with the existing backtester. Fantasy strategy stays a separate work stream that consumes these.
 
@@ -318,7 +319,7 @@ These match rank 0 of the replay plan, with the fantasy output added.
 | 2026 record | What went wrong | Design choice it drove |
 |---|---|---|
 | v18-v23 workbooks | More logic, worse forecasts | Simple baseline, one layer at a time, pre-registration |
-| China, Monaco VER | Reliability underweighted (6% vs 30% team rate) | 2026-only DNF rate. PU layer. Car-health hazard ranked 1. |
+| China, Monaco VER | Reliability underweighted (6% vs 30% team rate; the 6% row's pre-race timing is unproven) | 2026-only DNF rate. PU layer. Car-health hazard ranked 1. |
 | Monaco qualifying | Track-specific reading beat averaging | Track-family layer (tested, dropped in v1; ranked 4 for retest) |
 | Barcelona | Race conversion missed | Race-conversion layer, ranked 6 |
 | Canada | Start changes the race | Two-stage post-start forecast; lap-1 layer ranked 3 |
@@ -336,7 +337,7 @@ These match rank 0 of the replay plan, with the fantasy output added.
 
 1. **D1** (replay plan): run sealed rounds 12-23 once after freezing (recommended), or unseal them now.
 2. **Lock time:** set it from the fantasy deadline (qualifying or sprint-qualifying start minus a margin), and reconcile the replay's `post_fp3` definition with it.
-3. **Fantasy output:** approve adding expected fantasy points to the 2027 models, scored with the existing backtester. Strategy stays a separate work stream.
+3. **Fantasy output:** decide whether to add fantasy-relevant outputs (per-driver non-finish chance, position distribution, then expected points) to the 2027 models as pre-registered layers, scored with the existing backtester. Strategy stays a separate work stream.
 4. **2027 pre-registration** before the first live forecast.
 
 ## Sources
