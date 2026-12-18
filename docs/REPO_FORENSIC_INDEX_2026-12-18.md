@@ -58,7 +58,7 @@ F1 live timing (F1_USERNAME/PASSWORD) ─ f1-2027-live-capture (×2 replicas) �
 fia.com ───────── dr002 FIA grid scripts / Vegas doc53 ──────────────────► artifacts dr002-* (expire Jan 2027); PR #310 branch holds 23 grid overlays
 peak-elite-control-room (30 min) ─► artifact runtime (89 GB) + latest/peak_elite ─► 1b-output-contract-v22 (workflow_run) ─► artifact diagnostics (70 GB) + latest/1b_output_contract, chat_context
 workbook-kpi-refresh (15 min) ─► latest/history/workbook_kpi_refresh_applier ─► readiness-dashboard (15 min) ─► latest/readiness_dashboards, chat_context (human / ChatGPT context)
-Every PR ─► f1_ai_pr_log_advisory_reviewer ─► OpenAI API (OPENAI_API_KEY) ─► PR comment
+Every PR ─► f1_ai_pr_log_advisory_reviewer ─► (OPENAI_API_KEY not configured: posts "AI review skipped") ─► PR comment
 ```
 
 The full edge list with status is `relationships.csv` (27 edges).
@@ -74,10 +74,10 @@ The full edge list with status is `relationships.csv` (27 edges).
 | 2026 lightweight OpenF1 tables (CSV, incl. team radio) | **Committed**: `history/openf1_lightweight_source_closure/<ts>/data/*.csv` — 297 snapshots Jun 10–Oct 26 | After Oct 26 only in artifacts `openf1-lightweight-source-closure` (20 live, expire Dec 21–Jan 17) |
 | 2026 results/qualifying/schedule 2022–2026 | **Committed**: `data/model_2027/snapshots/jolpica_2026-12-17/` | Frozen, hash-manifested; the 2027 models' only historical input |
 | 2026 practice laps for the challenger | **Committed**: `data/model_2027/snapshots/openf1_practice_2026-12-17/` | Re-fetched; overlaps `history/session_data_processor` |
-| Official FIA final grids 2026 (23 races) | **Unmerged** branch `audit/2026-10-17-historical-session-reconciliation-01` (PR #310): `audit/2026-10-17/F1_2026_OFFICIAL_FINAL_GRID_OVERLAYS.json` | Relevant to the "never derive grids from qualifying" rule. PDFs not committed (copyright); URLs + SHA-256 are |
+| Official FIA final grids 2026 (23 races) | Drive copy: 05_continuity/2026-12-18_unmerged_branch_evidence, file A_pr310…tar. Original: **unmerged** branch `audit/2026-10-17-historical-session-reconciliation-01` (PR #310): `audit/2026-10-17/F1_2026_OFFICIAL_FINAL_GRID_OVERLAYS.json` | Relevant to the "never derive grids from qualifying" rule. PDFs not committed (copyright); URLs + SHA-256 are |
 | 2026 85-session coverage audit + recovery archive | Same branch: `F1_2026_SESSION_COVERAGE.csv`, `recovery/F1_2026_HISTORICAL_RECOVERY_EVIDENCE_2026-10-17.tar.gz` (sha256 ed720215…) | Says 85/85 sessions clean through Oct 17 |
-| Any scored 2026 backtest | **Unmerged** branch `audit/2026-10-17-historical-scientific-backtest-01` (PR #311) | Phase 2 HOLD: 0 eligible events; diagnostic-only n=4 (MAE 3.34 vs team prior 4.77) |
-| Prospective 2026 forecasts made before a race | Legacy: `latest/forecasts`, `history/forecast_bundles` (to Oct 26). Mexico/São Paulo: **unmerged, no-PR** branches `experimental/2026-11-01-mexico-prospective-evidence-only`, `experimental/2026-11-08-sao-paulo-prospective-benchmark-v1` | Locked ledger `ledgers/` is effectively empty; none of these were scored |
+| Any scored 2026 backtest | Drive copy: same folder, B_pr311…tar. Original: **unmerged** branch `audit/2026-10-17-historical-scientific-backtest-01` (PR #311) | Phase 2 HOLD: 0 eligible events; diagnostic-only n=4 (MAE 3.34 vs team prior 4.77) |
+| Prospective 2026 forecasts made before a race | Legacy: `latest/forecasts`, `history/forecast_bundles` (to Oct 26). Mexico/São Paulo: Drive copy same folder (D1/D2 tars); originals on **unmerged, no-PR** branches `experimental/2026-11-01-mexico-prospective-evidence-only`, `experimental/2026-11-08-sao-paulo-prospective-benchmark-v1` | Locked ledger `ledgers/` is effectively empty; none of these were scored |
 | 2026 post-race reviews | Not in the repo. Drive, rounds 1–7 only (see memory `post-race-reviews-2026.md`) | |
 | v17/v25 workbooks | Drive (frozen). `workbooks/` has one 36 KB file | |
 | 2027 live capture output | Artifacts `f1-2027-capture-*` + Drive copy via relay | Drill artifacts only so far |
@@ -173,22 +173,22 @@ Static reference = the filename appears in a workflow or another script. Scripts
 | # | Risk | Evidence | Deadline | Recommendation |
 |---|---|---|---|---|
 | R1 | **325 GB of live artifacts.** If the account hits its Actions storage quota, new uploads fail, including 2027 captures | `artifacts_by_family.csv`; top 3 families = 252 GB | Ongoing | Matt decision: cut retention or stop the off-season loops (orchestrator, peak-elite, 1B v22). Brief, not PR |
-| R2 | Vegas/Qatar/Abu Dhabi telemetry: only candidates are partial prerace checkpoints #167–#189 (37–87 MB) | prerace listing | expire 2027-01-22 → 02-14 | Download and inspect those checkpoints now; archive any with car_data |
+| R2 | Vegas/Qatar/Abu Dhabi telemetry does not exist anywhere. Checked 2026-12-18: prerace checkpoints #167, #187, #188, #189 (digest-matched) hold only 13 sessions from rounds 1–4; all 70 later selected sessions are `HOLD_PROVIDER_BUDGET:run_time_budget_exhausted`. #169/#174/#180/#181 sit on blocked shards but are the same size class | §8 note | — | Nothing to rescue. Note: the Dec 15–16 runs (after PRs #388/#390/#392) still stop at the same 13 sessions, so resume is not advancing past round 4 |
 | R3 | Telemetry run 24 sole durable copy is project files, not Drive | telemetry-archive.md | artifact expires 2027-02-16 | Finish Drive copy (split parts) |
 | R4 | Prerace daily artifacts expiring from tomorrow | first expiry 2026-12-19 | daily | Low value (cumulative duplicates); keep the newest final (#164, Jan 19) |
-| R5 | Unmerged PR #310/#311 evidence lives only on branches | §6 | none, but invisible | Copy the audit folders to Drive and link them from main via this index (no merge needed) |
+| R5 | Unmerged PR #310/#311 evidence lived only on branches | §6 | done | Copied 2026-12-18 to Drive 05_continuity/2026-12-18_unmerged_branch_evidence (folder 1uLICEdKxacNHlQimcJkkRWKl_5Np7ZB1), 7 files hash-verified on read-back; also project files f1-evidence/2026-12-18_unmerged_branch_evidence/ |
 | R6 | Dated one-shot crons recur yearly (Qatar Nov 27–29, Vegas Nov 21–22, SP Nov 8) and use F1 credentials | `workflows.csv` cron column | Nov 2027 | Disable after documenting (Matt's disable rule applies) |
 | R7 | Season hard-coded 2026 in 18 workflow lines | grep | 2027 round 1 | Fix only in workflows that survive the 2027 path |
 | R8 | Bot-dispatched failures send no email; elite failing 4 weeks went unnoticed | drive-evidence-archive.md | ongoing | Watchdog issue path for any workflow that remains |
 | R9 | Off-season OpenF1 traffic from many concurrent workflows | orchestrator, closure, live feed, prerace all call api.openf1.org on weekends | hypothesis | Candidate cause of the Dec 16 429; check before blaming the provider |
-| R10 | PR text and logs sent to OpenAI on every PR | `f1_ai_pr_log_advisory_reviewer.yml` | ongoing | Confirm Matt wants this outbound flow |
+| R10 | ~~PR text sent to OpenAI~~ Corrected 2026-12-18 23:00Z: the secret is not configured; the reviewer posts "AI review skipped" on every PR (seen on PR #412). No data leaves | `f1_ai_pr_log_advisory_reviewer.yml` | — | Retire with the other legacy noise |
 
 ---
 
 ## 9. Recommendations (ordered)
 
 1. **Make this index the entry point.** Project memory points here; threads read it first and add dated corrections.
-2. **Rescue before expiry (routine, no approval needed):** inspect prerace checkpoints #167–#189 for Vegas/Qatar/Abu Dhabi car_data; finish the Drive copy of telemetry run 24; copy the PR #310/#311 audit folders and the two prospective-forecast branches to Drive.
+2. **Rescue before expiry:** branch evidence copied to Drive (done). Prerace checkpoints checked: no late-season telemetry exists (done). Still open: Drive copy of telemetry run 24.
 3. **Decision brief for Matt:** retire the off-season legacy loops (orchestrator, peak-elite, 1B v22, KPI refresh, dashboard, autorepair, live feed, microdelta) to stop 325 GB of growth and bot churn, following the document-preserve-prove disable rule. This changes what runs live, so it is Matt's call.
 4. **Use what exists:** point the 2027 replay and challenger at `history/session_data_processor` (dedupe to one snapshot per session) and the PR #310 FIA grids, instead of new fetches.
 5. **Prune later:** 166 fully merged branches and the 72 unreferenced scripts, after Matt agrees; nothing deleted now.
