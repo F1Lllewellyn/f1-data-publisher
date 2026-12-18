@@ -74,7 +74,7 @@ The full edge list with status is `relationships.csv` (27 edges).
 | 2026 lightweight OpenF1 tables (CSV, incl. team radio) | **Committed**: `history/openf1_lightweight_source_closure/<ts>/data/*.csv` — 297 snapshots Jun 10–Oct 26 | After Oct 26 only in artifacts `openf1-lightweight-source-closure` (20 live, expire Dec 21–Jan 17) |
 | 2026 results/qualifying/schedule 2022–2026 | **Committed**: `data/model_2027/snapshots/jolpica_2026-12-17/` | Frozen, hash-manifested; the 2027 models' only historical input |
 | 2026 practice laps for the challenger | **Committed**: `data/model_2027/snapshots/openf1_practice_2026-12-17/` | Re-fetched; overlaps `history/session_data_processor` |
-| Official FIA final grids 2026 (23 races) | Drive copy: 05_continuity/2026-12-18_unmerged_branch_evidence, file A_pr310…tar. Original: **unmerged** branch `audit/2026-10-17-historical-session-reconciliation-01` (PR #310): `audit/2026-10-17/F1_2026_OFFICIAL_FINAL_GRID_OVERLAYS.json` | Relevant to the "never derive grids from qualifying" rule. PDFs not committed (copyright); URLs + SHA-256 are |
+| Official FIA final grids 2026 (23 documents = 17 Race + 6 Sprint, 17 meetings; 6 Race grids not covered) | Drive copy: 05_continuity/2026-12-18_unmerged_branch_evidence, file A_pr310…tar. Original: **unmerged** branch `audit/2026-10-17-historical-session-reconciliation-01` (PR #310): `audit/2026-10-17/F1_2026_OFFICIAL_FINAL_GRID_OVERLAYS.json` | Relevant to the "never derive grids from qualifying" rule. PDFs not committed (copyright); URLs + SHA-256 are |
 | 2026 85-session coverage audit + recovery archive | Same branch: `F1_2026_SESSION_COVERAGE.csv`, `recovery/F1_2026_HISTORICAL_RECOVERY_EVIDENCE_2026-10-17.tar.gz` (sha256 ed720215…) | Says 85/85 sessions clean through Oct 17 |
 | Any scored 2026 backtest | Drive copy: same folder, B_pr311…tar. Original: **unmerged** branch `audit/2026-10-17-historical-scientific-backtest-01` (PR #311) | Phase 2 HOLD: 0 eligible events; diagnostic-only n=4 (MAE 3.34 vs team prior 4.77) |
 | Prospective 2026 forecasts made before a race | Legacy: `latest/forecasts`, `history/forecast_bundles` (to Oct 26). Mexico/São Paulo: Drive copy same folder (D1/D2 tars); originals on **unmerged, no-PR** branches `experimental/2026-11-01-mexico-prospective-evidence-only`, `experimental/2026-11-08-sao-paulo-prospective-benchmark-v1` | Locked ledger `ledgers/` is effectively empty; none of these were scored |
@@ -92,7 +92,7 @@ Counts (from `workflows.csv`): legacy 2026 engine loop 17 · one-shot 2026 event
 
 **Current, intended to matter in 2027:** the five `f1-2027-live-capture*` workflows, the two 2027 CI workflows, and the three OpenF1 ingests.
 
-**Running all year with no 2027 role (busy work):** `f1-workbook-kpi-refresh-scheduled` (1,711 runs), `f1-forecast-fantasy-readiness-dashboard-scheduled` (1,672), `f1-autorepair-scheduled-session-workbook-recovery-v1` (1,590), `f1-1b-output-contract-after-control-room-v22` (1,542), `f1-peak-elite-control-room-one-click-v1` (1,487), `f1-automated-forecast-gate-orchestrator-v1` (856, weekends), `f1-live-source-feed-capture-experimental` (836, weekends). Since Nov 25 the bot made ~121 commits, almost all from these.
+**Running all year with no 2027 role (busy work):** `f1-workbook-kpi-refresh-scheduled` (1,711 runs), `f1-forecast-fantasy-readiness-dashboard-scheduled` (1,672), `f1-autorepair-scheduled-session-workbook-recovery-v1` (1,590), `f1-1b-output-contract-after-control-room-v22` (1,542), `f1-peak-elite-control-room-one-click-v1` (1,487), `f1-automated-forecast-gate-orchestrator-v1` (856, weekends), `f1-live-source-feed-capture-experimental` (836, weekends). Since Nov 25 the bot made 188 commits (121 since Dec 1), almost all from these; 85 of them touched `history/workbook_kpi_refresh_applier`.
 
 **Silent or misleading "success":**
 | Workflow | What it hides |
@@ -128,7 +128,7 @@ Static reference = the filename appears in a workflow or another script. Scripts
 
 | Branch | PR | Holds | Why it matters |
 |---|---|---|---|
-| `audit/2026-10-17-historical-session-reconciliation-01` | #310 open | FIA final grids ×23, 85-session coverage, recovery tar.gz, Miami FP1 dedupe | Authoritative grids for replay/scoring; complete 2026 coverage claim |
+| `audit/2026-10-17-historical-session-reconciliation-01` | #310 open | FIA final grids (17 Race + 6 Sprint documents), 85-session coverage, recovery tar.gz, Miami FP1 dedupe | Authoritative grids for replay/scoring; complete 2026 coverage claim |
 | `audit/2026-10-17-historical-scientific-backtest-01` | #311 open | Backtest eligibility audit, saved-forecast diagnostics | The only 2026 accuracy evidence of the legacy producer |
 | `audit/2026-10-17-high-frequency-telemetry-repair-01` | #312 open | Telemetry coverage CSV, ingest selection fix | Coverage map for the telemetry artifact |
 | `test/2026-10-24-retained-zip-central-directory-index-01` | #316 open | 23k-line index of a retained telemetry ZIP | Lets a thread read one member without downloading 700 MB |
@@ -173,7 +173,7 @@ Static reference = the filename appears in a workflow or another script. Scripts
 | # | Risk | Evidence | Deadline | Recommendation |
 |---|---|---|---|---|
 | R1 | **325 GB of live artifacts.** If the account hits its Actions storage quota, new uploads fail, including 2027 captures | `artifacts_by_family.csv`; top 3 families = 252 GB | Ongoing | Matt decision: cut retention or stop the off-season loops (orchestrator, peak-elite, 1B v22). Brief, not PR |
-| R2 | Vegas/Qatar/Abu Dhabi telemetry does not exist anywhere. Checked 2026-12-18: prerace checkpoints #167, #187, #188, #189 (digest-matched) hold only 13 sessions from rounds 1–4; all 70 later selected sessions are `HOLD_PROVIDER_BUDGET:run_time_budget_exhausted`. #169/#174/#180/#181 sit on blocked shards but are the same size class | §8 note | — | Nothing to rescue. Note: the Dec 15–16 runs (after PRs #388/#390/#392) still stop at the same 13 sessions, so resume is not advancing past round 4 |
+| R2 | Vegas/Qatar/Abu Dhabi telemetry not found in any inspected retained evidence (blocked shards and expired artifacts remain unverified). Checked 2026-12-18: prerace checkpoints #167, #187, #188, #189 (digest-matched) hold only 13 sessions from rounds 1–4; all 70 later selected sessions are `HOLD_PROVIDER_BUDGET:run_time_budget_exhausted`. #169/#174/#180/#181 sit on blocked shards but are the same size class | §8 note | — | Nothing to rescue. Note: the Dec 15–16 runs (after PRs #388/#390/#392) still stop at the same 13 sessions, so resume is not advancing past round 4 |
 | R3 | Telemetry run 24 sole durable copy is project files, not Drive | telemetry-archive.md | artifact expires 2027-02-16 | Finish Drive copy (split parts) |
 | R4 | Prerace daily artifacts expiring from tomorrow | first expiry 2026-12-19 | daily | Low value (cumulative duplicates); keep the newest final (#164, Jan 19) |
 | R5 | Unmerged PR #310/#311 evidence lived only on branches | §6 | done | Copied 2026-12-18 to Drive 05_continuity/2026-12-18_unmerged_branch_evidence (folder 1uLICEdKxacNHlQimcJkkRWKl_5Np7ZB1), 7 files hash-verified on read-back; also project files f1-evidence/2026-12-18_unmerged_branch_evidence/ |
@@ -203,3 +203,14 @@ Static reference = the filename appears in a workflow or another script. Scripts
 - Scripts: static name matching; dynamic invocation can hide a reference.
 - Not inspected: contents of artifacts (download shards vary), Actions caches, repository secrets list (blocked), billing/quota.
 - Correct as of the snapshot; re-run `tools/` to refresh.
+
+---
+
+## Corrections 2026-12-18 23:45Z (after Codex response HA-2026-12-18-FX-001, Drive 1ghFfyLyNXRRep5kLBNuzPxPwu8nKLowY)
+- FIA overlay on PR #310 = 23 documents: **17 Race + 6 Sprint** across 17 meetings (verified by parsing `target_session_type`), not 23 race grids. Six 2026 Race grids are not represented. Historical-only (`non_prospective=true`).
+- Prerace resume (relationships.csv): restore wiring exists and is unit-tested; natural progress is **stalled** at the same 13 sessions (checkpoints #167, #187–#189).
+- AI PR reviewer: "AI review skipped: OPENAI_API_KEY is not configured" observed on PR #412; secret configuration itself not independently inspected.
+- Bot commit counts: 188 commits since Nov 25 (121 since Dec 1). The earlier "680" counted file paths, not commits.
+- Telemetry wording: "not found in inspected retained evidence", not "does not exist".
+- Artifact sizes are API `size_in_bytes` at catalog time 2026-12-18 ~22:40Z, not billing.
+- Static no-reference and branch classes are inventory only, not permission to delete.

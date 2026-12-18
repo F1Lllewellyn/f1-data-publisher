@@ -3,7 +3,7 @@ O='/home/user/repo/docs/forensic_index_2026-12-18/relationships.csv'
 E=[
 # producer, artifact/store, consumer, mechanism, status
 ('openf1-prerace-auto-ingest.yml (daily 09:15)','Actions artifact openf1-prerace-auto-final/-checkpoint (~400 MB/day, 60-90 d)','elite-weekend-engine-run.yml via scripts/elite/download_latest_openf1_artifacts.py (pre_race profile)','API artifact download','consumer HOLDs on provenance; elite run failed 4 Fridays running'),
-('openf1-prerace-auto-ingest.yml','same artifact (checkpoint)','openf1-prerace-auto-ingest.yml next run (resume)','download-artifact same workflow','working; real-run proof due Mon 2026-12-21'),
+('openf1-prerace-auto-ingest.yml','same artifact (checkpoint)','openf1-prerace-auto-ingest.yml next run (resume)','download-artifact same workflow','restore wired and unit-tested; natural progress STALLED at 13 sessions (rounds 1-4) in checkpoints #167, #187-#189'),
 ('openf1-full-historical-auto-ingest.yml (Wed 10:10)','Actions artifact openf1-full-historical-auto-final (728 MB; 2026 car_data+location)','elite-weekend-engine-run.yml (full_historical profile)','API artifact download','only row counts used (reliability_signal_available flag); consumer HOLDs -> DEAD END in practice'),
 ('openf1-full-historical-auto-ingest.yml','run-24 copy','/mnt/project-files f1-archive/telemetry_2026_run24 (8 parts)','manual copy 2026-12-18','not yet in Drive'),
 ('openf1-post-race-auto-reliability.yml (Mon 10:35)','Actions artifact openf1-post-race-auto-final/-checkpoint','elite-weekend-engine-run.yml (post_race profile); f1-post-race-scoring-loop.yml (workflow_run trigger)','API download / workflow_run','elite HOLD; scoring loop writes TBD template'),
@@ -25,10 +25,10 @@ E=[
 ('scripts/model_2027/fetch_openf1_practice_snapshot_v1.py','data/model_2027/snapshots/openf1_practice_2026-12-17 (committed)','challenger_2027_v1','file read','DUPLICATE fetch: same practice laps already committed under history/session_data_processor'),
 ('DR-002 shadow pilots (10 workflows, Oct 2026)','dr002-* artifacts (expire Jan 2027) + docs/DR002_*','none downstream','-','frozen experiment'),
 ('scripts/forecasts/produce_actual_forecast_rows_v1.py (legacy heuristic)','latest/forecasts, latest/forecast_outputs, history/forecast_bundles (to 2026-10-26)','forecast bundle locker -> ledgers/ (locked ledger empty)','git','legacy; win probs sum ~1.85'),
-('branch audit/2026-10-17-historical-session-reconciliation-01 (PR #310 open)','FIA final-grid overlays for 23 races, 85-session coverage, recovery tar.gz','nothing on main','unmerged','ORPHANED VALUE'),
+('branch audit/2026-10-17-historical-session-reconciliation-01 (PR #310 open)','FIA final-grid overlays (17 Race + 6 Sprint documents), 85-session coverage, recovery tar.gz','nothing on main','unmerged','ORPHANED VALUE'),
 ('branch audit/2026-10-17-historical-scientific-backtest-01 (PR #311 open)','2026 backtest eligibility + diagnostic scores (MAE 3.34 vs team prior 4.77, n=4)','nothing on main','unmerged','ORPHANED VALUE'),
 ('branches experimental/2026-11-01-mexico-prospective-evidence-only, experimental/2026-11-08-sao-paulo-prospective-benchmark-v1 (no PR)','pre-race forecast rows / frozen prospective forecast','nothing on main; never scored','unmerged','ORPHANED prospective forecasts'),
-('f1_ai_pr_log_advisory_reviewer.yml (every PR)','PR text/logs sent to OpenAI (OPENAI_API_KEY)','PR comment','pull_request','outbound data flow; 519 runs'),
+('f1_ai_pr_log_advisory_reviewer.yml (every PR)','AI review skipped (OPENAI_API_KEY not configured, observed on PR #412)','PR comment','pull_request','no outbound data observed; 519 runs'),
 ]
 with open(O,'w',newline='') as f:
     c=csv.writer(f); c.writerow(['producer','artifact_or_store','consumer','mechanism','status']); c.writerows(E)
