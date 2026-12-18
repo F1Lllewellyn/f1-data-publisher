@@ -65,12 +65,19 @@ That lets a run start its own successor.
    `[F1-2027-CAPTURE-CUSTODY]` issue, independently of the copy run's own
    alert job. The first-copy download in the copy run is capped at 256 MiB
    (watchdog `MAX_ZIP`); a larger artifact fails the copy and is reported.
-   A copy run counts only on the capture run's branch and either its commit
-   or a later commit on which every file the copy run executes
-   (`COPY_CODE_PATHS`: copy workflow, relay, watchdog, calendar) has the
-   same git blob. Main moves during sessions (scheduled dashboard commits);
-   drill 2026-12-18 showed commit equality alone failing custody for
-   byte-identical reviewed code.
+   A copy run counts only on the capture run's branch, and either on its
+   commit or on a commit that **descends** from it (GitHub compare: ahead,
+   nothing behind, merge base = capture commit) on which every repository
+   file the copy run executes has the same git blob. That file set is
+   derived at each commit: the copy workflow, each `python scripts/...py`
+   it runs, and the transitive closure of local modules they import
+   (today: watchdog, relay, calendar, live-capture). Dynamic imports,
+   packages, symlinks, unreadable files or unknown lineage fail closed.
+   Matt approved this direction on 2026-12-18 (decision P410-PROV,
+   option 1) after drill 2026-12-18 showed commit equality failing custody
+   when a scheduled dashboard commit moved main mid-session. An alert for
+   an untrusted copy says no *trusted* second copy is established; it does
+   not claim the copy is physically missing.
    If only one replica verifies, it reports `OK_SINGLE_REPLICA_ONLY`.
 5. **Backstop** (`f1-2027-live-capture-backstop.yml`). This is the only cron,
    and it needs to be right within days, not minutes. It re-arms a missing
