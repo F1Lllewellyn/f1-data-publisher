@@ -158,3 +158,7 @@ proof needs the merge. After merging:
   there, about a week before each event, to keep provider pulls minimal.
 - A runner that dies with no re-arm leaves one chain. The other chain and
   the backstop cover this; the backstop re-arms within its cron delay.
+
+_Drill note 2026-12-18 13:3xZ: this line was committed mid-drill (anchor
+13:28Z) on purpose, after the session-1 captures started, so their Drive
+copies run on a later, descendant commit with identical executed code._
