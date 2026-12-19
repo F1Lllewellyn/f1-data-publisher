@@ -1,4 +1,6 @@
-# Open choices found while building the replay (proposals, none applied)
+# Open choices found while building the replay
+
+**Status 2026-12-19: DECIDED by Matt.** See `DR-2026-12-19-REPLAY-Q1-Q5_decision_record.md` (Q1 option 2, Q2 option 1, Q3 hybrid, Q4 option 1, Q5 option 1 for 2026 then option 2 from 2027). The table below is the original proposal, kept for the record.
 
 Each item is a policy choice the approved D2 rule does not settle. The replay
 uses the strict reading shown under "Applied now" until Matt decides.

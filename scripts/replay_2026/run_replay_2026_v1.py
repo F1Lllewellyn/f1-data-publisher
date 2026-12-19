@@ -130,10 +130,21 @@ def run(out_dir, n_sims=base.N_SIMS, with_provenance=True):
 
     # ---- forecasts, contract checks, scores
     store = ScorecardStore(os.path.join(out_dir, "store"))
-    rows = []
+    rows, opps = [], []
+
+    def equal_chances(ev):
+        # Q3 hybrid: a race a model did not lock is scored as equal chances for every entrant.
+        order = sorted(x.driver for x in ev.entrants)
+        return sc.score(rp.floor_uniform(order), ev, order)
+
     for rec in records:
         if rec["status"] != d2.LOCKED:
             store.put_lock(rec)
+            if rec["round"] in rc.DEV_ROUNDS and rec["status"] != d2.SEALED and rec["round"] in ev_by_round:
+                opps.append({"opportunity_id": rec["opportunity_id"], "status": rec["status"], "scores": {},
+                             "equal_chances": equal_chances(ev_by_round[rec["round"]])})
+            elif rec["round"] in rc.DEV_ROUNDS and rec["status"] != d2.SEALED:
+                opps.append({"opportunity_id": rec["opportunity_id"], "status": rec["status"], "scores": {}, "equal_chances": None})
             continue
         ev = ev_by_round[rec["round"]]
         cut = ev.gate_times[d2.GATE_ID]
@@ -144,6 +155,8 @@ def run(out_dir, n_sims=base.N_SIMS, with_provenance=True):
         rec = d2.apply_entry_list_check(rec, sorted(set(problems)))
         if rec["status"] != d2.LOCKED:  # one lock per stage: a failed check is MISSED, never re-locked
             store.put_lock(rec)
+            opps.append({"opportunity_id": rec["opportunity_id"], "status": rec["status"], "scores": {},
+                         "equal_chances": equal_chances(ev)})
             continue
         for name, fc in (("baseline", fb), ("challenger", fcx)):
             lr = fc["params"]["latest_result_used_utc"]
@@ -166,13 +179,18 @@ def run(out_dir, n_sims=base.N_SIMS, with_provenance=True):
                 "mc_max_se": {"baseline": sc.mc_summary(fb["probs"], n_sims), "challenger": sc.mc_summary(fcx["probs"], n_sims)}}
         store.put_score(rec["opportunity_id"], srow)
         rows.append(srow)
+        opps.append({"opportunity_id": rec["opportunity_id"], "status": rec["status"],
+                     "scores": {"baseline": srow["baseline"], "challenger": srow["challenger"]},
+                     "equal_chances": equal_chances(ev)})
     common = sc.common_opportunity_check([dict(r, gate=r["gate"]) for r in rows], [dict(r) for r in rows])
 
     # ---- summary
     led = d2.ledger_summary(records, rc.DEV_ROUNDS)
     summ = {"ledger": led, "n_scored": len(rows), "common_opportunity_problems": common,
-            "note": "means over LOCKED opportunities only; MISSED/HOLD opportunities count in the denominator unscored "
-                    "(how a missed opportunity is scored is a proposal for Matt, not applied)"}
+            "hybrid": sc.hybrid_scorecard(opps, ["baseline", "challenger"]),
+            "note": "Q3 hybrid (Matt 2026-12-19): 'hybrid' headline counts every development opportunity, a MISSED/HOLD "
+                    "one scored as equal chances; it is the promotion number. The per-model means below are locked-only "
+                    "and are reported beside it with coverage."}
     if rows:
         for m in ("baseline", "challenger", "floor_uniform", "floor_order"):
             summ[m] = {k: sum(r[m][k] for r in rows) / len(rows) for k in rows[0][m] if k != "n_drivers"}

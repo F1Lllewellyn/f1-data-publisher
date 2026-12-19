@@ -102,6 +102,27 @@ class ScoringContractTests(unittest.TestCase):
         self.assertEqual(sc.mc_summary({"a": {"p_win": 0.0, "p_top3": 0.0, "p_top10": 0.0}}, 100)["win"], 0.0)
 
 
+class HybridTests(unittest.TestCase):
+    def test_headline_scores_missed_as_equal_chances_and_pairs_use_both_locked(self):
+        S = lambda x: {"primary_brier": x}
+        opps = [{"opportunity_id": "a", "scores": {"baseline": S(0.3), "challenger": S(0.2)}, "equal_chances": S(0.4)},
+                {"opportunity_id": "b", "scores": {"baseline": S(0.3)}, "equal_chances": S(0.4)},  # challenger missed
+                {"opportunity_id": "c", "scores": {}, "equal_chances": S(0.4)}]  # both missed
+        h = sc.hybrid_scorecard(opps, ["baseline", "challenger"])
+        b, c = h["models"]["baseline"], h["models"]["challenger"]
+        self.assertAlmostEqual(b["headline_primary_brier"], (0.3 + 0.3 + 0.4) / 3)
+        self.assertAlmostEqual(c["headline_primary_brier"], (0.2 + 0.4 + 0.4) / 3)
+        self.assertAlmostEqual(c["locked_only_primary_brier"], 0.2)
+        self.assertEqual(c["coverage"], "1 of 3")
+        pair = h["locked_only_pairs"]["challenger_minus_baseline"]
+        self.assertEqual(pair["n_both_locked"], 1)
+        self.assertAlmostEqual(pair["mean_locked_only"], -0.1)
+
+    def test_missing_equal_chances_score_fails_closed(self):
+        with self.assertRaises(sc.ContractViolation):
+            sc.hybrid_scorecard([{"opportunity_id": "x", "scores": {}, "equal_chances": None}], ["baseline"])
+
+
 class StoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

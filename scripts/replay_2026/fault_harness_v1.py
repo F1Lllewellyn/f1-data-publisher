@@ -76,9 +76,9 @@ def scenarios(tmp):
                             ((1, "Practice 1", "2026-06-26T12:00:00Z"), (2, "Practice 2", "2026-06-26T15:30:00Z"), (3, "Practice 3", "2026-06-27T11:00:00Z"))])))
     add("missing_session", d2.MISSED, lambda: _status(_cw(), _practice()[:2])["status"])
     add("late_data_session_ends_after_cutoff", d2.MISSED,
-        lambda: _status(_cw(), _practice()[:2] + [_session(3, "Practice 3", "2026-06-27T13:29:00Z")])["status"])
+        lambda: _status(_cw(), _practice()[:2] + [_session(3, "Practice 3", "2026-06-27T12:59:00Z")])["status"])
     add("equal_cutoff_not_admitted", d2.MISSED,
-        lambda: _status(_cw(), _practice()[:2] + [_session(3, "Practice 3", "2026-06-27T13:28:30Z", n=1)])["status"])
+        lambda: _status(_cw(), _practice()[:2] + [_session(3, "Practice 3", "2026-06-27T12:58:30Z", n=1)])["status"])
     add("unknown_session_end", d2.MISSED,
         lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], laps=[{"date_start": None, "driver_number": 1, "lap_duration": 90.0}])])["status"])
     add("mismatched_meeting", d2.MISSED, lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], meeting_key=99)])["status"])

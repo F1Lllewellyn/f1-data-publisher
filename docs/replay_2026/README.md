@@ -15,7 +15,7 @@ DR-013/016/017 scoring semantics, Codex sprint plan
 ## What each item delivers
 | Item | Code | What it does |
 |---|---|---|
-| B01 D2 gate | `scripts/replay_2026/d2_gate_v1.py` | Deadline = earliest(Q or SQ start, every fantasy-deadline candidate) - 30 min. Admits only this weekend's practice (FP1-3; sprint FP1 only) whose **observed** end (last lap in provider laps) is strictly before the deadline. Missing, empty, untimed, unknown-end, late or mismatched sessions, a roster HOLD or a missing code/config binding give `MISSED_DEADLINE` (in the denominator, never late). Timetable conflicts give `HOLD_IDENTITY_CONFLICT`. Before lock, the forecast roster must equal the race entry list exactly (C04 top fix: rejects FP1 reserves counted as entrants); a failure is MISSED, and the store allows one lock per opportunity. Sealed rounds give `SEALED_NOT_RUN` without reading any data. Schedule identity, input cutoff, input freeze, computation and publication are separate fields; computation/publication are null for 2026. |
+| B01 D2 gate | `scripts/replay_2026/d2_gate_v1.py` | Deadline = earliest(Q or SQ start, every fantasy-deadline candidate) - 30 min. Admits only this weekend's practice (FP1-3; sprint FP1 only) whose **observed** end (last lap in provider laps) is strictly before the input cutoff = deadline - 30 min (Q1). Missing, empty, untimed, unknown-end, late or mismatched sessions, a roster HOLD or a missing code/config binding give `MISSED_DEADLINE` (in the denominator, never late). Timetable conflicts give `HOLD_IDENTITY_CONFLICT`. Before lock, the forecast roster must equal the race entry list exactly (C04 top fix: rejects FP1 reserves counted as entrants); a failure is MISSED, and the store allows one lock per opportunity. Sealed rounds give `SEALED_NOT_RUN` without reading any data. Schedule identity, input cutoff, input freeze, computation and publication are separate fields; computation/publication are null for 2026. |
 | B02 provenance | `provenance_manifest_v1.py` | Read-only manifest of `history/session_data_processor` at an exact commit: path, git blob, size, capture time, session, endpoint, first-adding commit and times, duplicate blobs, row counts (dev rounds only). Sessions are classed `PRE_CUTOFF_CAPTURE_CANDIDATE` / `POST_CUTOFF_HISTORICAL` / `NOT_ADMISSIBLE_AT_LOCK` / `SEALED_METADATA_ONLY`. No newest-snapshot as-of rule. Sealed files are never opened. |
 | B03 identity and roster | `crosswalk_v1.py` | Matches each Jolpica round to one OpenF1 meeting and checks format and qualifying-type start against the official formula1.com timetable (authority: official > Jolpica > OpenF1; disagreement = HOLD). Roster: no FIA entry list is retained, so the gate roster is `UNKNOWN_OFFICIAL`; the replay uses the result entrant list (incl. DNS) as a tagged **proxy** and checks it against pre-cutoff practice. |
 | B04 scorecard | `scorecard_store_v1.py` | Append-only, hash-chained store. Lock bytes are canonical JSON with no wall-clock time (re-runs are byte-identical). No overwrite; identical re-write is idempotent; different bytes = collision. Scoring refused unless `LOCKED_RECONSTRUCTED`. Only lane `historical_reconstruction` is accepted. |
@@ -30,7 +30,8 @@ python scripts/replay_2026/fault_harness_v1.py --out /tmp/fault_report.json
 python -m unittest discover -s tests -p 'test_replay2026_*.py'
 ```
 
-## Not decided here (proposals for Matt, not applied)
-See `PROPOSALS_FOR_MATT_v1.md`: input-freeze margin, scheduled-end fallback for
-an unknown session end, how a MISSED opportunity is scored, whether the
-challenger may be re-selected at `lock_d2`, and an official entry-list source.
+## Decisions applied
+Matt decided the five open choices on 2026-12-19: `DR-2026-12-19-REPLAY-Q1-Q5_decision_record.md`.
+Inputs must end 30 min before the publish deadline; unknown session end = MISSED; headline score
+counts every race (MISSED = equal chances) with locked-only + coverage beside it; v3 features kept;
+result-entrant roster for 2026, FIA entry list from 2027.

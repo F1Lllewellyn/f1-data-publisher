@@ -11,12 +11,11 @@ Rule (Matt, 2026-12-18 22:01Z, DR-2026-12-18-LOCK-D2 option 1; replay addendum
                      sprint or same-race outcome data of any kind.
   not ready        = MISSED_DEADLINE, counted in the denominator, never late.
 
-What this module does NOT decide (each is a proposal for Matt, not used here):
-  * an input-freeze margin before the publish deadline (input cutoff here is
-    the publish deadline itself),
-  * admitting a practice session whose real end is unknown on its scheduled
-    end (here an unknown end means the session is not admitted -> MISSED),
-  * any other fallback, deadline authority or late-data policy.
+Matt's decisions of 2026-12-19 (DR-2026-12-19-REPLAY-Q1-Q5) applied here:
+  * Q1: input cutoff = publish deadline - 30 min (input-freeze buffer),
+  * Q2: a session whose real end is unknown is not admitted (scheduled end is
+    never used as proof), so the race is MISSED.
+Any other fallback, deadline authority or late-data policy is not decided here.
 
 Separate timestamps are kept apart: schedule identity, input cutoff, input
 freeze, computation and publication. For the 2026 reconstruction there is no
@@ -32,6 +31,10 @@ GATE_ID = "lock_d2"
 RULE_ID = "DR-2026-12-18-LOCK-D2/option1"
 SCHEMA = "replay2026_d2_lock_record_v1"
 PUBLISH_MARGIN = dt.timedelta(minutes=30)
+# Q1 (Matt, 2026-12-19 13:29Z, "Confirm 30-minute buffer"): inputs must END at least
+# 30 min before the publish deadline, so a run always has a fixed processing window.
+INPUT_FREEZE_MARGIN = dt.timedelta(minutes=30)
+DECISION_ID = "DR-2026-12-19-REPLAY-Q1-Q5"
 LOW_LAP_FLAG = 100  # data-quality flag only (e.g. Las Vegas FP1 had 20 laps); never changes admission
 
 ALLOWED_PRACTICE = {False: ("Practice 1", "Practice 2", "Practice 3"), True: ("Practice 1",)}
@@ -91,7 +94,7 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
     code_config_sha256 hash binding of the code/config used; None means not ready
     """
     season, rnd = cw["season"], cw["round"]
-    rec = {"schema": SCHEMA, "opportunity_id": opportunity_id(season, rnd), "season": season, "round": rnd,
+    rec = {"schema": SCHEMA, "decision": DECISION_ID, "opportunity_id": opportunity_id(season, rnd), "season": season, "round": rnd,
            "gate": GATE_ID, "rule": RULE_ID, "evidence_class": EVIDENCE_CLASS, "readiness_demonstrated": False,
            "meeting_key": (cw.get("openf1") or {}).get("meeting_key"),
            "event": (cw.get("official") or {}).get("event") or cw["jolpica"]["race_name"],
@@ -108,6 +111,7 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
     fc = fantasy_candidates(off)
     earliest = min([q_start] + [parse_utc(c["utc"]) for c in fc])
     deadline = earliest - PUBLISH_MARGIN
+    cutoff = deadline - INPUT_FREEZE_MARGIN
     rec["timestamps"] = {
         "schedule_identity_source": off["source"],
         "quali_type_session": off["quali_type_session"],
@@ -115,9 +119,9 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
         "fantasy_deadline_candidates": fc,
         "deadline_driver": "qualifying-type start" if earliest == q_start else "fantasy deadline",
         "publish_deadline_utc": iso(deadline),
-        "input_cutoff_utc": iso(deadline),
-        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
-        "input_freeze_utc": iso(deadline),
+        "input_cutoff_utc": iso(cutoff),
+        "input_cutoff_rule": "input must END strictly before publish deadline - 30 min (Q1, DR-2026-12-19-REPLAY-Q1-Q5)",
+        "input_freeze_utc": iso(cutoff),
         "computation_utc": None,
         "publish_utc": None,
         "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
@@ -163,11 +167,11 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
             elif end is None:
                 row["reason"] = "real session end unknown (scheduled end not used as proof)"
                 rec["reasons"].append(f"{name}: end time unknown")
-            elif end >= deadline:
-                row["reason"] = f"ended {iso(end)}, not before cutoff {iso(deadline)}"
+            elif end >= cutoff:
+                row["reason"] = f"ended {iso(end)}, not before input cutoff {iso(cutoff)}"
                 rec["reasons"].append(f"{name}: ended at/after cutoff")
             else:
-                row.update(admitted=True, margin_minutes=round((deadline - end).total_seconds() / 60, 1))
+                row.update(admitted=True, margin_minutes=round((cutoff - end).total_seconds() / 60, 1))
                 if len(timed) < LOW_LAP_FLAG:
                     rec["flags"].append(f"{name}: low lap count {len(timed)} (data-quality flag only)")
         rec["sessions"].append(row)

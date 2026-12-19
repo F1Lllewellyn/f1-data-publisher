@@ -22,6 +22,7 @@ class D2GateTests(unittest.TestCase):
         self.assertEqual(r["status"], d2.LOCKED)
         self.assertEqual(r["admitted_session_keys"], [1, 2, 3])
         self.assertEqual(r["timestamps"]["publish_deadline_utc"], "2026-06-27T13:30:00Z")
+        self.assertEqual(r["timestamps"]["input_cutoff_utc"], "2026-06-27T13:00:00Z")  # Q1 30-min buffer
         self.assertFalse(r["readiness_demonstrated"])
         self.assertIsNone(r["timestamps"]["publish_utc"])
         self.assertIsNone(r["timestamps"]["computation_utc"])
@@ -35,12 +36,12 @@ class D2GateTests(unittest.TestCase):
         self.assertEqual([s["session_name"] for s in r["sessions"]], ["Practice 1"])
 
     def test_equal_cutoff_is_not_admitted(self):
-        late = fh._session(3, "Practice 3", "2026-06-27T13:28:30Z", n=1)  # ends exactly 13:30:00
+        late = fh._session(3, "Practice 3", "2026-06-27T12:58:30Z", n=1)  # ends exactly at the 13:00 cutoff
         r = fh._status(fh._cw(), fh._practice()[:2] + [late])
         self.assertEqual(r["status"], d2.MISSED)
 
     def test_one_second_before_cutoff_is_admitted(self):
-        s = fh._session(3, "Practice 3", "2026-06-27T13:28:29Z", n=1)
+        s = fh._session(3, "Practice 3", "2026-06-27T12:58:29Z", n=1)
         r = fh._status(fh._cw(), fh._practice()[:2] + [s])
         self.assertEqual(r["status"], d2.LOCKED)
 
@@ -85,9 +86,10 @@ class D2GateTests(unittest.TestCase):
 
     def test_earliest_fantasy_candidate_wins(self):
         cw = fh._cw()
-        cw["official"]["fantasy_lock_utc"] = "2026-06-27T12:00:00Z"
+        cw["official"]["fantasy_lock_utc"] = "2026-06-27T12:30:00Z"
         r = fh._status(cw, fh._practice())
-        self.assertEqual(r["timestamps"]["publish_deadline_utc"], "2026-06-27T11:30:00Z")
+        self.assertEqual(r["timestamps"]["publish_deadline_utc"], "2026-06-27T12:00:00Z")
+        self.assertEqual(r["timestamps"]["input_cutoff_utc"], "2026-06-27T11:30:00Z")
         self.assertEqual(r["timestamps"]["deadline_driver"], "fantasy deadline")
         self.assertEqual(r["status"], d2.LOCKED)  # synthetic FP3 laps end 11:01:30, before 11:30
         late = fh._practice()[:2] + [fh._session(3, "Practice 3", "2026-06-27T11:29:00Z")]  # ends 11:30:30
@@ -118,7 +120,7 @@ class D2GateTests(unittest.TestCase):
     def test_inputs_at_or_after_cutoff_fail(self):
         r = fh._status(fh._cw(), fh._practice())
         cut = parse_utc(r["timestamps"]["input_cutoff_utc"])
-        d2.assert_inputs_before_cutoff(r, [("ok", parse_utc("2026-06-27T13:29:59Z"))])
+        d2.assert_inputs_before_cutoff(r, [("ok", parse_utc("2026-06-27T12:59:59Z"))])
         with self.assertRaises(AssertionError):
             d2.assert_inputs_before_cutoff(r, [("eq", cut)])
         with self.assertRaises(AssertionError):

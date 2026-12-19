@@ -123,3 +123,42 @@ def score(probs, event, order):
 def paired_delta(rows, a="challenger", b="baseline", seed=0):
     deltas = [r[a]["primary_brier"] - r[b]["primary_brier"] for r in rows if a in r and b in r]
     return rp.paired_bootstrap(deltas, seed)
+
+
+# ------------------------------------------------ Q3 hybrid (Matt, 2026-12-19)
+HYBRID_RULE = "DR-2026-12-19-REPLAY-Q1-Q5/Q3-hybrid"
+EQUAL_CHANCES = "floor_uniform"  # 2026 replay definition: p_win=1/N, p_top3=3/N, p_top10=10/N, exp_pos=(N+1)/2
+
+
+def hybrid_scorecard(opps, models, metric="primary_brier"):
+    """Headline (all opportunities, a MISSED/HOLD one scored as equal chances) plus locked-only with coverage.
+
+    opps: [{"opportunity_id", "scores": {model: score-dict or None}, "equal_chances": score-dict or None}]
+          a model's score is None when that model did not lock the opportunity.
+    Headline is the promotion number. Locked-only is reported beside it, with
+    coverage; model-vs-model locked-only comparisons use only opportunities
+    BOTH models locked.
+    """
+    out = {"rule": HYBRID_RULE, "equal_chances_definition": EQUAL_CHANCES, "n_opportunities": len(opps), "models": {}}
+    for m in models:
+        vals, locked = [], []
+        for o in opps:
+            sc_ = (o["scores"] or {}).get(m)
+            if sc_ is not None:
+                vals.append(sc_[metric])
+                locked.append(sc_[metric])
+            elif o.get("equal_chances") is not None:
+                vals.append(o["equal_chances"][metric])
+            else:
+                raise ContractViolation(f"{o['opportunity_id']}: no score and no equal-chances score for {m}")
+        out["models"][m] = {"headline_" + metric: sum(vals) / len(vals) if vals else None,
+                            "locked_only_" + metric: sum(locked) / len(locked) if locked else None,
+                            "n_locked": len(locked), "coverage": f"{len(locked)} of {len(opps)}"}
+    pairs = {}
+    for i, a in enumerate(models):
+        for b in models[i + 1:]:
+            both = [o for o in opps if (o["scores"] or {}).get(a) is not None and (o["scores"] or {}).get(b) is not None]
+            pairs[f"{b}_minus_{a}"] = {"n_both_locked": len(both), "mean_locked_only": (
+                sum(o["scores"][b][metric] - o["scores"][a][metric] for o in both) / len(both)) if both else None}
+    out["locked_only_pairs"] = pairs
+    return out
