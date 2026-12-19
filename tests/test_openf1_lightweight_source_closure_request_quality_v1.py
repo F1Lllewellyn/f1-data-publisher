@@ -760,6 +760,11 @@ def grid_frame(source_key, meeting=1297, rows=((1, 44), (2, 1), (3, 16))):
     ])
 
 
+def roster_frame(source_key, drivers, meeting=1297):
+    return pd.DataFrame([{"driver_number": d, "session_key": source_key, "meeting_key": meeting}
+                         for d in drivers])
+
+
 class StartingGridPairingTests(unittest.TestCase):
     """Matt 2026-12-18 + Codex AGREE: Race grid <- Qualifying, Sprint grid <- Sprint Qualifying."""
 
@@ -774,11 +779,15 @@ class StartingGridPairingTests(unittest.TestCase):
     def frame(self, *rows):
         return pd.DataFrame([r.to_dict() for r in rows])
 
-    def verdict(self, target, sessions, grid=None, drivers=None):
+    def verdict(self, target, sessions, grid=None, drivers="roster", reference="correct"):
         source, reason = m.grid_pair_source(target, self.frame(*sessions))
         key = None if source is None else int(source["session_key"])
-        return m.assess_paired_grid(
-            target, source, reason, grid if grid is not None else grid_frame(key or 0), drivers)
+        grid = grid if grid is not None else grid_frame(key or 0)
+        if isinstance(drivers, str):     # default: the paired session's own roster = grid drivers
+            drivers = roster_frame(key or 0, sorted({int(d) for d in grid_frame(key or 0)["driver_number"]}))
+        if reference == "correct":
+            reference = m.paired_grid_request_entry(target, source, reason, len(grid))
+        return m.assess_paired_grid(target, source, reason, grid, drivers, reference=reference)
 
     def test_race_pairs_with_qualifying_and_sprint_with_sprint_qualifying(self):
         weekend = [self.SQ, self.SPRINT, self.QUALI, self.RACE]
@@ -817,16 +826,76 @@ class StartingGridPairingTests(unittest.TestCase):
             "rows of another meeting": (grid_frame(11408, meeting=1290), "grid_pair_source_identity_unproven"),
             "duplicate driver": (grid_frame(11408, rows=((1, 44), (2, 44))), "grid_pair_driver_identity_invalid"),
             "conflicting positions": (grid_frame(11408, rows=((1, 44), (1, 1))), "grid_pair_position_conflict"),
-            "position beyond grid": (grid_frame(11408, rows=((1, 44), (5, 1))), "grid_pair_position_conflict"),
+            "position beyond grid": (grid_frame(11408, rows=((1, 44), (5, 1))), "grid_pair_position_gap"),
             "non-integer position": (grid_frame(11408, rows=(("P1", 44),)), "grid_pair_position_invalid"),
             "qualifying-result columns only": (
                 grid_frame(11408).drop(columns=["position"]), "grid_pair_schema_invalid"),
         }
         for name, (grid, reason) in cases.items():
             self.assertEqual(self.verdict(self.RACE, weekend, grid=grid), ("fail", reason, False), name)
-        roster = pd.DataFrame({"driver_number": [44, 1]})
-        self.assertEqual(self.verdict(self.RACE, weekend, drivers=roster)[1],
+        self.assertEqual(self.verdict(self.RACE, weekend, drivers=roster_frame(11408, [44, 1]))[1],
                          "grid_pair_driver_not_in_session_roster")
+
+    def test_codex_p414_r1_reference_must_name_exactly_this_pair(self):
+        """Codex 2026-12-18 22:20 ET: only params_json changed to another event/rule -> still passed."""
+        weekend = [self.QUALI, self.RACE]
+        source, reason = m.grid_pair_source(self.RACE, self.frame(*weekend))
+        good = m.paired_grid_request_entry(self.RACE, source, reason, 3)
+        self.assertEqual(self.verdict(self.RACE, weekend, reference=good)[:2],
+                         ("pass", "paired_grid_provider_present"))
+        stale = dict(good, params_json=json.dumps({
+            "target_session_key": 999, "target_session_name": "Sprint", "source_session_key": 777,
+            "source_session_name": "Sprint Qualifying", "meeting_key": 999, "pairing_rule": "unreviewed-rule"}))
+        one_field = lambda **kw: dict(good, params_json=json.dumps(dict(json.loads(good["params_json"]), **kw)))
+        cases = {
+            "codex stale params": (stale, "grid_pair_reference_mismatch"),
+            "other source key": (one_field(source_session_key="11407"), "grid_pair_reference_mismatch"),
+            "other rule": (one_field(pairing_rule="v0"), "grid_pair_reference_mismatch"),
+            "extra field": (one_field(note="x"), "grid_pair_reference_mismatch"),
+            "malformed json": (dict(good, params_json="{"), "grid_pair_reference_invalid"),
+            "status pass": (dict(good, status="pass"), "grid_pair_reference_invalid"),
+            "other endpoint": (dict(good, endpoint="drivers"), "grid_pair_reference_invalid"),
+            "other strategy": (dict(good, strategy="starting_grid_by_session_key"), "grid_pair_reference_invalid"),
+            "network time": (dict(good, elapsed_seconds=1.2), "grid_pair_reference_invalid"),
+            "row count": (dict(good, rows=22), "grid_pair_reference_row_count_mismatch"),
+            "missing": (None, "grid_pair_reference_missing"),
+        }
+        for name, (ref, why) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, weekend, reference=ref), ("fail", why, False), name)
+        # The lane-level entry point applies the same check to the logged entry.
+        ctx = m.paired_grid_context(self.RACE, self.frame(*weekend), {
+            ("11408", "starting_grid"): grid_frame(11408),
+            ("11408", "drivers"): roster_frame(11408, [1, 16, 44])})
+        self.assertEqual(m.assess_session_lane("starting_grid", self.RACE, pd.DataFrame(), [stale], True,
+                                               grid_pair=ctx)[1], "grid_pair_reference_mismatch")
+
+    def test_codex_p414_r2_roster_and_coverage(self):
+        weekend = [self.QUALI, self.RACE]
+        full = [(i, d) for i, d in enumerate(range(1, 23), start=1)]
+        roster22 = roster_frame(11408, list(range(1, 23)))
+        cases = {
+            "absent roster": (grid_frame(11408, rows=full), None, "grid_pair_roster_missing"),
+            "empty roster": (grid_frame(11408, rows=full), pd.DataFrame(), "grid_pair_roster_missing"),
+            "roster of another session": (grid_frame(11408, rows=full), roster_frame(999, list(range(1, 23))),
+                                          "grid_pair_roster_identity_unproven"),
+            "duplicate roster driver": (grid_frame(11408, rows=full), roster_frame(11408, list(range(1, 23)) + [5]),
+                                        "grid_pair_roster_invalid"),
+            "one of 22": (grid_frame(11408, rows=((1, 1),)), roster22, "grid_pair_roster_coverage_incomplete"),
+            "unexplained missing starter (withdrawal/DNS)": (
+                grid_frame(11408, rows=full[:21]), roster22, "grid_pair_roster_coverage_incomplete"),
+            "position gap": (grid_frame(11408, rows=full[:10] + [(23, 11)] + full[11:]), roster22,
+                             "grid_pair_position_gap"),
+            "missing positions": (grid_frame(11408, rows=[("", d) for _, d in full]), roster22,
+                                  "grid_pair_position_conflict"),
+        }
+        for name, (grid, roster, why) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, weekend, grid=grid, drivers=roster), ("fail", why, False), name)
+        self.assertEqual(self.verdict(self.RACE, weekend, grid=grid_frame(11408, rows=full), drivers=roster22)[:2],
+                         ("pass", "paired_grid_provider_present"))
+        # Pit-lane starter: complete roster coverage, numbered 1..21, one blank -> warning, no invented number.
+        pit = full[:21] + [("", 22)]
+        self.assertEqual(self.verdict(self.RACE, weekend, grid=grid_frame(11408, rows=pit), drivers=roster22)[:2],
+                         ("pass_with_warnings", "paired_grid_has_unnumbered_starters"))
 
     def test_pit_lane_starter_is_kept_unnumbered_with_a_warning(self):
         grid = grid_frame(11408, rows=((1, 44), (2, 1), ("", 16)))

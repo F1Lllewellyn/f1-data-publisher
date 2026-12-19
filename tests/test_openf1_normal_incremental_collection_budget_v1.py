@@ -259,7 +259,6 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         self.assertEqual(first["rc"], 0)
         # sessions + 8 Qualifying lanes (pit skipped) + 8 Race lanes (grid paired, no request)
         self.assertEqual(len(first["router"].calls), 17)
-        first_observed = set(first["diagnostics"]["first_observed_utc"])
 
         second = self.harness.run([session()], now=self.second_now)
         self.assertEqual(second["rc"], 0)
@@ -267,8 +266,19 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         self.assertEqual(second["normal"]["reused_session_count"], 2)
         self.assertEqual(second["normal"]["fresh_session_count"], 0)
         self.assertEqual(second["normal"]["provider_requests_avoided"], 16)
-        self.assertEqual(set(second["diagnostics"]["first_observed_utc"]), first_observed)
-        self.assertEqual(set(second["diagnostics"]["cache_source"]), {"hardened_latest"})
+        diag = second["diagnostics"]
+        paired = (diag["lane"] == "starting_grid") & (diag["session_key"] == 11396)
+        first_diag = first["diagnostics"]
+        first_paired = (first_diag["lane"] == "starting_grid") & (first_diag["session_key"] == 11396)
+        # Provider observations keep their original times; the derived reference is dated
+        # when it is re-derived (its grid rows keep the Qualifying lane's original time).
+        self.assertEqual(set(diag[~paired]["first_observed_utc"]),
+                         set(first_diag[~first_paired]["first_observed_utc"]))
+        self.assertEqual(list(diag[paired]["first_observed_utc"]), ["2026-10-26T13:00:00Z"])
+        self.assertEqual(set(diag[~paired]["cache_source"]), {"hardened_latest"})
+        # The Race grid reference is re-derived from the current pair each run (Codex P414-R1).
+        self.assertEqual(list(diag[paired]["cache_source"]), ["derived_paired_reference"])
+        self.assertEqual(list(diag[paired]["status"]), ["pass"])
 
     def test_new_session_only_is_fetched_within_budget(self):
         self.harness.run([session()], now=self.first_now)
@@ -281,11 +291,15 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         self.assertEqual(result["normal"]["reused_session_count"], 2)
         self.assertEqual(result["normal"]["fresh_session_count"], 2)
         self.assertEqual(
-            set(result["diagnostics"].query("session_key == 11396")["cache_source"]),
+            set(result["diagnostics"].query("session_key == 11396 and lane != 'starting_grid'")["cache_source"]),
             {"hardened_latest"},
         )
         self.assertEqual(
-            set(result["diagnostics"].query("session_key == 11397")["cache_source"]),
+            set(result["diagnostics"].query("session_key in (11396, 11397) and lane == 'starting_grid'")["cache_source"]),
+            {"derived_paired_reference"},
+        )
+        self.assertEqual(
+            set(result["diagnostics"].query("session_key == 11397 and lane != 'starting_grid'")["cache_source"]),
             {"fresh_provider"},
         )
 

@@ -42,7 +42,7 @@ APPROVED_COLLECTOR_BLOBS = (
     "4859c27c9a32fe05d01117bfa6a9d9aef88986ea",
     # Starting grid read from the paired Qualifying/Sprint Qualifying session
     # (Matt decision 2026-12-18 23:54Z, Codex AGREE); exact reviewed descendant.
-    "24975063200c3bfdca570c32cf9cd069710098ee",
+    "0ecfcf79d060db1bb9b4342083951a0b7004f465",
 )
 OLD_DIAGNOSTIC_UPLOAD = '''      - name: Upload legacy source closure artifact
         if: ${{ success() && (github.event_name != 'workflow_dispatch' || github.event.inputs.provenance_shadow_session_key == '') }}
