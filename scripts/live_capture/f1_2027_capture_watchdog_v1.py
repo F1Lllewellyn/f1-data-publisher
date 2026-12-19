@@ -323,6 +323,15 @@ COPY_RUN_ACTOR = "github-actions[bot]"
 # of a short list of commands that do not run repository files. Anything else
 # (source, `.`, bash, sh, ./x, make, heredocs, command substitution, ...)
 # makes the code set UNVERIFIABLE, so the copy is not trusted across commits.
+# Codex R1 (2026-12-18 18:57 ET): textual parsing alone cannot prove what an
+# Actions workflow executes (a quoted "run" key, BASH_ENV, ...). So the copy
+# workflow itself must ALSO be a reviewed version, named here by git blob. A
+# workflow that is byte-identical at both commits but not listed is still
+# untrusted: equal is not reviewed. Any edit to the copy workflow needs review
+# and a new entry here; nothing approves itself.
+REVIEWED_COPY_WORKFLOW_BLOBS = frozenset({
+    "67ae06aea00b1b263c322b3ea813e77752728fcf",   # PR 398 (c2a665c14f), drills 2026-12-18
+})
 SHA40_RE = re.compile(r"[0-9a-f]{40}")
 WORKFLOW_SCRIPT_RE = re.compile(r"\bpython3?\s+(scripts/[A-Za-z0-9_./-]+\.py)\b")
 ENTRY_SCRIPT_RE = re.compile(r"scripts/[A-Za-z0-9_][A-Za-z0-9_./-]*\.py")
@@ -492,6 +501,8 @@ def executed_code(fetch, sha, cache=None):
         raise CodeIdentityError("BAD_SHA")
     wf_path = ".github/workflows/" + DRIVE_COPY_WORKFLOW
     wf_blob, wf_text = _file_text(fetch, wf_path, sha)
+    if wf_blob not in REVIEWED_COPY_WORKFLOW_BLOBS:
+        raise CodeIdentityError("COPY_WORKFLOW_NOT_REVIEWED")
     out = {wf_path: wf_blob}
     entries = workflow_entry_scripts(wf_text)
     if not entries:

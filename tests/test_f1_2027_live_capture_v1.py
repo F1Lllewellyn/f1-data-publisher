@@ -1114,8 +1114,10 @@ class SecondCopyCustodyTests(unittest.TestCase):
             later = FakeRepo.tree()
             later[path] = later[path] + b"\n# changed\n"
             repo = FakeRepo({self.CAP: FakeRepo.tree(), self.LATER: later}, ahead={(self.CAP, self.LATER)})
+            # An edited copy workflow is first of all an unreviewed one.
+            want = "COPY_CODE_UNVERIFIABLE" if path == self.WF else "COPY_CODE_DIFFERS"
             self.assertEqual(self.problem(self.later_copy(repo)),
-                             ("UNVERIFIED_COPY_RUN_PROVENANCE", "COPY_CODE_DIFFERS"), path)
+                             ("UNVERIFIED_COPY_RUN_PROVENANCE", want), path)
 
     def test_a_newly_imported_module_is_followed(self):
         later = FakeRepo.tree()
@@ -1225,6 +1227,60 @@ class SecondCopyCustodyTests(unittest.TestCase):
                 wd.executed_code(repo, self.CAP)
             self.assertEqual(self.problem(self.later_copy(repo)),
                              ("UNVERIFIED_COPY_RUN_PROVENANCE", "COPY_CODE_UNVERIFIABLE"), name)
+            # Second layer: even if such a workflow were (wrongly) listed as reviewed,
+            # the shape check still refuses it. Test-only approval, never in production.
+            approved = wd.REVIEWED_COPY_WORKFLOW_BLOBS | {git_blob(tree[self.WF])}
+            with mock.patch.object(wd, "REVIEWED_COPY_WORKFLOW_BLOBS", approved):
+                with self.assertRaises(wd.CodeIdentityError, msg=name) as ctx:
+                    wd.executed_code(repo, self.CAP, {})
+                self.assertNotEqual(str(ctx.exception), "COPY_WORKFLOW_NOT_REVIEWED", name)
+
+    def test_codex_r1_quoted_run_key_and_bash_env_fixtures_fail_closed_end_to_end(self):
+        """Codex 2026-12-18 18:57 ET: a quoted "run" key and a BASH_ENV startup file each
+        executed an unlisted helper; only that helper changed; custody was VERIFIED."""
+        helper = "scripts/live_capture/review_helper.sh"
+        base = FakeRepo.tree()
+        w = base[self.WF]
+        variants = {
+            "quoted_run": w.replace(
+                b"      - name: Second copy to Drive",
+                b'      - name: Synthetic harmless helper\n'
+                b'        "run": source scripts/live_capture/review_helper.sh\n'
+                b"      - name: Second copy to Drive", 1),
+            "bash_env": w.replace(
+                b"      GH_TOKEN:",
+                b"      BASH_ENV: ${{ github.workspace }}/scripts/live_capture/review_helper.sh\n"
+                b"      GH_TOKEN:", 1),
+        }
+        for name, modified in variants.items():
+            self.assertNotEqual(modified, w, name)
+            cap = dict(base, **{self.WF: modified, helper: b"export REVIEW_MARKER=baseline\n"})
+            later = dict(cap, **{helper: b"export REVIEW_MARKER=changed\n"})
+            self.assertEqual({p for p in cap if cap[p] != later[p]}, {helper})
+            repo = FakeRepo({self.CAP: cap, self.LATER: later}, ahead={(self.CAP, self.LATER)})
+            with self.assertRaises(wd.CodeIdentityError, msg=name):
+                wd.executed_code(repo, self.CAP, {})
+            r = self.later_copy(repo)
+            self.assertEqual(self.problem(r),
+                             ("UNVERIFIED_COPY_RUN_PROVENANCE", "COPY_CODE_UNVERIFIABLE"), name)
+            self.assertEqual(r["custody_status"], "FAIL_SECOND_COPY_NOT_VERIFIED", name)
+
+    def test_identical_but_unreviewed_workflow_is_not_trusted(self):
+        """Equal is not reviewed: a harmless comment edit present at both commits still fails."""
+        tree = FakeRepo.tree()
+        tree[self.WF] = tree[self.WF] + b"# harmless trailing comment\n"
+        repo = FakeRepo({self.CAP: tree, self.LATER: dict(tree)}, ahead={(self.CAP, self.LATER)})
+        with self.assertRaises(wd.CodeIdentityError) as ctx:
+            wd.executed_code(repo, self.CAP, {})
+        self.assertEqual(str(ctx.exception), "COPY_WORKFLOW_NOT_REVIEWED")
+        self.assertEqual(self.problem(self.later_copy(repo)),
+                         ("UNVERIFIED_COPY_RUN_PROVENANCE", "COPY_CODE_UNVERIFIABLE"))
+
+    def test_the_real_copy_workflow_is_the_reviewed_one(self):
+        """Production binding: the repository's copy workflow blob is on the reviewed list."""
+        self.assertIn(git_blob(FakeRepo.tree()[self.WF]), wd.REVIEWED_COPY_WORKFLOW_BLOBS)
+        self.assertEqual(wd.REVIEWED_COPY_WORKFLOW_BLOBS,
+                         frozenset({"67ae06aea00b1b263c322b3ea813e77752728fcf"}))
 
     def test_reviewed_workflow_shape_is_accepted_unchanged(self):
         wf = FakeRepo.tree()[self.WF].decode()

@@ -81,6 +81,13 @@ That lets a run start its own successor.
    sourced or `bash`-run helper, `./x`, a local action, `python -c/-m`,
    command substitution, heredocs) makes the code set unverifiable, so a
    copy on a later commit is not trusted. Same-commit copies are unaffected.
+   Because text parsing cannot prove everything Actions runs (a quoted
+   `"run"` key, `BASH_ENV`, ...), the copy workflow must also be a reviewed
+   version: its git blob must be on `REVIEWED_COPY_WORKFLOW_BLOBS` in the
+   watchdog (today only 67ae06ae, from PR 398). A workflow that is identical at
+   both commits but not listed is still untrusted. Editing the copy workflow
+   therefore needs review and a new entry. This is a conservative
+   approved-shape boundary, not a general proof of what a workflow executes.
    Matt approved this direction on 2026-12-18 (decision P410-PROV,
    option 1) after drill 2026-12-18 showed commit equality failing custody
    when a scheduled dashboard commit moved main mid-session. An alert for
