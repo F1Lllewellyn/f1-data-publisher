@@ -65,6 +65,34 @@ That lets a run start its own successor.
    `[F1-2027-CAPTURE-CUSTODY]` issue, independently of the copy run's own
    alert job. The first-copy download in the copy run is capped at 256 MiB
    (watchdog `MAX_ZIP`); a larger artifact fails the copy and is reported.
+   A copy run counts only on the capture run's branch, and either on its
+   commit or on a commit that **descends** from it (GitHub compare: ahead,
+   nothing behind, merge base = capture commit) on which every repository
+   file the copy run executes has the same git blob. That file set is
+   derived at each commit: the copy workflow, each `python scripts/...py`
+   it runs, and the transitive closure of local modules they import
+   (today: watchdog, relay, calendar, live-capture). Dynamic imports,
+   packages, symlinks, unreadable files or unknown lineage fail closed.
+   The copy workflow must also keep its reviewed shape (Codex R1, 2026-12-18):
+   remote `owner/repo@ref` actions only, no `shell:`, `working-directory:`
+   or `defaults:` override, and every shell command is either
+   `python scripts/<file>.py ...` or one of `set`, `echo`, `printf`, `exit`,
+   `true`, `false`, `grep`, `test`/`[` and `gh api`. Anything else (a
+   sourced or `bash`-run helper, `./x`, a local action, `python -c/-m`,
+   command substitution, heredocs) makes the code set unverifiable, so a
+   copy on a later commit is not trusted. Same-commit copies are unaffected.
+   Because text parsing cannot prove everything Actions runs (a quoted
+   `"run"` key, `BASH_ENV`, ...), the copy workflow must also be a reviewed
+   version: its git blob must be on `REVIEWED_COPY_WORKFLOW_BLOBS` in the
+   watchdog (today only 67ae06ae, from PR 398). A workflow that is identical at
+   both commits but not listed is still untrusted. Editing the copy workflow
+   therefore needs review and a new entry. This is a conservative
+   approved-shape boundary, not a general proof of what a workflow executes.
+   Matt approved this direction on 2026-12-18 (decision P410-PROV,
+   option 1) after drill 2026-12-18 showed commit equality failing custody
+   when a scheduled dashboard commit moved main mid-session. An alert for
+   an untrusted copy says no *trusted* second copy is established; it does
+   not claim the copy is physically missing.
    If only one replica verifies, it reports `OK_SINGLE_REPLICA_ONLY`.
 5. **Backstop** (`f1-2027-live-capture-backstop.yml`). This is the only cron,
    and it needs to be right within days, not minutes. It re-arms a missing
@@ -145,3 +173,7 @@ proof needs the merge. After merging:
   there, about a week before each event, to keep provider pulls minimal.
 - A runner that dies with no re-arm leaves one chain. The other chain and
   the backstop cover this; the backstop re-arms within its cron delay.
+
+_Drill note 2026-12-18 13:3xZ: this line was committed mid-drill (anchor
+13:28Z) on purpose, after the session-1 captures started, so their Drive
+copies run on a later, descendant commit with identical executed code._

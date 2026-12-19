@@ -305,11 +305,258 @@ def zip_member_hashes(zip_bytes):
 COPY_RUN_ACTOR = "github-actions[bot]"
 
 
-def copy_run_provenance_problem(copy_run, capture_run):
+# Code identity of a Drive-copy run (Matt 2026-12-18, decision P410-PROV,
+# option 1): a copy run on a later commit of the capture run's branch counts
+# only if that commit descends from the capture commit and every repository
+# file the copy run executes has the same git blob at both commits. The file
+# set is derived at each commit, never taken from a list: the copy workflow,
+# every `python scripts/...py` it invokes, and the transitive closure of the
+# local modules those scripts import (resolved in their own directory, as
+# Python does for a script). Anything ambiguous fails closed.
+#
+# Codex R1 residual (2026-12-18): a workflow could also execute repository
+# files that are not Python (a sourced shell helper, a local action, a script
+# run by bash). Rather than guess at every such form, the workflow must have
+# the reviewed shape: every `uses:` is a remote owner/repo@ref action, there is
+# no `shell:`/`working-directory:`/`defaults:` override, and every shell
+# command in every `run:` block is either `python scripts/<file>.py ...` or one
+# of a short list of commands that do not run repository files. Anything else
+# (source, `.`, bash, sh, ./x, make, heredocs, command substitution, ...)
+# makes the code set UNVERIFIABLE, so the copy is not trusted across commits.
+# Codex R1 (2026-12-18 18:57 ET): textual parsing alone cannot prove what an
+# Actions workflow executes (a quoted "run" key, BASH_ENV, ...). So the copy
+# workflow itself must ALSO be a reviewed version, named here by git blob. A
+# workflow that is byte-identical at both commits but not listed is still
+# untrusted: equal is not reviewed. Any edit to the copy workflow needs review
+# and a new entry here; nothing approves itself.
+REVIEWED_COPY_WORKFLOW_BLOBS = frozenset({
+    "67ae06aea00b1b263c322b3ea813e77752728fcf",   # PR 398 (c2a665c14f), drills 2026-12-18
+})
+SHA40_RE = re.compile(r"[0-9a-f]{40}")
+WORKFLOW_SCRIPT_RE = re.compile(r"\bpython3?\s+(scripts/[A-Za-z0-9_./-]+\.py)\b")
+ENTRY_SCRIPT_RE = re.compile(r"scripts/[A-Za-z0-9_][A-Za-z0-9_./-]*\.py")
+REMOTE_ACTION_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+")
+ASSIGNMENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+SAFE_COMMANDS = {"set", "echo", "printf", "exit", "true", "false", "grep", "[", "test"}
+SHELL_KEYWORDS = {"if", "then", "else", "elif", "fi", "!"}
+SHELL_SEPARATORS = {";", "&&", "||", "|", "&", ";;"}
+FORBIDDEN_WORKFLOW_KEYS = re.compile(r"^\s*(-\s+)?(shell|working-directory|defaults)\s*:", re.M)
+DYNAMIC_IMPORT_MODULES = {"importlib", "runpy", "imp", "pkgutil", "zipimport"}
+DYNAMIC_IMPORT_CALLS = {"__import__", "exec", "eval", "compile"}
+
+
+class CodeIdentityError(ValueError):
+    """The executed code set at a commit could not be established exactly."""
+
+
+def _contents(fetch, path, sha):
+    payload = json.loads(fetch(f"contents/{path}?ref={sha}"))
+    if isinstance(payload, list):
+        return payload
+    if not (isinstance(payload, dict) and payload.get("type") == "file"
+            and isinstance(payload.get("sha"), str) and SHA40_RE.fullmatch(payload["sha"])):
+        raise CodeIdentityError("NOT_A_REGULAR_FILE")
+    return payload
+
+
+def _file_text(fetch, path, sha):
+    import base64
+    payload = _contents(fetch, path, sha)
+    if isinstance(payload, list) or payload.get("encoding") != "base64":
+        raise CodeIdentityError("CONTENT_UNREADABLE")
+    return payload["sha"], base64.b64decode(payload["content"]).decode("utf-8")
+
+
+def _local_imports(source, available):
+    """Top-level module names imported by `source` that resolve to `available` files."""
+    import ast
+    names = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                and node.func.id in DYNAMIC_IMPORT_CALLS:
+            raise CodeIdentityError("DYNAMIC_IMPORT")
+        if isinstance(node, ast.Import):
+            names |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                raise CodeIdentityError("RELATIVE_IMPORT")
+            if node.module:
+                names.add(node.module.split(".")[0])
+    if names & DYNAMIC_IMPORT_MODULES:
+        raise CodeIdentityError("DYNAMIC_IMPORT")
+    return {n for n in names if n in available}
+
+
+def _run_blocks(wf_text):
+    """Shell text of every `run:` step; fails closed on any form it does not recognise."""
+    lines = wf_text.splitlines()
+    blocks, i = [], 0
+    key_re = re.compile(r"^(\s*)(-\s+)?run\s*:\s*(.*)$")
+    while i < len(lines):
+        m = key_re.match(lines[i])
+        if not m:
+            if re.search(r"(^|[\s{,])run\s*:", lines[i]):
+                raise CodeIdentityError("UNRECOGNISED_WORKFLOW_SHAPE")   # flow-style or odd run key
+            i += 1
+            continue
+        indent = len(m.group(1)) + len(m.group(2) or "")
+        rest = m.group(3).strip()
+        if rest in ("|", "|-", "|+"):
+            body, i = [], i + 1
+            while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > indent):
+                body.append(lines[i])
+                i += 1
+            blocks.append("\n".join(body))
+        elif rest and rest[0] not in "|>'\"{[&*!":
+            blocks.append(rest)
+            i += 1
+        else:
+            raise CodeIdentityError("UNRECOGNISED_WORKFLOW_SHAPE")      # folded, quoted, anchored
+    return blocks
+
+
+def _unquoted_hazard(text):
+    """True if text has command substitution, backticks, heredocs or process substitution outside single quotes."""
+    single = double = False
+    for k, ch in enumerate(text):
+        nxt = text[k + 1] if k + 1 < len(text) else ""
+        if ch == "\\" and not single:
+            continue
+        if ch == "'" and not double:
+            single = not single
+        elif ch == '"' and not single:
+            double = not double
+        elif not single and (ch == "`" or (ch == "$" and nxt == "(")):
+            return True
+        elif not single and not double and ch in "<>" and nxt == "(":
+            return True
+        elif not single and not double and ch == "<" and nxt == "<":
+            return True
+    return single or double
+
+
+def workflow_entry_scripts(wf_text):
+    """Python entry scripts of the reviewed copy-workflow shape; anything else fails closed."""
+    import shlex
+    if FORBIDDEN_WORKFLOW_KEYS.search(wf_text):
+        raise CodeIdentityError("UNRECOGNISED_WORKFLOW_SHAPE")
+    for m in re.finditer(r"^\s*(-\s+)?uses\s*:\s*(\S+)", wf_text, re.M):
+        if not REMOTE_ACTION_RE.fullmatch(m.group(2).strip("'\"")):
+            raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")        # ./local action, docker://
+    entries = set()
+    for block in _run_blocks(wf_text):
+        script = block.replace("\\\n", " ")
+        if _unquoted_hazard(script):
+            raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")
+        for line in script.splitlines():
+            if not line.strip() or line.strip().startswith("#"):
+                continue
+            try:
+                lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+                lex.whitespace_split = True
+                lex.commenters = "#"
+                tokens = list(lex)
+            except ValueError:
+                raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")
+            segments, cur = [], []
+            for tok in tokens:
+                if tok in SHELL_SEPARATORS:
+                    segments.append(cur)
+                    cur = []
+                elif tok in ("(", ")", "{", "}") or set(tok) <= set("<>&|;()"):
+                    if tok in (">", ">>", "2>", "&>") or tok.endswith(">"):
+                        cur.append(tok)
+                    else:
+                        raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")   # subshell, pipe forms
+                else:
+                    cur.append(tok)
+            segments.append(cur)
+            for seg in segments:
+                words = list(seg)
+                while words and (words[0] in SHELL_KEYWORDS or ASSIGNMENT_RE.match(words[0])):
+                    words.pop(0)
+                if not words:
+                    continue
+                cmd = words[0]
+                if cmd in ("python", "python3"):
+                    if len(words) < 2 or not ENTRY_SCRIPT_RE.fullmatch(words[1]) or ".." in words[1]:
+                        raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")   # -c, -m, stdin, odd path
+                    entries.add(words[1])
+                elif cmd == "gh":
+                    if len(words) < 2 or words[1] != "api":
+                        raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")
+                elif cmd not in SAFE_COMMANDS:
+                    raise CodeIdentityError("UNRECOGNISED_EXECUTABLE")       # source, ., bash, sh, ./x ...
+    if set(WORKFLOW_SCRIPT_RE.findall(wf_text)) - entries:
+        raise CodeIdentityError("UNRECOGNISED_WORKFLOW_SHAPE")             # a python call outside run:
+    return sorted(entries)
+
+
+def executed_code(fetch, sha, cache=None):
+    """{path: git blob} of every repository file the Drive-copy run executes at a commit."""
+    cache = cache if cache is not None else {}
+    if sha in cache:
+        return cache[sha]
+    if not (isinstance(sha, str) and SHA40_RE.fullmatch(sha)):
+        raise CodeIdentityError("BAD_SHA")
+    wf_path = ".github/workflows/" + DRIVE_COPY_WORKFLOW
+    wf_blob, wf_text = _file_text(fetch, wf_path, sha)
+    if wf_blob not in REVIEWED_COPY_WORKFLOW_BLOBS:
+        raise CodeIdentityError("COPY_WORKFLOW_NOT_REVIEWED")
+    out = {wf_path: wf_blob}
+    entries = workflow_entry_scripts(wf_text)
+    if not entries:
+        raise CodeIdentityError("NO_ENTRY_SCRIPTS")
+    listings = {}
+    queue = list(entries)
+    while queue:
+        path = queue.pop()
+        if path in out:
+            continue
+        folder = path.rsplit("/", 1)[0]
+        if folder not in listings:
+            items = _contents(fetch, folder, sha)
+            if not isinstance(items, list):
+                raise CodeIdentityError("LISTING_UNREADABLE")
+            listings[folder] = {i.get("name"): i for i in items if isinstance(i, dict)}
+        listing = listings[folder]
+        entry = listing.get(path.rsplit("/", 1)[1])
+        if not entry or entry.get("type") != "file":
+            raise CodeIdentityError("NOT_A_REGULAR_FILE")
+        blob, text = _file_text(fetch, path, sha)
+        out[path] = blob
+        available = {}
+        for name, item in listing.items():
+            if isinstance(name, str) and name.endswith(".py"):
+                available[name[:-3]] = item
+            elif isinstance(name, str) and item.get("type") in ("dir", "symlink", "submodule"):
+                available[name] = item
+        for mod in _local_imports(text, set(available)):
+            if available[mod].get("type") != "file":
+                raise CodeIdentityError("NON_FILE_MODULE")   # package dir, symlink: not reviewed here
+            queue.append(f"{folder}/{mod}.py")
+    cache[sha] = out
+    return out
+
+
+def descends_from(fetch, ancestor, descendant):
+    """True only if `descendant` is `ancestor` or strictly ahead of it with nothing behind."""
+    payload = json.loads(fetch(f"compare/{ancestor}...{descendant}"))
+    if not isinstance(payload, dict):
+        raise CodeIdentityError("COMPARE_UNREADABLE")
+    base = (payload.get("merge_base_commit") or {}).get("sha")
+    return (payload.get("status") in ("ahead", "identical") and payload.get("behind_by") == 0
+            and base == ancestor)
+
+
+def copy_run_provenance_problem(copy_run, capture_run, fetch=None, blob_cache=None):
     """Why a copy run is not the reviewed producer for this capture run, or None.
 
     The copy run must have been started by the capture run (bot dispatch) on the
-    same branch and commit, in the same repository, from the exact workflow file.
+    same branch, in the same repository, from the exact workflow file, and must
+    run the same code: either the same commit, or a commit that descends from
+    it on which every executed repository file (see executed_code) has the same
+    git blob as at the capture's commit.
     A copy produced by any other code is not accepted, whatever its report says.
     """
     if not isinstance(capture_run, dict):
@@ -321,12 +568,28 @@ def copy_run_provenance_problem(copy_run, capture_run):
     repo = (capture_run.get("repository") or {}).get("full_name")
     if not repo or (copy_run.get("repository") or {}).get("full_name") != repo:
         return "REPOSITORY"
-    if not capture_run.get("head_sha") or copy_run.get("head_sha") != capture_run.get("head_sha"):
-        return "HEAD_SHA"
     if not capture_run.get("head_branch") or copy_run.get("head_branch") != capture_run.get("head_branch"):
         return "HEAD_BRANCH"
     if type(copy_run.get("run_attempt")) is not int or copy_run["run_attempt"] < 1:
         return "RUN_ATTEMPT"
+    cap_sha, copy_sha = capture_run.get("head_sha"), copy_run.get("head_sha")
+    if not (isinstance(cap_sha, str) and cap_sha and isinstance(copy_sha, str) and copy_sha):
+        return "HEAD_SHA"
+    if copy_sha != cap_sha:
+        if fetch is None:
+            return "HEAD_SHA"
+        cache = blob_cache if blob_cache is not None else {}
+        try:
+            if not descends_from(fetch, cap_sha, copy_sha):
+                return "COPY_COMMIT_NOT_DESCENDANT"
+        except (urllib.error.HTTPError, OSError, ValueError, TypeError, KeyError):
+            return "COPY_LINEAGE_UNVERIFIABLE"
+        try:
+            if executed_code(fetch, cap_sha, cache) != executed_code(fetch, copy_sha, cache):
+                return "COPY_CODE_DIFFERS"
+        except (urllib.error.HTTPError, OSError, ValueError, TypeError, KeyError, SyntaxError,
+                UnicodeDecodeError):
+            return "COPY_CODE_UNVERIFIABLE"
     return None
 
 
@@ -352,9 +615,9 @@ def second_copy_state(fetch, copy_runs, record, run_id, ident, capture_art, capt
     if not mine:
         return {"second_copy": "MISSING"}
     best = None
-    reviewed = []
+    reviewed, blob_cache = [], {}
     for copy_run in sorted(mine, key=lambda r: r["id"]):
-        problem = copy_run_provenance_problem(copy_run, capture_run)
+        problem = copy_run_provenance_problem(copy_run, capture_run, fetch, blob_cache)
         if problem:
             best = best or {"second_copy": "UNVERIFIED_COPY_RUN_PROVENANCE",
                             "second_copy_run_id": copy_run["id"],
@@ -692,16 +955,17 @@ STATUS_MEANING = {
 CUSTODY_MEANING = {
     "SECOND_COPY_VERIFIED": "Every verified original also has a verified Drive second copy.",
     "FAIL_SECOND_COPY_NOT_VERIFIED":
-        "At least one verified original has NO verified Drive second copy, so these originals "
-        "are held in one place only. The first copy itself is not affected.",
+        "At least one verified original has no TRUSTED, verified Drive second copy (reason per "
+        "replica below). A copy may still exist in Drive but could not be verified, so treat "
+        "these originals as having one trusted copy until it is. The first copy itself is not affected.",
     "HOLD_DRILL_SECOND_COPY_NOT_CONFIGURED": "Drill: the Drive relay is not configured yet.",
     "PENDING_SECOND_COPY_IN_PROGRESS":
         "The separate Drive-copy run is still going. It is NOT verified yet. The terminal check "
         "120 minutes after the window reports it as a failure if it has not finished by then.",
     "FAIL_SECOND_COPY_NOT_FINISHED_BY_DEADLINE":
         "Terminal check: a Drive-copy run had still not finished 120 minutes after the window "
-        "(queued, stuck or never completed), so these originals are held in one place only. "
-        "The first copy itself is not affected.",
+        "(queued, stuck or never completed), so no trusted Drive second copy is established for "
+        "these originals. The first copy itself is not affected.",
     "NOT_APPLICABLE_NO_VERIFIED_ORIGINALS": "No verified originals, so no second copy to check.",
 }
 
