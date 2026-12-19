@@ -1,0 +1,36 @@
+name: F1 2026 Replay Offline Tests
+
+# Offline 2026 replay at the D2 lock gate (B01-B07). Reads frozen, checksummed
+# inputs in the repo, makes no provider calls, needs no secrets, publishes nothing.
+on:
+  pull_request:
+    paths:
+      - 'scripts/replay_2026/**'
+      - 'scripts/model_2027/**'
+      - 'data/replay_2026/**'
+      - 'data/model_2027/**'
+      - 'tests/test_replay2026_*.py'
+      - '.github/workflows/f1-2026-replay-offline-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Replay tests (no provider, no credentials)
+        run: python -m unittest discover -s tests -p 'test_replay2026_*.py' -v
+      - name: Fault harness (all scenarios must fail closed)
+        run: |
+          python scripts/replay_2026/fault_harness_v1.py --out /tmp/fault_report.json --profile-sims 2000
+          python -c "import json,sys; r=json.load(open('/tmp/fault_report.json')); sys.exit(0 if r['all_pass'] else 1)"
+      - name: Development replay, 2026 rounds 1-11 at lock_d2 (sealed rounds metadata only)
+        run: python scripts/replay_2026/run_replay_2026_v1.py --out /tmp/replay2026 --sims 2000 --no-provenance

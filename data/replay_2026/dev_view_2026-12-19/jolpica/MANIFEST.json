@@ -1,0 +1,65 @@
+{
+  "dev_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "files": {
+    "qualifying_2026_dev_r1-11.json": {
+      "bytes": 106051,
+      "sha256": "842d0e78852d8dcba9f5fef2729dbe4a88562aa881b2df33b9c302f71af9748d"
+    },
+    "results_2026_dev_r1-11.json": {
+      "bytes": 140754,
+      "sha256": "aeb29f106e4ff93f46fe39e0d19e1ce5caf6afe11fd1a03e8d37e04bad76f96c"
+    }
+  },
+  "lineage": {
+    "qualifying_2026_dev_r1-11.json": {
+      "filter": "round in dev_rounds",
+      "rounds_kept": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "source_file": "qualifying_2026.json",
+      "source_sha256": "ddb17a2e2964f917da6c3050bdf78a0dde681e7d9f5618c9edc35e6fbf735806"
+    },
+    "results_2026_dev_r1-11.json": {
+      "filter": "round in dev_rounds",
+      "rounds_kept": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "source_file": "results_2026.json",
+      "source_sha256": "9737fade91f1aa4f636da12610faf92aef3321a9f4faa50b9a982a1db6ff8263"
+    }
+  },
+  "note": "derived working view; originals preserved unchanged",
+  "schema": "replay2026_dev_view_v1"
+}

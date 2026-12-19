@@ -1,0 +1,131 @@
+{
+  "baseline": {
+    "logloss_top10": 0.6180977214660127,
+    "logloss_top3": 0.3130660775549543,
+    "logloss_win": 0.1405751168562649,
+    "mae_pos": 4.87909173553719,
+    "primary_brier": 0.3416310715702479
+  },
+  "baseline_minus_floor_order": {
+    "ci90": [
+      -0.2272945066528926,
+      -0.16597283661157025
+    ],
+    "mean": -0.19555901107438017,
+    "n_events": 11,
+    "upper95_one_sided": -0.16597283661157025
+  },
+  "baseline_minus_floor_uniform": {
+    "ci90": [
+      -0.0855341829752067,
+      -0.050419163595041463
+    ],
+    "mean": -0.06745983752066126,
+    "n_events": 11,
+    "upper95_one_sided": -0.050419163595041463
+  },
+  "challenger": {
+    "logloss_top10": 0.5673960447362836,
+    "logloss_top3": 0.28830740685973716,
+    "logloss_win": 0.13344836209009345,
+    "mae_pos": 4.471236363636364,
+    "primary_brier": 0.3165921582231405
+  },
+  "challenger_minus_baseline": {
+    "ci90": [
+      -0.03429910590909083,
+      -0.01579310983471076
+    ],
+    "mean": -0.025038913347107405,
+    "n_events": 11,
+    "upper95_one_sided": -0.01579310983471076
+  },
+  "common_opportunity_problems": [],
+  "floor_order": {
+    "logloss_top10": 4.45293383272799,
+    "logloss_top3": 2.16937853389338,
+    "logloss_win": 0.7992453545926131,
+    "mae_pos": 5.024793388429752,
+    "primary_brier": 0.5371900826446281
+  },
+  "floor_uniform": {
+    "logloss_top10": 0.6890092384766586,
+    "logloss_top3": 0.39830711380528444,
+    "logloss_win": 0.1849073991677755,
+    "mae_pos": 5.5,
+    "primary_brier": 0.40909090909090917
+  },
+  "hybrid": {
+    "equal_chances_definition": "floor_uniform",
+    "locked_only_pairs": {
+      "challenger_minus_baseline": {
+        "mean_locked_only": -0.025038913347107405,
+        "n_both_locked": 11
+      }
+    },
+    "models": {
+      "baseline": {
+        "coverage": "11 of 11",
+        "headline_primary_brier": 0.3416310715702479,
+        "locked_only_primary_brier": 0.3416310715702479,
+        "n_locked": 11
+      },
+      "challenger": {
+        "coverage": "11 of 11",
+        "headline_primary_brier": 0.3165921582231405,
+        "locked_only_primary_brier": 0.3165921582231405,
+        "n_locked": 11
+      }
+    },
+    "n_opportunities": 11,
+    "rule": "DR-2026-12-19-REPLAY-Q1-Q5/Q3-hybrid"
+  },
+  "labels": {
+    "caveat": "in-sample development: v3 layers were selected on these rounds at post_fp3; not evidence of improvement",
+    "confirmatory": false,
+    "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+    "readiness_demonstrated": false,
+    "scope": "DEVELOPMENT_R1-11",
+    "status": "EXPERIMENTAL_OFFLINE_NOT_PROMOTED"
+  },
+  "ledger": {
+    "dev_locked": 11,
+    "dev_not_locked_in_denominator": 0,
+    "dev_opportunities": 11,
+    "dev_status_counts": {
+      "HOLD_IDENTITY_CONFLICT": 0,
+      "LOCKED_RECONSTRUCTED": 11,
+      "MISSED_DEADLINE": 0,
+      "SEALED_NOT_RUN": 0
+    },
+    "readiness_demonstrated": false,
+    "sealed_rounds_metadata_only": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "n_scored": 11,
+  "normal_weekends": {
+    "baseline": 0.3480950433116883,
+    "challenger": 0.32262506376623384,
+    "floor_order": 0.5584415584415584,
+    "n": 7
+  },
+  "note": "Q3 hybrid (Matt 2026-12-19): 'hybrid' headline counts every development opportunity, a MISSED/HOLD one scored as equal chances; it is the promotion number. The per-model means below are locked-only and are reported beside it with coverage.",
+  "sprint_weekends": {
+    "baseline": 0.3303191210227272,
+    "challenger": 0.3060345735227273,
+    "floor_order": 0.5,
+    "n": 4
+  }
+}

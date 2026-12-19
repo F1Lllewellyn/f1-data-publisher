@@ -1,0 +1,1212 @@
+{
+  "allowed": 201,
+  "log": [
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "event construction",
+      "round": 11,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 11,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 11,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "practice retrieval",
+      "round": 11,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "baseline fit history",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger fit history",
+      "round": 10,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 1,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 2,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 3,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 4,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 5,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 6,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 7,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 8,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 9,
+      "season": 2026
+    },
+    {
+      "allowed": true,
+      "purpose": "challenger layer fit",
+      "round": 10,
+      "season": 2026
+    }
+  ],
+  "refused": 0
+}

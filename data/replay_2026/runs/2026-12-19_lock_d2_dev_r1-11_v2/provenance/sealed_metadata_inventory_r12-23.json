@@ -1,0 +1,115 @@
+{
+  "note": "metadata only: no sealed file was opened; counts come from the git tree",
+  "per_meeting": {
+    "1292": {
+      "bytes": 608134251,
+      "n_capture_dirs": 179,
+      "n_session_snapshots": 179
+    },
+    "1293": {
+      "bytes": 131843840,
+      "n_capture_dirs": 48,
+      "n_session_snapshots": 48
+    },
+    "1294": {
+      "bytes": 137798423,
+      "n_capture_dirs": 48,
+      "n_session_snapshots": 48
+    },
+    "1295": {
+      "bytes": 202074869,
+      "n_capture_dirs": 46,
+      "n_session_snapshots": 46
+    },
+    "1296": {
+      "bytes": 118514388,
+      "n_capture_dirs": 36,
+      "n_session_snapshots": 36
+    },
+    "1297": {
+      "bytes": 91181379,
+      "n_capture_dirs": 41,
+      "n_session_snapshots": 41
+    },
+    "1298": {
+      "bytes": 77381412,
+      "n_capture_dirs": 28,
+      "n_session_snapshots": 28
+    },
+    "1299": {
+      "bytes": 54534764,
+      "n_capture_dirs": 24,
+      "n_session_snapshots": 24
+    },
+    "1300": {
+      "bytes": 16583952,
+      "n_capture_dirs": 10,
+      "n_session_snapshots": 10
+    },
+    "1301": {
+      "bytes": 8145384,
+      "n_capture_dirs": 3,
+      "n_session_snapshots": 3
+    },
+    "1302": {
+      "bytes": 7850096,
+      "n_capture_dirs": 3,
+      "n_session_snapshots": 3
+    },
+    "1308": {
+      "bytes": 120908146,
+      "n_capture_dirs": 43,
+      "n_session_snapshots": 43
+    }
+  },
+  "rounds": {
+    "12": {
+      "n_session_snapshots": 179,
+      "sealed": true
+    },
+    "13": {
+      "n_session_snapshots": 48,
+      "sealed": true
+    },
+    "14": {
+      "n_session_snapshots": 48,
+      "sealed": true
+    },
+    "15": {
+      "n_session_snapshots": 46,
+      "sealed": true
+    },
+    "16": {
+      "n_session_snapshots": 43,
+      "sealed": true
+    },
+    "17": {
+      "n_session_snapshots": 36,
+      "sealed": true
+    },
+    "18": {
+      "n_session_snapshots": 41,
+      "sealed": true
+    },
+    "19": {
+      "n_session_snapshots": 28,
+      "sealed": true
+    },
+    "20": {
+      "n_session_snapshots": 24,
+      "sealed": true
+    },
+    "21": {
+      "n_session_snapshots": 10,
+      "sealed": true
+    },
+    "22": {
+      "n_session_snapshots": 3,
+      "sealed": true
+    },
+    "23": {
+      "n_session_snapshots": 3,
+      "sealed": true
+    }
+  }
+}

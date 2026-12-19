@@ -1,0 +1,1104 @@
+{
+  "records": [
+    {
+      "admitted_session_keys": [
+        11227,
+        11228,
+        11229
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Australia",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1279,
+      "opportunity_id": "2026-R01-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 1,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1555.5,
+          "n_laps": 487,
+          "n_timed_laps": 463,
+          "observed_end_utc": "2026-03-06T02:34:32.525000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-06T02:30:00Z",
+          "scheduled_start_utc": "2026-03-06T01:30:00Z",
+          "session_key": 11227,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1345.7,
+          "n_laps": 544,
+          "n_timed_laps": 517,
+          "observed_end_utc": "2026-03-06T06:04:17.613000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-06T06:00:00Z",
+          "scheduled_start_utc": "2026-03-06T05:00:00Z",
+          "session_key": 11228,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 85.4,
+          "n_laps": 377,
+          "n_timed_laps": 354,
+          "observed_end_utc": "2026-03-07T03:04:38.010000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-07T02:30:00Z",
+          "scheduled_start_utc": "2026-03-07T01:30:00Z",
+          "session_key": 11229,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying (rule applied)",
+            "status": "UNCONFIRMED per race (rule-derived)",
+            "utc": "2026-03-07T05:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-03-07T04:30:00Z",
+        "input_freeze_utc": "2026-03-07T04:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-03-07T04:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-03-07T05:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/australia"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11235
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "China",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1280,
+      "opportunity_id": "2026-R02-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 2,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 138.3,
+          "n_laps": 540,
+          "n_timed_laps": 517,
+          "observed_end_utc": "2026-03-13T04:41:41.431000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-13T04:30:00Z",
+          "scheduled_start_utc": "2026-03-13T03:30:00Z",
+          "session_key": 11235,
+          "session_name": "Practice 1"
+        }
+      ],
+      "sprint_weekend": true,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Sprint",
+            "status": "CONFIRMED (official F1 Fantasy article)",
+            "utc": "2026-03-14T03:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-03-13T07:00:00Z",
+        "input_freeze_utc": "2026-03-13T07:00:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-03-13T07:00:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Sprint Qualifying",
+        "quali_type_start_utc": "2026-03-13T07:30:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/china"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11246,
+        11247,
+        11248
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Japan",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "roster: practice-only drivers (reserve/FP1 stand-ins, not race entrants): ['#34 CRA (Aston Martin)']"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1281,
+      "opportunity_id": "2026-R03-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_FLAGGED",
+      "round": 3,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1552.1,
+          "n_laps": 525,
+          "n_timed_laps": 501,
+          "observed_end_utc": "2026-03-27T03:37:52.814000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-27T03:30:00Z",
+          "scheduled_start_utc": "2026-03-27T02:30:00Z",
+          "session_key": 11246,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1314.7,
+          "n_laps": 547,
+          "n_timed_laps": 525,
+          "observed_end_utc": "2026-03-27T07:35:17.053000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-27T07:00:00Z",
+          "scheduled_start_utc": "2026-03-27T06:00:00Z",
+          "session_key": 11247,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 112.9,
+          "n_laps": 436,
+          "n_timed_laps": 413,
+          "observed_end_utc": "2026-03-28T03:37:07.282000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-03-28T03:30:00Z",
+          "scheduled_start_utc": "2026-03-28T02:30:00Z",
+          "session_key": 11248,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying",
+            "status": "CONFIRMED (official F1 Fantasy article)",
+            "utc": "2026-03-28T06:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-03-28T05:30:00Z",
+        "input_freeze_utc": "2026-03-28T05:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-03-28T05:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-03-28T06:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/japan"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11270
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Miami",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1284,
+      "opportunity_id": "2026-R04-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 4,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 140.3,
+          "n_laps": 757,
+          "n_timed_laps": 736,
+          "observed_end_utc": "2026-05-01T17:39:41.711000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-05-01T17:30:00Z",
+          "scheduled_start_utc": "2026-05-01T16:00:00Z",
+          "session_key": 11270,
+          "session_name": "Practice 1"
+        }
+      ],
+      "sprint_weekend": true,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Sprint",
+            "status": "CONFIRMED (official F1 Fantasy article)",
+            "utc": "2026-05-02T16:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-05-01T20:00:00Z",
+        "input_freeze_utc": "2026-05-01T20:00:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-05-01T20:00:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Sprint Qualifying",
+        "quali_type_start_utc": "2026-05-01T20:30:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/miami"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11281
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Canada",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "partial payload: proxy entrants with no timed lap in admitted practice: [43]"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1285,
+      "opportunity_id": "2026-R05-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 5,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 124.8,
+          "n_laps": 619,
+          "n_timed_laps": 594,
+          "observed_end_utc": "2026-05-22T17:55:13.134000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-05-22T17:30:00Z",
+          "scheduled_start_utc": "2026-05-22T16:30:00Z",
+          "session_key": 11281,
+          "session_name": "Practice 1"
+        }
+      ],
+      "sprint_weekend": true,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Sprint",
+            "status": "CONFIRMED (official F1 Fantasy article)",
+            "utc": "2026-05-23T16:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-05-22T20:00:00Z",
+        "input_freeze_utc": "2026-05-22T20:00:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-05-22T20:00:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Sprint Qualifying",
+        "quali_type_start_utc": "2026-05-22T20:30:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/canada"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11292,
+        11293,
+        11294
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Monaco",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1286,
+      "opportunity_id": "2026-R06-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 6,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1495.9,
+          "n_laps": 620,
+          "n_timed_laps": 598,
+          "observed_end_utc": "2026-06-05T12:34:04.319000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-05T12:30:00Z",
+          "scheduled_start_utc": "2026-06-05T11:30:00Z",
+          "session_key": 11292,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1283.8,
+          "n_laps": 711,
+          "n_timed_laps": 688,
+          "observed_end_utc": "2026-06-05T16:06:14.206000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-05T16:00:00Z",
+          "scheduled_start_utc": "2026-06-05T15:00:00Z",
+          "session_key": 11293,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 116.1,
+          "n_laps": 518,
+          "n_timed_laps": 496,
+          "observed_end_utc": "2026-06-06T11:33:51.366000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-06T11:30:00Z",
+          "scheduled_start_utc": "2026-06-06T10:30:00Z",
+          "session_key": 11294,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying (rule applied)",
+            "status": "UNCONFIRMED per race (rule-derived)",
+            "utc": "2026-06-06T14:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-06-06T13:30:00Z",
+        "input_freeze_utc": "2026-06-06T13:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-06-06T13:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-06-06T14:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/monaco"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11300,
+        11301,
+        11302
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Barcelona-Catalunya",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "roster: practice-only drivers (reserve/FP1 stand-ins, not race entrants): ['#25 HER (Cadillac)', '#36 IWA (Red Bull Racing)', '#38 BEG (Ferrari)', '#67 FOR (McLaren)', '#72 VES (Mercedes)', '#97 ARO (Audi)']"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1287,
+      "opportunity_id": "2026-R07-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_FLAGGED",
+      "round": 7,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1492.2,
+          "n_laps": 544,
+          "n_timed_laps": 523,
+          "observed_end_utc": "2026-06-12T12:37:47.569000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-12T12:30:00Z",
+          "scheduled_start_utc": "2026-06-12T11:30:00Z",
+          "session_key": 11300,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1241.7,
+          "n_laps": 586,
+          "n_timed_laps": 564,
+          "observed_end_utc": "2026-06-12T16:48:20.278000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-12T16:00:00Z",
+          "scheduled_start_utc": "2026-06-12T15:00:00Z",
+          "session_key": 11301,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 111.0,
+          "n_laps": 337,
+          "n_timed_laps": 303,
+          "observed_end_utc": "2026-06-13T11:39:01.744000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-13T11:30:00Z",
+          "scheduled_start_utc": "2026-06-13T10:30:00Z",
+          "session_key": 11302,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying (rule applied)",
+            "status": "UNCONFIRMED per race (rule-derived)",
+            "utc": "2026-06-13T14:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-06-13T13:30:00Z",
+        "input_freeze_utc": "2026-06-13T13:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-06-13T13:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-06-13T14:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/barcelona-catalunya"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11308,
+        11309,
+        11310
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Austria",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "roster: practice-only drivers (reserve/FP1 stand-ins, not race entrants): ['#34 CRA (Aston Martin)', '#38 BEG (Ferrari)', '#46 BRO (Williams)', '#50 HIR (Haas F1 Team)', '#90 IWA (Racing Bulls)', '#97 ARO (Audi)']"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1288,
+      "opportunity_id": "2026-R08-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_FLAGGED",
+      "round": 8,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1484.4,
+          "n_laps": 502,
+          "n_timed_laps": 462,
+          "observed_end_utc": "2026-06-26T12:45:34.375000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-26T12:30:00Z",
+          "scheduled_start_utc": "2026-06-26T11:30:00Z",
+          "session_key": 11308,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1282.0,
+          "n_laps": 631,
+          "n_timed_laps": 608,
+          "observed_end_utc": "2026-06-26T16:07:57.356000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-26T16:00:00Z",
+          "scheduled_start_utc": "2026-06-26T15:00:00Z",
+          "session_key": 11309,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 104.9,
+          "n_laps": 462,
+          "n_timed_laps": 440,
+          "observed_end_utc": "2026-06-27T11:45:06.441000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-06-27T11:30:00Z",
+          "scheduled_start_utc": "2026-06-27T10:30:00Z",
+          "session_key": 11310,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying",
+            "status": "CONFIRMED (official F1 Fantasy article)",
+            "utc": "2026-06-27T14:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-06-27T13:30:00Z",
+        "input_freeze_utc": "2026-06-27T13:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-06-27T13:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-06-27T14:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/austria"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11316
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Great Britain",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1289,
+      "opportunity_id": "2026-R09-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_CONSISTENT",
+      "round": 9,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 138.8,
+          "n_laps": 613,
+          "n_timed_laps": 591,
+          "observed_end_utc": "2026-07-03T12:41:09.861000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-03T12:30:00Z",
+          "scheduled_start_utc": "2026-07-03T11:30:00Z",
+          "session_key": 11316,
+          "session_name": "Practice 1"
+        }
+      ],
+      "sprint_weekend": true,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "CONFLICT: article says before Qualifying although Britain was a Sprint weekend; rule implies Sprint 2026-07-04T11:00",
+            "status": "CONFLICT",
+            "utc": "2026-07-04T15:00:00Z"
+          },
+          {
+            "basis": "rule: start of Sprint",
+            "status": "CONFLICT_CANDIDATE",
+            "utc": "2026-07-04T11:00:00Z"
+          },
+          {
+            "basis": "article: start of Qualifying",
+            "status": "CONFLICT_CANDIDATE",
+            "utc": "2026-07-04T15:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-07-03T15:00:00Z",
+        "input_freeze_utc": "2026-07-03T15:00:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-07-03T15:00:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Sprint Qualifying",
+        "quali_type_start_utc": "2026-07-03T15:30:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/great-britain"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11327,
+        11328,
+        11329
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Belgium",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "roster: practice-only drivers (reserve/FP1 stand-ins, not race entrants): ['#34 CRA (Aston Martin)']"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1290,
+      "opportunity_id": "2026-R10-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_FLAGGED",
+      "round": 10,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1492.8,
+          "n_laps": 486,
+          "n_timed_laps": 464,
+          "observed_end_utc": "2026-07-17T12:37:09.862000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-17T12:30:00Z",
+          "scheduled_start_utc": "2026-07-17T11:30:00Z",
+          "session_key": 11327,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1269.6,
+          "n_laps": 394,
+          "n_timed_laps": 336,
+          "observed_end_utc": "2026-07-17T16:20:22.874000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-17T16:00:00Z",
+          "scheduled_start_utc": "2026-07-17T15:00:00Z",
+          "session_key": 11328,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 111.5,
+          "n_laps": 417,
+          "n_timed_laps": 393,
+          "observed_end_utc": "2026-07-18T11:38:29.055000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-18T11:30:00Z",
+          "scheduled_start_utc": "2026-07-18T10:30:00Z",
+          "session_key": 11329,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying (rule applied)",
+            "status": "UNCONFIRMED per race (rule-derived)",
+            "utc": "2026-07-18T14:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-07-18T13:30:00Z",
+        "input_freeze_utc": "2026-07-18T13:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-07-18T13:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-07-18T14:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/belgium"
+      }
+    },
+    {
+      "admitted_session_keys": [
+        11335,
+        11336,
+        11337
+      ],
+      "code_config_sha256": "ead0275d74c186fd727481398fc31807363f4bd9a4feedcee9f474251e389d3d",
+      "event": "Hungary",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [
+        "roster: practice-only drivers (reserve/FP1 stand-ins, not race entrants): ['#25 HER (Cadillac)', '#50 HIR (Haas F1 Team)', '#61 ARO (Alpine)', '#67 FOR (McLaren)', '#72 VES (Mercedes)']"
+      ],
+      "gate": "lock_d2",
+      "meeting_key": 1291,
+      "opportunity_id": "2026-R11-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [],
+      "roster_status": "ROSTER_PROXY_FLAGGED",
+      "round": 11,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1486.2,
+          "n_laps": 545,
+          "n_timed_laps": 505,
+          "observed_end_utc": "2026-07-24T12:43:46.971000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-24T12:30:00Z",
+          "scheduled_start_utc": "2026-07-24T11:30:00Z",
+          "session_key": 11335,
+          "session_name": "Practice 1"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 1281.9,
+          "n_laps": 572,
+          "n_timed_laps": 534,
+          "observed_end_utc": "2026-07-24T16:08:04.188000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-24T16:00:00Z",
+          "scheduled_start_utc": "2026-07-24T15:00:00Z",
+          "session_key": 11336,
+          "session_name": "Practice 2"
+        },
+        {
+          "admitted": true,
+          "end_evidence": "OBSERVED_PROVIDER_LAPS",
+          "margin_minutes": 107.8,
+          "n_laps": 393,
+          "n_timed_laps": 360,
+          "observed_end_utc": "2026-07-25T11:42:10.867000Z",
+          "required": true,
+          "scheduled_end_utc": "2026-07-25T11:30:00Z",
+          "scheduled_start_utc": "2026-07-25T10:30:00Z",
+          "session_key": 11337,
+          "session_name": "Practice 3"
+        }
+      ],
+      "sprint_weekend": false,
+      "status": "LOCKED_RECONSTRUCTED",
+      "timestamps": {
+        "computation_utc": null,
+        "deadline_driver": "qualifying-type start",
+        "fantasy_deadline_candidates": [
+          {
+            "basis": "start of Qualifying (rule applied)",
+            "status": "UNCONFIRMED per race (rule-derived)",
+            "utc": "2026-07-25T14:00:00Z"
+          }
+        ],
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_cutoff_utc": "2026-07-25T13:30:00Z",
+        "input_freeze_utc": "2026-07-25T13:30:00Z",
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+        "publish_deadline_utc": "2026-07-25T13:30:00Z",
+        "publish_utc": null,
+        "quali_type_session": "Qualifying",
+        "quali_type_start_utc": "2026-07-25T14:00:00Z",
+        "schedule_identity_source": "https://www.formula1.com/en/racing/2026/hungary"
+      }
+    },
+    {
+      "event": "Netherlands",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1292,
+      "opportunity_id": "2026-R12-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 12,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": true,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Italy",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1293,
+      "opportunity_id": "2026-R13-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 13,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Spain (Madrid)",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1294,
+      "opportunity_id": "2026-R14-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 14,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Azerbaijan",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1295,
+      "opportunity_id": "2026-R15-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 15,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Bahrain GP in Malaysia",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1308,
+      "opportunity_id": "2026-R16-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 16,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Singapore",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1296,
+      "opportunity_id": "2026-R17-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 17,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": true,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "United States",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1297,
+      "opportunity_id": "2026-R18-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 18,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Mexico",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1298,
+      "opportunity_id": "2026-R19-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 19,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Brazil",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1299,
+      "opportunity_id": "2026-R20-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 20,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Las Vegas",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1300,
+      "opportunity_id": "2026-R21-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 21,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Qatar",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1301,
+      "opportunity_id": "2026-R22-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 22,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    },
+    {
+      "event": "Abu Dhabi",
+      "evidence_class": "RETROSPECTIVE_RECONSTRUCTION",
+      "flags": [],
+      "gate": "lock_d2",
+      "meeting_key": 1302,
+      "opportunity_id": "2026-R23-lock_d2",
+      "readiness_demonstrated": false,
+      "reasons": [
+        "2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"
+      ],
+      "round": 23,
+      "rule": "DR-2026-12-18-LOCK-D2/option1",
+      "schema": "replay2026_d2_lock_record_v1",
+      "season": 2026,
+      "sessions": [],
+      "sprint_weekend": false,
+      "status": "SEALED_NOT_RUN",
+      "timestamps": null
+    }
+  ],
+  "summary": {
+    "dev_locked": 11,
+    "dev_not_locked_in_denominator": 0,
+    "dev_opportunities": 11,
+    "dev_status_counts": {
+      "HOLD_IDENTITY_CONFLICT": 0,
+      "LOCKED_RECONSTRUCTED": 11,
+      "MISSED_DEADLINE": 0,
+      "SEALED_NOT_RUN": 0
+    },
+    "readiness_demonstrated": false,
+    "sealed_rounds_metadata_only": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  }
+}

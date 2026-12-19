@@ -1,0 +1,1610 @@
+[
+  {
+    "file": "scripts/model_2027/baseline_2027_grid_v1.py",
+    "kind": "io_call",
+    "line": 110,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/baseline_2027_grid_v1.py",
+    "kind": "io_call",
+    "line": 91,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 194,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 54,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 132,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 186,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 205,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 228,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 52,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 53,
+    "name": "read"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 102,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 223,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 59,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 60,
+    "name": "read"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 63,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 77,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 80,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 84,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 111,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 134,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 200,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 224,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 225,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 229,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 229,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 255,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 86,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 112,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 351,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "network_import",
+    "line": 15,
+    "name": "urllib.request"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 75,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 71,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 25,
+    "name": "urlopen"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 26,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/fetch_jolpica_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 41,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "network_import",
+    "line": 16,
+    "name": "urllib.request"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 63,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 67,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 40,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 54,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 60,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 29,
+    "name": "urlopen"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 30,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 50,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/fetch_openf1_practice_snapshot_v1.py",
+    "kind": "io_call",
+    "line": 50,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 109,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 134,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 135,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 136,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 178,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 186,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 214,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 133,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 160,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 169,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 170,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 181,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 182,
+    "name": "read"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 200,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 105,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 113,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 144,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 148,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 138,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 197,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 204,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 140,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 199,
+    "name": "load"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 204,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/model2027_data_v1.py",
+    "kind": "io_call",
+    "line": 205,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 220,
+    "name": "run"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 197,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 199,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 202,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 120,
+    "name": "check_output"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 171,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 175,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/replay_2027_v1.py",
+    "kind": "io_call",
+    "line": 203,
+    "name": "read"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 99,
+    "name": "run"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 82,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 84,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 87,
+    "name": "open"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 66,
+    "name": "get"
+  },
+  {
+    "file": "scripts/model_2027/select_challenger_2027_v1.py",
+    "kind": "io_call",
+    "line": 88,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 50,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 120,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 144,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 171,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 61,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 101,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 102,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 102,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 115,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 95,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 64,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 83,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 83,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 107,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 52,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 172,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 172,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/crosswalk_v1.py",
+    "kind": "io_call",
+    "line": 51,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 77,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 60,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 99,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 140,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 147,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 151,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 179,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 61,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 61,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 83,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 100,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 130,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 133,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 187,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 230,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 155,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 197,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 231,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 80,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 99,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 159,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 181,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 183,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 185,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 226,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 100,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 130,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 134,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 134,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 156,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 182,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 183,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 183,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 160,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/d2_gate_v1.py",
+    "kind": "io_call",
+    "line": 182,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "network_import",
+    "line": 20,
+    "name": "socket"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 198,
+    "name": "run"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 199,
+    "name": "run"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 216,
+    "name": "run"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 191,
+    "name": "run"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 243,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 245,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 96,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 98,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 132,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 149,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 150,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 162,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 96,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 203,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 203,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/fault_harness_v1.py",
+    "kind": "io_call",
+    "line": 149,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 89,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 49,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 71,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 79,
+    "name": "load"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 92,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 95,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 135,
+    "name": "load"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 156,
+    "name": "walk"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 187,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 214,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 82,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 109,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 119,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 120,
+    "name": "load"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 153,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 185,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 203,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 133,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 154,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/firewall_v1.py",
+    "kind": "io_call",
+    "line": 96,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 42,
+    "name": "check_output"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 53,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 54,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 93,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 98,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 107,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 108,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 213,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 116,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 116,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 117,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 117,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 234,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 145,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 155,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 128,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 138,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 138,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 146,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 146,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 185,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 91,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 179,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 181,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 190,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 190,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 191,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 180,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/provenance_manifest_v1.py",
+    "kind": "io_call",
+    "line": 129,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 106,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 48,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 83,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 90,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 104,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 105,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 108,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 50,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 109,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 117,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/replay_common_v1.py",
+    "kind": "io_call",
+    "line": 118,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 57,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 62,
+    "name": "load"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 262,
+    "name": "run"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 63,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 74,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 75,
+    "name": "load"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 81,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 110,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 111,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 114,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 128,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 211,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 45,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 46,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 51,
+    "name": "check_output"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 64,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 224,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 263,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 110,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 225,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 120,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 166,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/run_replay_2026_v1.py",
+    "kind": "io_call",
+    "line": 225,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 79,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 94,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 52,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 59,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 92,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 99,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 100,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 128,
+    "name": "listdir"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 53,
+    "name": "loads"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 71,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 72,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 100,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 124,
+    "name": "open"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 94,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scorecard_store_v1.py",
+    "kind": "io_call",
+    "line": 125,
+    "name": "read"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 46,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 112,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 112,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 114,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 114,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 146,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 110,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 110,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 150,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 160,
+    "name": "get"
+  },
+  {
+    "file": "scripts/replay_2026/scoring_contract_v1.py",
+    "kind": "io_call",
+    "line": 160,
+    "name": "get"
+  }
+]

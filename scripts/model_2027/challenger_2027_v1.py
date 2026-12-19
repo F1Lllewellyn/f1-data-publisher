@@ -152,7 +152,9 @@ def feat_team_pace(event, gate, all_events, practice):
         for c, v in _team_quali_deficit(e).items():
             roll.setdefault(c, []).append(v)
     comps["rolling_quali"] = {c: sum(v) / len(v) for c, v in roll.items()}
-    if gate in ("post_fp3", "post_qualifying") and practice is not None:
+    # lock_d2 (DR-2026-12-18-LOCK-D2, replay addendum 16mffBnyzX-FUvi2gNfAnPDU66sALdUNe) replaces post_fp3
+    # as the scored practice-data gate; existing gates behave exactly as before.
+    if gate in ("post_fp3", "lock_d2", "post_qualifying") and practice is not None:
         comps["weekend_longrun"] = practice.for_event(event, gt)
     if gate == "post_qualifying" and event.quali_available_at <= gt:
         comps["weekend_quali"] = _team_quali_deficit(event)

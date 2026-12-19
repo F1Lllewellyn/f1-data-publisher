@@ -77,6 +77,10 @@ an eligible entrant on the gate roster: its denominator counts every entrant,
 including cars that do not start (DR-2026-12-17-017, Codex C4-A), so it is not
 start-conditional reliability. The PU layer uses the same opportunities.
 
+## lock_d2 gate (2026-12-19)
+The challenger's practice pace component also applies at the `lock_d2` gate used by the offline
+2026 replay (`scripts/replay_2026/`, D2 decision 2026-12-18). Existing gates and the v1-v3 runs are unchanged.
+
 ## Run
 ```
 python scripts/model_2027/replay_2027_v1.py --snapshot data/model_2027/snapshots/jolpica_2026-12-17 --out /tmp/replay
