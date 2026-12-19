@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_openf1_normal_incremental_collection_budget_v1 import m, Router, FakeClock, session
+from test_openf1_normal_incremental_collection_budget_v1 import m, Router, FakeClock, session, with_paired_qualifying
 from test_f1_source_closure_publish_guard_v1 import guard, GitFixture, git
 
 
@@ -22,7 +22,7 @@ class EventPublicationTests(unittest.TestCase):
 
     def collect(self, name='candidate', now=None):
         root = self.git.clone(name)
-        clock = FakeClock(); router = Router([session()])
+        clock = FakeClock(); router = Router(with_paired_qualifying([session()]))  # race grid is read from its Qualifying
         argv = ['collector', '--output-root', str(root), '--meeting-key', '1297', '--expected-session-key', '11396',
                 '--github-repository', 'test/repo', '--github-sha', 'a' * 40, '--github-run-id', '123', '--github-run-attempt', '1']
         with patch.object(m.requests, 'get', side_effect=router), patch.object(m, 'utc_now', return_value=now or self.now), patch.object(m.time, 'monotonic', side_effect=clock.monotonic), patch.object(m.time, 'sleep', side_effect=clock.sleep), patch('sys.argv', argv), contextlib.redirect_stdout(io.StringIO()):

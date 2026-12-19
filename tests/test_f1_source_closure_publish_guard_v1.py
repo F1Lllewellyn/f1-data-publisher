@@ -40,6 +40,9 @@ APPROVED_COLLECTOR_BLOBS = (
     # Issue #367, commit58e205: separate event namespace and failure diagnostics.
     # Historical collector identities remain immutable; this is not a wildcard.
     "4859c27c9a32fe05d01117bfa6a9d9aef88986ea",
+    # Starting grid read from the paired Qualifying/Sprint Qualifying session
+    # (Matt decision 2026-12-18 23:54Z, Codex AGREE); exact reviewed descendant.
+    "0ecfcf79d060db1bb9b4342083951a0b7004f465",
 )
 OLD_DIAGNOSTIC_UPLOAD = '''      - name: Upload legacy source closure artifact
         if: ${{ success() && (github.event_name != 'workflow_dispatch' || github.event.inputs.provenance_shadow_session_key == '') }}
@@ -1267,7 +1270,7 @@ class StaticScopeTests(unittest.TestCase):
             blob_sha: immutable_git_blob(ROOT, blob_sha)
             for blob_sha in APPROVED_COLLECTOR_BLOBS
         }
-        self.assertEqual(len(set(APPROVED_COLLECTOR_BLOBS)), 9)
+        self.assertEqual(len(set(APPROVED_COLLECTOR_BLOBS)), 10)
         for index, left in enumerate(APPROVED_COLLECTOR_BLOBS):
             for right in APPROVED_COLLECTOR_BLOBS[index + 1:]:
                 self.assertNotEqual(

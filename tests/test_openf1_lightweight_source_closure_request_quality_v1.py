@@ -107,7 +107,36 @@ def endpoint_row(endpoint, params):
     }
     if endpoint in {"intervals", "position", "stints", "pit", "starting_grid", "drivers", "team_radio"}:
         row["driver_number"] = int(params.get("driver_number", 44))
+    if endpoint == "starting_grid":
+        row["position"] = 1
     return row
+
+
+def with_paired_qualifying(sessions):
+    """Add the weekend's Qualifying (Sprint Qualifying) before each Race (Sprint) lacking one.
+
+    OpenF1 files a race's starting grid under that session (GRID_PAIRING_RULE)."""
+    out = list(sessions)
+    for race in sessions:
+        name = race.get("session_name")
+        try:
+            int(race["session_key"])
+            m.dt.datetime.fromisoformat(race["date_start"].replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            continue          # malformed discovery fixtures stay exactly as written
+        wanted = {"Race": "Qualifying", "Sprint": "Sprint Qualifying"}.get(name)
+        if wanted is None or any(
+            s.get("meeting_key") == race["meeting_key"] and s.get("session_name") == wanted
+            for s in out
+        ):
+            continue
+        start = m.dt.datetime.fromisoformat(race["date_start"].replace("Z", "+00:00"))
+        quali = dict(race, session_key=int(race["session_key"]) + 500000,
+                     session_name=wanted, session_type="Qualifying",
+                     date_start=(start - m.dt.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     date_end=(start - m.dt.timedelta(days=1, hours=-1)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        out.insert(out.index(race), quali)
+    return out
 
 
 class Router:
@@ -145,7 +174,11 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
         now=FIXED_NOW,
         previous_season=None,
         previous_completed_only=None,
+        pair_qualifying=True,
+        inspect=None,
     ):
+        if pair_qualifying:
+            sessions = with_paired_qualifying(sessions)
         router = Router(sessions, handler)
         with tempfile.TemporaryDirectory() as td:
             output = Path(td)
@@ -180,6 +213,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
                     mock.patch.object(m, "utc_now", return_value=now), \
                     mock.patch.object(sys, "argv", argv):
                 rc = m.main()
+            inspected = inspect(latest) if inspect is not None else None
             history = (
                 output / "history/openf1_lightweight_source_closure"
                 / now.strftime("%Y%m%d_%H%M%S")
@@ -219,6 +253,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
                 "declared_digest": declared_digest,
                 "zip_members": zip_members,
                 "history_exists": history.is_dir(),
+                "inspected": inspected,
             }
 
     def lane_row(self, result, lane, session_key=11396):
@@ -369,7 +404,8 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
     def test_clean_complete_collection_is_publishable_and_integral(self):
         result = self.run_collection([session()])
         self.assertEqual(result["rc"], 0)
-        self.assertEqual(len(result["calls"]), 10)
+        # sessions + 8 Qualifying lanes (pit skipped) + 8 Race lanes (grid is paired, no request)
+        self.assertEqual(len(result["calls"]), 17)
         self.assertTrue(result["manifest"]["publication_eligible"])
         self.assertEqual(result["manifest"]["source_quality_status"], "complete")
         self.assertEqual(result["manifest"]["pass_count"], 9)
@@ -428,7 +464,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
         def handler(endpoint, _params):
             if endpoint == "weather":
                 return Response(data=[{
-                    "session_key": "11396",
+                    "session_key": str(_params["session_key"]),
                     "meeting_key": "1297",
                     "date": "2026-10-25T20:00:00Z",
                 }])
@@ -471,6 +507,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
             seed_previous=previous_2026,
             season=2026,
             previous_season=2026,
+            pair_qualifying=False,
         )
         self.assertEqual(same_season["rc"], 1)
         self.assertFalse(same_season["manifest"]["publication_eligible"])
@@ -529,7 +566,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
 
     def test_position_material_failure_can_be_provably_recovered(self):
         def handler(endpoint, params):
-            if endpoint == "position" and "session_key" in params:
+            if endpoint == "position" and int(params.get("session_key", 0)) == 11396:
                 return Response(429, text="rate limited")
             return None
 
@@ -540,7 +577,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
         self.assertEqual(row["reason"], "endpoint_fallback_recovered_complete")
         self.assertTrue(row["fallback_recovered"])
         self.assertEqual(row["request_statuses"], "http_429,pass")
-        self.assertEqual(len(result["calls"]), 11)
+        self.assertEqual(len(result["calls"]), 18)
 
     def test_position_fallback_wrong_session_or_exhausted_holds(self):
         for label, fallback in (
@@ -572,7 +609,7 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
         row = self.lane_row(result, "drivers")
         self.assertEqual(row["status"], "pass")
         self.assertTrue(row["fallback_recovered"])
-        self.assertEqual(len(result["calls"]), 11)
+        self.assertEqual(len(result["calls"]), 19)   # fallback on both Qualifying and Race
 
         def exhausted(endpoint, params):
             if endpoint == "drivers":
@@ -702,6 +739,209 @@ class SourceClosureRequestQualityTests(unittest.TestCase):
         )
         self.assertEqual(m.SHADOW_ENDPOINTS, ("weather", "drivers", "starting_grid"))
 
+
+
+def grid_session(key, name, *, meeting=1297, start="2026-10-25T19:00:00Z", hours=2, **extra):
+    stype = {"Race": "Race", "Sprint": "Race", "Qualifying": "Qualifying",
+             "Sprint Qualifying": "Qualifying"}.get(name, "Practice")
+    begin = m.dt.datetime.fromisoformat(start.replace("Z", "+00:00"))
+    row = dict(session(key, name=name, meeting_key=meeting), session_type=stype,
+               date_start=start,
+               date_end=(begin + m.dt.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    row.update(extra)
+    return pd.Series(row)
+
+
+def grid_frame(source_key, meeting=1297, rows=((1, 44), (2, 1), (3, 16))):
+    return pd.DataFrame([
+        {"position": pos, "driver_number": drv, "session_key": source_key,
+         "meeting_key": meeting, "lap_duration": 90.0}
+        for pos, drv in rows
+    ])
+
+
+def roster_frame(source_key, drivers, meeting=1297):
+    return pd.DataFrame([{"driver_number": d, "session_key": source_key, "meeting_key": meeting}
+                         for d in drivers])
+
+
+class StartingGridPairingTests(unittest.TestCase):
+    """Matt 2026-12-18 + Codex AGREE: Race grid <- Qualifying, Sprint grid <- Sprint Qualifying."""
+
+    run_collection = SourceClosureRequestQualityTests.run_collection
+    lane_row = SourceClosureRequestQualityTests.lane_row
+
+    RACE = grid_session(11412, "Race", start="2026-11-08T17:00:00Z")
+    QUALI = grid_session(11408, "Qualifying", start="2026-11-07T18:00:00Z", hours=1)
+    SPRINT = grid_session(11240, "Sprint", start="2026-11-07T03:00:00Z", hours=1)
+    SQ = grid_session(11236, "Sprint Qualifying", start="2026-11-06T07:30:00Z", hours=1)
+
+    def frame(self, *rows):
+        return pd.DataFrame([r.to_dict() for r in rows])
+
+    def verdict(self, target, sessions, grid=None, drivers="roster", reference="correct"):
+        source, reason = m.grid_pair_source(target, self.frame(*sessions))
+        key = None if source is None else int(source["session_key"])
+        grid = grid if grid is not None else grid_frame(key or 0)
+        if isinstance(drivers, str):     # default: the paired session's own roster = grid drivers
+            drivers = roster_frame(key or 0, sorted({int(d) for d in grid_frame(key or 0)["driver_number"]}))
+        if reference == "correct":
+            reference = m.paired_grid_request_entry(target, source, reason, len(grid))
+        return m.assess_paired_grid(target, source, reason, grid, drivers, reference=reference)
+
+    def test_race_pairs_with_qualifying_and_sprint_with_sprint_qualifying(self):
+        weekend = [self.SQ, self.SPRINT, self.QUALI, self.RACE]
+        src, why = m.grid_pair_source(self.RACE, self.frame(*weekend))
+        self.assertEqual((int(src["session_key"]), why), (11408, "grid_pair_resolved"))
+        src, why = m.grid_pair_source(self.SPRINT, self.frame(*weekend))
+        self.assertEqual((int(src["session_key"]), why), (11236, "grid_pair_resolved"))
+        self.assertEqual(self.verdict(self.RACE, weekend)[:2], ("pass", "paired_grid_provider_present"))
+        self.assertEqual(self.verdict(self.SPRINT, weekend)[:2], ("pass", "paired_grid_provider_present"))
+
+    def test_pairing_fails_closed(self):
+        other_meeting_q = grid_session(11300, "Qualifying", meeting=1290, start="2026-11-01T18:00:00Z")
+        cancelled_q = grid_session(11408, "Qualifying", start="2026-11-07T18:00:00Z", is_cancelled=True)
+        second_q = grid_session(11409, "Qualifying", start="2026-11-07T20:00:00Z", hours=1)
+        late_q = grid_session(11408, "Qualifying", start="2026-11-08T18:00:00Z")
+        cases = {
+            "prior event only (contamination)": ([other_meeting_q, self.RACE], "grid_pair_source_session_missing"),
+            "missing qualifying": ([self.RACE], "grid_pair_source_session_missing"),
+            "cancelled qualifying": ([cancelled_q, self.RACE], "grid_pair_source_session_missing"),
+            "duplicate qualifying": ([self.QUALI, second_q, self.RACE], "grid_pair_source_session_ambiguous"),
+            "qualifying after race": ([late_q, self.RACE], "grid_pair_source_not_before_target"),
+        }
+        for name, (sessions, reason) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, sessions), ("fail", reason, False), name)
+        # Race/Sprint reversal: a Sprint never takes the Qualifying grid, a Race never the SQ grid.
+        self.assertEqual(self.verdict(self.SPRINT, [self.QUALI, self.SPRINT])[1],
+                         "grid_pair_source_session_missing")
+        self.assertEqual(self.verdict(self.RACE, [self.SQ, self.RACE])[1],
+                         "grid_pair_source_session_missing")
+
+    def test_grid_rows_fail_closed(self):
+        weekend = [self.QUALI, self.RACE]
+        cases = {
+            "missing rows": (pd.DataFrame(), "grid_pair_source_rows_missing"),
+            "rows of another session": (grid_frame(11412), "grid_pair_source_identity_unproven"),
+            "rows of another meeting": (grid_frame(11408, meeting=1290), "grid_pair_source_identity_unproven"),
+            "duplicate driver": (grid_frame(11408, rows=((1, 44), (2, 44))), "grid_pair_driver_identity_invalid"),
+            "conflicting positions": (grid_frame(11408, rows=((1, 44), (1, 1))), "grid_pair_position_conflict"),
+            "position beyond grid": (grid_frame(11408, rows=((1, 44), (5, 1))), "grid_pair_position_gap"),
+            "non-integer position": (grid_frame(11408, rows=(("P1", 44),)), "grid_pair_position_invalid"),
+            "qualifying-result columns only": (
+                grid_frame(11408).drop(columns=["position"]), "grid_pair_schema_invalid"),
+        }
+        for name, (grid, reason) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, weekend, grid=grid), ("fail", reason, False), name)
+        self.assertEqual(self.verdict(self.RACE, weekend, drivers=roster_frame(11408, [44, 1]))[1],
+                         "grid_pair_driver_not_in_session_roster")
+
+    def test_codex_p414_r1_reference_must_name_exactly_this_pair(self):
+        """Codex 2026-12-18 22:20 ET: only params_json changed to another event/rule -> still passed."""
+        weekend = [self.QUALI, self.RACE]
+        source, reason = m.grid_pair_source(self.RACE, self.frame(*weekend))
+        good = m.paired_grid_request_entry(self.RACE, source, reason, 3)
+        self.assertEqual(self.verdict(self.RACE, weekend, reference=good)[:2],
+                         ("pass", "paired_grid_provider_present"))
+        stale = dict(good, params_json=json.dumps({
+            "target_session_key": 999, "target_session_name": "Sprint", "source_session_key": 777,
+            "source_session_name": "Sprint Qualifying", "meeting_key": 999, "pairing_rule": "unreviewed-rule"}))
+        one_field = lambda **kw: dict(good, params_json=json.dumps(dict(json.loads(good["params_json"]), **kw)))
+        cases = {
+            "codex stale params": (stale, "grid_pair_reference_mismatch"),
+            "other source key": (one_field(source_session_key="11407"), "grid_pair_reference_mismatch"),
+            "other rule": (one_field(pairing_rule="v0"), "grid_pair_reference_mismatch"),
+            "extra field": (one_field(note="x"), "grid_pair_reference_mismatch"),
+            "malformed json": (dict(good, params_json="{"), "grid_pair_reference_invalid"),
+            "status pass": (dict(good, status="pass"), "grid_pair_reference_invalid"),
+            "other endpoint": (dict(good, endpoint="drivers"), "grid_pair_reference_invalid"),
+            "other strategy": (dict(good, strategy="starting_grid_by_session_key"), "grid_pair_reference_invalid"),
+            "network time": (dict(good, elapsed_seconds=1.2), "grid_pair_reference_invalid"),
+            "row count": (dict(good, rows=22), "grid_pair_reference_row_count_mismatch"),
+            "missing": (None, "grid_pair_reference_missing"),
+        }
+        for name, (ref, why) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, weekend, reference=ref), ("fail", why, False), name)
+        # The lane-level entry point applies the same check to the logged entry.
+        ctx = m.paired_grid_context(self.RACE, self.frame(*weekend), {
+            ("11408", "starting_grid"): grid_frame(11408),
+            ("11408", "drivers"): roster_frame(11408, [1, 16, 44])})
+        self.assertEqual(m.assess_session_lane("starting_grid", self.RACE, pd.DataFrame(), [stale], True,
+                                               grid_pair=ctx)[1], "grid_pair_reference_mismatch")
+
+    def test_codex_p414_r2_roster_and_coverage(self):
+        weekend = [self.QUALI, self.RACE]
+        full = [(i, d) for i, d in enumerate(range(1, 23), start=1)]
+        roster22 = roster_frame(11408, list(range(1, 23)))
+        cases = {
+            "absent roster": (grid_frame(11408, rows=full), None, "grid_pair_roster_missing"),
+            "empty roster": (grid_frame(11408, rows=full), pd.DataFrame(), "grid_pair_roster_missing"),
+            "roster of another session": (grid_frame(11408, rows=full), roster_frame(999, list(range(1, 23))),
+                                          "grid_pair_roster_identity_unproven"),
+            "duplicate roster driver": (grid_frame(11408, rows=full), roster_frame(11408, list(range(1, 23)) + [5]),
+                                        "grid_pair_roster_invalid"),
+            "one of 22": (grid_frame(11408, rows=((1, 1),)), roster22, "grid_pair_roster_coverage_incomplete"),
+            "unexplained missing starter (withdrawal/DNS)": (
+                grid_frame(11408, rows=full[:21]), roster22, "grid_pair_roster_coverage_incomplete"),
+            "position gap": (grid_frame(11408, rows=full[:10] + [(23, 11)] + full[11:]), roster22,
+                             "grid_pair_position_gap"),
+            "missing positions": (grid_frame(11408, rows=[("", d) for _, d in full]), roster22,
+                                  "grid_pair_position_conflict"),
+        }
+        for name, (grid, roster, why) in cases.items():
+            self.assertEqual(self.verdict(self.RACE, weekend, grid=grid, drivers=roster), ("fail", why, False), name)
+        self.assertEqual(self.verdict(self.RACE, weekend, grid=grid_frame(11408, rows=full), drivers=roster22)[:2],
+                         ("pass", "paired_grid_provider_present"))
+        # Pit-lane starter: complete roster coverage, numbered 1..21, one blank -> warning, no invented number.
+        pit = full[:21] + [("", 22)]
+        self.assertEqual(self.verdict(self.RACE, weekend, grid=grid_frame(11408, rows=pit), drivers=roster22)[:2],
+                         ("pass_with_warnings", "paired_grid_has_unnumbered_starters"))
+
+    def test_pit_lane_starter_is_kept_unnumbered_with_a_warning(self):
+        grid = grid_frame(11408, rows=((1, 44), (2, 1), ("", 16)))
+        self.assertEqual(self.verdict(self.RACE, [self.QUALI, self.RACE], grid=grid),
+                         ("pass_with_warnings", "paired_grid_has_unnumbered_starters", False))
+
+    def test_end_to_end_race_grid_uses_paired_rows_without_a_race_key_request(self):
+        result = self.run_collection([session()])
+        self.assertEqual(result["rc"], 0)
+        row = self.lane_row(result, "starting_grid")
+        self.assertEqual((row["status"], row["reason"]), ("pass", "paired_grid_provider_present"))
+        self.assertFalse(any(
+            endpoint == "starting_grid" and int(params.get("session_key", 0)) == 11396
+            for endpoint, params, _t in result["calls"]))
+        entry = result["request_log"][int(row["request_start_index"])]
+        self.assertEqual(entry["strategy"], m.GRID_PAIRED_STRATEGY)
+        params = json.loads(entry["params_json"])
+        self.assertEqual((params["target_session_key"], params["source_session_key"],
+                          params["pairing_rule"]), ("11396", "511396", m.GRID_PAIRING_RULE))
+        quali = self.lane_row(result, "starting_grid", 511396)
+        self.assertEqual(quali["status"], "pass")
+
+    def test_hardened_cache_replays_the_paired_grid_verdict(self):
+        def load(latest):
+            with mock.patch.object(m, "utc_now", return_value=FIXED_NOW):
+                return m._load_hardened_cache(latest, season=2026, completed_only=True)
+        result = self.run_collection([session()], inspect=load)
+        self.assertEqual(result["rc"], 0)
+        cache, evidence = result["inspected"]
+        self.assertIsNone(evidence["reason"])
+        self.assertEqual(evidence["verified_sessions"], 2)
+        lane = cache["11396"]["lanes"]["starting_grid"]
+        self.assertEqual((lane["status"], lane["reason"]), ("pass", "paired_grid_provider_present"))
+
+    def test_end_to_end_qualifying_404_holds_the_race_grid(self):
+        result = self.run_collection([session()], lambda endpoint, params: (
+            Response(404, text="missing") if endpoint == "starting_grid" else None))
+        self.assertEqual(result["rc"], 1)
+        self.assertEqual(self.lane_row(result, "starting_grid")["reason"],
+                         "grid_pair_source_rows_missing")
+
+    def test_end_to_end_race_without_its_qualifying_holds(self):
+        result = self.run_collection([session()], pair_qualifying=False)
+        self.assertEqual(result["rc"], 1)
+        self.assertEqual(self.lane_row(result, "starting_grid")["reason"],
+                         "grid_pair_source_session_missing")
 
 if __name__ == "__main__":
     unittest.main()

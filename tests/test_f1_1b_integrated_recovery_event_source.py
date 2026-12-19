@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_openf1_normal_incremental_collection_budget_v1 import m, Router, FakeClock, Response, session
+from test_openf1_normal_incremental_collection_budget_v1 import m, Router, FakeClock, Response, session, with_paired_qualifying
 
 
 class EventSourceRecoveryTests(unittest.TestCase):
@@ -17,7 +17,8 @@ class EventSourceRecoveryTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.now = dt.datetime(2026, 10, 26, 12, tzinfo=dt.UTC)
-        self.rows = [session(11395, meeting_key=1296), session(11396)]
+        # The race grid is read from the weekend's Qualifying (GRID_PAIRING_RULE).
+        self.rows = [session(11395, meeting_key=1296)] + with_paired_qualifying([session(11396)])
 
     def collect(self, *, meeting='1297', expected='11396', now=None, handler=None):
         router = Router(self.rows, handler)
@@ -33,16 +34,17 @@ class EventSourceRecoveryTests(unittest.TestCase):
         rc, manifest, router, root = self.collect()
         self.assertEqual(rc, 0)
         self.assertTrue(manifest['publication_eligible'])
-        self.assertEqual(manifest['target_session_count'], 1)
+        self.assertEqual(manifest['target_session_count'], 2)   # race + its Qualifying
         self.assertFalse(manifest['historical_archive_complete'])
         self.assertFalse(manifest['normal_collection']['prospective_forecast_eligibility_established'])
         self.assertFalse((self.root / 'latest/openf1_lightweight_source_closure').exists())
-        self.assertTrue(all(str(p.get('session_key')) == '11396' for ep, p, _ in router.calls if ep != 'sessions'))
+        self.assertTrue(all(str(p.get('session_key')) in {'11396', '511396'} for ep, p, _ in router.calls if ep != 'sessions'))
+        self.assertFalse(any(str(p.get('session_key')) == '11395' for ep, p, _ in router.calls))
         self.assertTrue(manifest['scientific_readiness'].startswith('HOLD_'))
         rc, second, router, _ = self.collect(now=self.now + dt.timedelta(hours=1))
         self.assertEqual(rc, 0)
         self.assertEqual([ep for ep, _, _ in router.calls], ['sessions'])
-        self.assertEqual(second['normal_collection']['reused_session_count'], 1)
+        self.assertEqual(second['normal_collection']['reused_session_count'], 2)
 
     def test_no_session_or_wrong_expected_session_never_becomes_complete(self):
         for meeting, expected in [('9999', '11396'), ('1297', '99999')]:
@@ -55,7 +57,8 @@ class EventSourceRecoveryTests(unittest.TestCase):
         rc, manifest, router, _ = self.collect(now=dt.datetime(2026, 10, 25, 21, 15, tzinfo=dt.UTC))
         self.assertEqual(rc, 1)
         self.assertIn('event_session_historical_window_pending:11396', manifest['source_quality_reasons'])
-        self.assertEqual([ep for ep, _, _ in router.calls], ['sessions'])
+        # Nothing is requested for the pending expected session (its Qualifying may be).
+        self.assertFalse(any(str(p.get('session_key')) == '11396' for ep, p, _ in router.calls))
 
     def test_unknown_driver_and_future_row_are_rejected(self):
         for corruption in ('driver', 'clock'):
@@ -75,7 +78,7 @@ class EventSourceRecoveryTests(unittest.TestCase):
                 rc, manifest, router, _ = self.collect(now=self.now + dt.timedelta(hours=i), handler=lambda ep, p: Response(status_code=code, text='provider failure') if ep == 'weather' else None)
                 self.assertEqual(rc, 1)
                 self.assertFalse(manifest['publication_eligible'])
-                self.assertLessEqual(len(router.calls), 10)
+                self.assertLessEqual(len(router.calls), 17)   # two sessions, no retry storm
 
     def test_duplicate_timestamp_cannot_overwrite_historical_capture(self):
         self.collect()
