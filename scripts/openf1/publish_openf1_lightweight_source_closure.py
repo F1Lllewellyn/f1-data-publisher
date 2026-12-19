@@ -2058,7 +2058,9 @@ def paired_grid_request_entry(
             "pairing_rule": GRID_PAIRING_RULE,
         }, sort_keys=True),
         "rows": int(rows),
-        "status": "pass" if source is not None else "hold_grid_pairing",
+        # Not "pass": no provider response exists for this entry (publication guards
+        # require original bytes for every "pass" request).
+        "status": "paired_source_reference" if source is not None else "hold_grid_pairing",
         "error": "" if source is not None else reason,
         "elapsed_seconds": 0,
     }

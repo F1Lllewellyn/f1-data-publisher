@@ -40,6 +40,9 @@ APPROVED_COLLECTOR_BLOBS = (
     # Issue #367, commit58e205: separate event namespace and failure diagnostics.
     # Historical collector identities remain immutable; this is not a wildcard.
     "4859c27c9a32fe05d01117bfa6a9d9aef88986ea",
+    # Starting grid read from the paired Qualifying/Sprint Qualifying session
+    # (Matt decision 2026-12-18 23:54Z, Codex AGREE); exact reviewed descendant.
+    "24975063200c3bfdca570c32cf9cd069710098ee",
 )
 OLD_DIAGNOSTIC_UPLOAD = '''      - name: Upload legacy source closure artifact
         if: ${{ success() && (github.event_name != 'workflow_dispatch' || github.event.inputs.provenance_shadow_session_key == '') }}
