@@ -14,7 +14,7 @@ P3  Team performance vs air density versus layout: team pace residual (vs its se
     explained by density deviation x team or by layout x team; leave-one-event-out R^2.
 All effects reported with cluster-robust (by event) 95% confidence intervals.
 """
-import sys, json
+import sys, json, os
 import numpy as np, pandas as pd
 import statsmodels.formula.api as smf
 
@@ -72,6 +72,20 @@ if len(ev) > 10:
     m = smf.ols("lnv ~ lns + C(year)", ev[ev.split == "fit"]).fit()
     p1["across_circuits_confounded"] = dict(elasticity=coef(m, "lns"), n_events=int(m.nobs),
                                             note="NOT causal: wing level and straight length differ by circuit")
+# within-circuit across years (circuit FE + year FE): weather moves density between years
+evf = ev[ev.split == "fit"]
+if evf.circuit.duplicated().sum() > 10:
+    m = smf.ols("lnv ~ lns + C(year) + C(circuit)", evf).fit()
+    p1["within_circuit_across_years"] = dict(elasticity=coef(m, "lns"), n_events=int(m.nobs),
+        within_circuit_sigma_sd=round(float(evf.groupby("circuit").lns.transform(lambda x: x - x.mean()).std()), 4))
+tp_path0 = f"{OUT}/track_profile_by_year.csv"
+if os.path.exists(tp_path0):
+    tp0 = pd.read_csv(tp_path0)[["year", "held_round", "longest_straight_m", "full_throttle_share", "median_apex_kph"]]
+    e2 = evf.merge(tp0, on=["year", "held_round"], how="inner").dropna(subset=["longest_straight_m", "full_throttle_share"])
+    if len(e2) > 20:
+        m = smf.ols("lnv ~ lns + np.log(longest_straight_m) + full_throttle_share + median_apex_kph + C(year)", e2).fit()
+        p1["across_circuits_layout_controlled"] = dict(elasticity=coef(m, "lns"), n_events=int(m.nobs), r2=round(m.rsquared, 3),
+            note="layout-controlled; wing level still unobserved (teams add wing at low density, biasing toward 0)")
 res["P1_top_speed_vs_density"] = p1
 
 # ---------------- P2 tyre degradation
@@ -113,6 +127,8 @@ for split in ("fit", "check"):
     m, u = fit("deg ~ track_temp + air_temp + lap_start + tyre_age_start + C(compound) + C(circuit)", t)
     out["both_circuit_FE"] = dict(track_temp=coef(m, "track_temp"), air_temp=coef(m, "air_temp"), r2=round(m.rsquared, 3), n=int(m.nobs))
     m, u = fit("deg ~ track_temp + lap_start + tyre_age_start + C(compound) + C(circuit)", t); out["track_only_circuit_FE"] = dict(track_temp=coef(m, "track_temp"), r2=round(m.rsquared, 3))
+    m, u = fit("deg ~ track_temp + I(track_temp**2) + lap_start + tyre_age_start + C(compound) + C(circuit)", t)
+    out["quadratic_track_temp"] = dict(lin=coef(m, "track_temp"), quad=coef(m, "I(track_temp ** 2)"))
     m0, _ = fit("deg ~ C(compound)", t); m1, _ = fit("deg ~ C(compound) + C(circuit)", t)
     out["variance_explained"] = dict(compound=round(m0.rsquared, 3), compound_plus_circuit=round(m1.rsquared, 3))
     p2["race_" + split] = out
@@ -155,7 +171,8 @@ if os.path.exists(tp_path) and "q_best_pct" in de:
             "layout_plus_density_x_team": loeo("resid ~ 0 + C(ty):z_full_throttle_share + C(ty):z_median_apex_kph + C(ty):z_sigma_median", t),
         }
         m = smf.ols("resid ~ 0 + C(ty):z_sigma_median", t).fit()
-        p3["team_density_slopes_pct_per_sd"] = {k.split("[")[1].split("]")[0][2:]: dict(est=round(v, 3), p=round(m.pvalues[k], 3)) for k, v in m.params.items()}
+        p3["team_density_slopes_pct_per_sd"] = {k.split("[")[1].split("]")[0]: dict(est=round(v, 3), p=round(m.pvalues[k], 3)) for k, v in m.params.items()}
+        p3["n_team_year_slopes"] = len(m.params); p3["n_slopes_p_lt_0_05"] = int((m.pvalues < 0.05).sum())
         p3["sd_sigma_across_events"] = round(float(t.drop_duplicates("event").sigma_median.std()), 4)
     res["P3_team_pace_density_vs_layout"] = p3
 else:

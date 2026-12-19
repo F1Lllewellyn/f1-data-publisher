@@ -18,7 +18,7 @@ def _t(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 
 
-def geometry(car, loc):
+def geometry(car, loc, lap_duration=None):
     car = sorted(car, key=lambda r: r["date"])
     loc = sorted(loc, key=lambda r: r["date"])
     if len(car) < 100 or len(loc) < 100:
@@ -30,6 +30,9 @@ def geometry(car, loc):
     drs = np.array([1.0 if (r.get("drs") or 0) >= 10 else 0.0 for r in car])
     t0 = tc[0]
     s_car = np.concatenate([[0], np.cumsum(0.5 * (v[1:] + v[:-1]) * np.diff(tc))])
+    if lap_duration:
+        # samples cover slightly less than the lap; rescale distance to mean speed x full lap time
+        s_car = s_car * (lap_duration / (tc[-1] - tc[0]))
     L = s_car[-1]
     tl = np.array([_t(r["date"]) for r in loc])
     xyz = np.array([[r["x"], r["y"], r["z"]] for r in loc], float)
@@ -107,7 +110,7 @@ def geometry(car, loc):
         full_throttle_share=round(float(np.mean(T >= 98)), 3), braking_share=round(float(np.mean(B > 0.5)), 3),
         drs_share=round(float(np.mean(D > 0.5)), 3),
         heavy_brake_zones=int(np.sum((B[1:] > 0.5) & (B[:-1] <= 0.5))),
-        top_speed_kph=round(float(V.max()), 1), avg_speed_kph=round(float(L / (tc[-1] - tc[0]) * 3.6), 1),
+        top_speed_kph=round(float(V.max()), 1), avg_speed_kph=round(float(L / (lap_duration or (tc[-1] - tc[0])) * 3.6), 1),
         elevation_range_m=round(float(Z.max() - Z.min()), 1),
         max_grade_pct=round(float(np.nanmax(np.abs(np.gradient(np.convolve(Z, np.ones(9) / 9, "same"), GRID_M)[10:-10])) * 100), 1),
     ), corners

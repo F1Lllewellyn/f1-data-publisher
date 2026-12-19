@@ -2,7 +2,7 @@
 """Capture OpenF1 high-rate data needed for the track profile index.
 Per race weekend (same scope as capture_openf1_jolpica.py, 2026 R12-23 never fetched):
   qualifying: car_data + location for the 3 fastest laps (distinct drivers)
-  race: location for 3 drivers (finishers, spread through the field), race_control, position
+  race: race_control, position
 Reuses the raw store, manifest and rate limiting of capture_openf1_jolpica.
 """
 import gzip, json, os, sys
@@ -63,9 +63,8 @@ for y in (2023, 2024, 2025, 2026):
                 nl[l["driver_number"]] = max(nl.get(l["driver_number"], 0), l["lap_number"])
             full = sorted([d for d, n in nl.items() if n >= max(nl.values()) - 1])
             pick = [full[i] for i in sorted({0, len(full) // 2, len(full) - 1})] if full else []
-            for d in pick:
-                c.get("openf1", f"{OF}/location?session_key={r['session_key']}&driver_number={d}",
-                      f"{mdir}/trk_race_loc_d{d}.json.gz")
+            # race location traces dropped 2026-12-19: OpenF1 positions are map-matched (lateral
+            # spread ~0.2 m), so they cannot measure track width. 2023-2024 R1-6 copies kept as evidence.
             c.get("openf1", f"{OF}/race_control?session_key={r['session_key']}", f"{mdir}/s{r['session_key']}_race_control.json.gz")
             c.get("openf1", f"{OF}/position?session_key={r['session_key']}", f"{mdir}/s{r['session_key']}_position.json.gz")
         print(c.now(), y, rnd, "track capture done", flush=True)

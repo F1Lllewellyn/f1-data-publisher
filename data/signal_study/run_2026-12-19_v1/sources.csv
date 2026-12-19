@@ -1,0 +1,23 @@
+source_id,title,url,how_used
+S01,F1.com Tech Tuesday: why it's the air that poses the biggest challenge in Mexico,https://www.formula1.com/en/latest/article/tech-tuesday-why-its-the-air-that-poses-the-biggest-challenge-in-mexico.6qKZ7LcCKBT7xPTihVjIoq,read
+S02,Mercedes-AMG F1: what impact does high altitude have on an F1 car,https://www.mercedesamgf1.com/news/what-impact-does-high-altitude-have-on-an-f1-car,read
+S03,"Motorsport.com/Autosport: FIA Grade 1 circuit requirements (width >= 12 m, length 3.5-7 km)",https://www.autosport.com/f1/news/requirements-to-host-f1-race/10773569/,read
+S04,"F1.com: 2026 regulations explained - power units (350 kW MGU-K, harvesting, overtake mode)",https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-need-to-know-about-f1s-new-power-units.14jfv7a36905uDJDdNyfQd,read
+S05,"van Kesteren & Bergkamp (2023) Bayesian analysis of F1 race results: driver vs constructor, J. Quant. Anal. Sports",https://pmc.ncbi.nlm.nih.gov/articles/PMC10660124/,read
+S06,Evaluating the predictive power of qualifying performance in F1 (arXiv 2507.10966),https://arxiv.org/html/2507.10966v1,read
+S07,A state-space approach to modelling tyre degradation in F1 (arXiv 2512.00640),https://arxiv.org/html/2512.00640v1,read
+S08,"Heilmeier et al., TUM: race simulation for F1 (tyre degradation, fuel mass, pit loss, overtaking)",https://mediatum.ub.tum.de/node?id=1462798,search_only
+S09,Pirelli: F1 for dummies - how tyres are chosen (track severity factors),https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/formula-1-for-dummies-the-choice-of-tyres-in-formula-1-53864/,search_only
+S10,"Brembo circuit brake facts (braking difficulty, energy per lap), e.g. Dutch GP",https://www.conceptcarz.com/a51358/brembo-formula-1-dutch-grand-prix.aspx,search_only
+S11,Red Bull: F1 technique - wind and car aerodynamics,https://www.redbull.com/au-en/f1-technique-wind-on-car-aerodynamics,search_only
+S12,F1technical: track surfaces and grip in F1,https://www.f1technical.net/features/9625,search_only
+S13,Autosport: Silverstone one second faster with new surface,https://www.autosport.com/f1/news/135113/silverstone-one-second-faster-with-new-surface,search_only
+S14,GPblog: Canada safety car history (39 deployments),https://www.gpblog.com/en/news/why-canada-is-the-most-unpredictable-circuit-in-f1-the-safety-car-was-needed-39-times,search_only
+S15,Loughborough: thermo-frictional tyre model incl. flash temperature,https://repository.lboro.ac.uk/articles/A_thermo-frictional_tyre_model_including_the_effect_of_flash_temperature/9224234/files/16803722.pdf,search_only
+S16,"Tremlett & Limebeer (2016) Optimal tyre usage for a Formula One car, Vehicle System Dynamics",https://ui.adsabs.harvard.edu/abs/2016VSD....54.1448T,search_only
+S17,SAE 2026-01-0268 Predicting the impact of FIA 2026 PU regulations on F1 car performance,https://saemobilus.sae.org/papers/predicting-impact-fia-2026-power-unit-regulations-performance-formula-1-car-2026-01-0268,search_only
+S18,Williams F1: how altitude affects a Formula 1 car,https://williamsf1.com/posts/ffcf0d74-0d2c-4b62-9dde-1c7a0e291a91/how-altitude-affects-an-f1-car,search_only
+S19,Autosport: high-downforce track vs power track,https://www.autosport.com/f1/news/high-downforce-track-vs-power-track-f1/6130208/,search_only
+S20,Physics: ISA standard atmosphere rho0 = 1.225 kg/m3; drag/downforce = 1/2 rho v^2 C A; humid-air density (Magnus),https://en.wikipedia.org/wiki/International_Standard_Atmosphere,textbook
+S21,Autosport: why standing waves and tyre graining in Vegas (cold track),https://www.autosport.com/f1/news/why-standing-waves-and-tyre-graining-will-be-huge-challenges-in-vegas/10545955/,search_only
+S22,This repo: C01 factor catalogue (54 rev 4 factors),f1-checkpoints/2026-12-19_evolution_history/sprint_C01_C04/C01_factor_catalogue.csv,read

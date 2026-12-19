@@ -144,5 +144,17 @@ for y in (2023, 2024, 2025):
     loyo[y] = score(te, np.c_[np.ones(len(Xe)), Xe.values] @ b)
 model["leave_one_year_out_fit"] = loyo
 json.dump(model, open(f"{OUT}/blend_model.json", "w"), indent=1)
+# per-circuit table: per-event rho of the main signals (fit years and 2026 check shown separately)
+pc = []
+for ev, g in d.groupby("event"):
+    row = dict(event=ev, year=int(g.year.iloc[0]), circuit=g.circuit.iloc[0], split=g.split.iloc[0], sprint_weekend=int(g.sprint_weekend.iloc[0]))
+    for col in ("fp_best_short_pct", "fp_best_long_pct", "prior_q3"):
+        for tgt in TGT:
+            x = g[[col, tgt]].dropna()
+            row[f"{col}__{tgt}"] = round(spearmanr(x[col], x[tgt])[0], 3) if len(x) >= 8 else np.nan
+    x = g[["quali_pos", "finish_rank_cls"]].dropna()
+    row["quali_to_finish_rho"] = round(spearmanr(x.quali_pos, x.finish_rank_cls)[0], 3) if len(x) >= 8 else np.nan
+    pc.append(row)
+pd.DataFrame(pc).to_csv(f"{OUT}/per_event_signal_rho.csv", index=False)
 print(res[(res.strata == "all") & (res.target == "quali_pos")].sort_values(["split", "mean_rho"], ascending=[False, False]).to_string())
 print(json.dumps(model, indent=1))

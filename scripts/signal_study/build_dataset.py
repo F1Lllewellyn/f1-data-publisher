@@ -83,6 +83,35 @@ def stint_runs(laps, stints, min_clean):
         yield d, (s.get("compound") or "UNKNOWN").upper(), pts, s
 
 
+def load_solar(year, mk):
+    p = f"{RAW}/openmeteo/{year}/m{mk}_hourly.json.gz"
+    if not os.path.exists(p):
+        return None
+    h = jl(p).get("hourly") or {}
+    if "time" not in h:
+        return None
+    t = [ts(x + ":00+00:00") for x in h["time"]]
+    return t, h
+
+
+def solar_at(sol, t):
+    """linear interpolation of hourly reanalysis at time t (hourly values are means over the preceding hour)"""
+    if sol is None or t is None:
+        return {}
+    tt, h = sol
+    out = {}
+    for k, name in (("shortwave_radiation", "sw_rad"), ("direct_radiation", "dir_rad"), ("diffuse_radiation", "dif_rad"), ("cloud_cover", "cloud")):
+        v = h.get(k)
+        if not v:
+            continue
+        for i in range(len(tt) - 1):
+            if tt[i] <= t + 1800 <= tt[i + 1] and v[i] is not None and v[i + 1] is not None:
+                f = (t + 1800 - tt[i]) / (tt[i + 1] - tt[i])
+                out[name] = v[i] + f * (v[i + 1] - v[i])
+                break
+    return out
+
+
 def jolpica_races(year):
     out = {}
     for kind in ("results", "qualifying", "sprint"):
@@ -125,6 +154,7 @@ for year in (2023, 2024, 2025, 2026):
         sprint_wk = any(s["session_name"] in SQ for s in ms)
         quali_like = [ts(s["date_start"]) for s in ms if s["session_name"] == "Qualifying" or s["session_name"] in SQ]
         lock_t = min(quali_like)
+        sol = load_solar(year, mk)
         drv = jl(f"{mdir}/drivers.json.gz")
         team = {}
         for d in drv:
@@ -152,7 +182,8 @@ for year in (2023, 2024, 2025, 2026):
             rain = any((w.get("rainfall") or 0) > 0 for w in wx)
             wrow = dict(ev, session=tag, session_key=sk, air_temp=T, track_temp=TT, track_minus_air=(TT - T) if None not in (TT, T) else None,
                         humidity=H, pressure=P, wind=wm("wind_speed"), rain=int(rain), air_density=density(T, P, H),
-                        prelock=int(tag.startswith("fp") and ts(s["date_end"]) <= lock_t))
+                        prelock=int(tag.startswith("fp") and ts(s["date_end"]) <= lock_t),
+                        **solar_at(sol, (ts(s["date_start"]) + ts(s["date_end"])) / 2))
             valid = [l for l in laps if l.get("lap_duration") and not l.get("is_pit_out_lap")]
             sbest = min((l["lap_duration"] for l in valid), default=None)
             wrow["field_st_speed_med"] = med([max((l["st_speed"] or 0) for l in valid if l["driver_number"] == d) or None
@@ -175,7 +206,7 @@ for year in (2023, 2024, 2025, 2026):
                                                 deg_s_per_lap=slope([p[0] for p in pts], [p[1] for p in pts]),
                                                 pace_med=med([p[1] for p in pts]), track_temp=w.get("track_temperature"),
                                                 air_temp=w.get("air_temperature"), humidity=w.get("humidity"),
-                                                air_density=density(w.get("air_temperature"), w.get("pressure"), w.get("humidity")), rain=int(rain)))
+                                                air_density=density(w.get("air_temperature"), w.get("pressure"), w.get("humidity")), rain=int(rain), **solar_at(sol, mid)))
                 continue
             if not wrow["prelock"]:
                 continue
@@ -217,7 +248,7 @@ for year in (2023, 2024, 2025, 2026):
                                      pace_rel_compound_pct=rel, n_same_compound=len(comp_med[comp]),
                                      track_temp=w.get("track_temperature"), air_temp=w.get("air_temperature"),
                                      humidity=w.get("humidity"), air_density=density(w.get("air_temperature"), w.get("pressure"), w.get("humidity")),
-                                     rain=int(rain)))
+                                     rain=int(rain), **solar_at(sol, pts[len(pts) // 2][2])))
                 if len(comp_med[comp]) >= 4:
                     k = f"{tag}_long_pct"
                     sig[d][k] = min(sig[d].get(k, 99), rel)

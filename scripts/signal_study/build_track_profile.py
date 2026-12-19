@@ -2,10 +2,9 @@
 """Track profile index: one row per circuit layout version (circuit x year, merged into one
 version when the derived geometry matches the previous year within tolerance).
 
-Every field carries its provenance in track_profile_fields.csv. Geometry is DERIVED from the
-3 fastest qualifying laps (OpenF1 car_data ~3.7 Hz + location); values are medians over laps
-with the spread across laps as a precision check. Line spread (a lower bound on usable track
-width) comes from race location traces of 3 cars. Environment fields come from OpenF1 weather.
+Geometry is DERIVED from the 3 fastest qualifying laps (OpenF1 car_data ~3.7 Hz + location);
+values are medians over laps with the spread across laps as a precision check. Track width is
+not derivable (OpenF1 positions are map-matched). Environment fields come from OpenF1 weather.
 Pit-lane loss, safety-car/VSC/red-flag counts and on-track position changes come from the race.
 """
 import gzip, json, math, os, sys, glob
@@ -67,7 +66,7 @@ for y, ses in ses_all.items():
             t0, t1 = ts(lap["date_start"]), ts(lap["date_start"]) + lap["lap_duration"]
             car = [r for r in car if t0 <= ts(r["date"]) <= t1]
             loc = [r for r in loc if t0 <= ts(r["date"]) <= t1]
-            g = tg.geometry(car, loc)
+            g = tg.geometry(car, loc, lap["lap_duration"])
             if g is None:
                 continue
             geo.append(g[0]); cl.append(g[1])
@@ -85,25 +84,8 @@ for y, ses in ses_all.items():
         row["corners_n_spread"] = int(G.corners_n.max() - G.corners_n.min())
         for c in cl[0]:
             corners_out.append(dict(year=y, circuit=row["circuit"], **c))
-        # line spread (usable-width lower bound) from race traces
-        if ref is not None:
-            # densify reference to ~5 m
-            rxy, sc = ref
-            seg = np.linalg.norm(np.diff(rxy, axis=0), axis=1) * sc
-            s = np.r_[0, np.cumsum(seg)]
-            grid = np.arange(0, s[-1], 5.0)
-            R = np.c_[np.interp(grid, s, rxy[:, 0]), np.interp(grid, s, rxy[:, 1])] * sc
-            traces = []
-            for f in glob.glob(f"{mdir}/trk_race_loc_d*.json.gz"):
-                L = jl(f)
-                if L:
-                    traces.append(np.array([[r["x"], r["y"]] for r in L], float) * sc)
-            if traces:
-                sp = line_spread(R, traces)
-                if len(sp):
-                    row["line_spread_median_m"] = round(float(np.median(sp)), 1)
-                    row["line_spread_p10_m"] = round(float(np.percentile(sp, 10)), 1)
-                    row["line_spread_p90_m"] = round(float(np.percentile(sp, 90)), 1)
+        # NOTE: track width is NOT derived. OpenF1 location points from different cars and laps lie
+        # within ~0.2 m laterally of one line (map-matched positions), so line spread is not measurable.
         # race control: SC, VSC, red flags
         rc = glob.glob(f"{mdir}/s{race['session_key']}_race_control.json.gz")
         if rc:
@@ -173,12 +155,12 @@ for y, ses in ses_all.items():
         print("profile", y, rnd, row["circuit"], row.get("lap_length_m"), row.get("corners_n"), row.get("line_spread_median_m"), flush=True)
 
 P = pd.DataFrame(rows).sort_values(["circuit", "year"])
-# layout versions: new version when derived lap length moves > 1.0% or corner count by >= 2 vs previous year
+# layout versions: new version when derived lap length moves > 1.0% vs previous year (corner counts are too noisy at 3.7 Hz)
 ver, vid = [], {}
 for c, g in P.groupby("circuit"):
     prev, k = None, 0
     for i, r in g.iterrows():
-        if prev is None or abs(r.lap_length_m / prev.lap_length_m - 1) > 0.01 or abs(r.corners_n - prev.corners_n) >= 2:
+        if prev is None or abs(r.lap_length_m / prev.lap_length_m - 1) > 0.01:
             k += 1
         vid[i] = f"{c.replace(' ', '_')}_v{k}"
         prev = r
