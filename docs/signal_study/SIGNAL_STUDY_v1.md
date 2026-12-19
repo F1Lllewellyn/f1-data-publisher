@@ -83,7 +83,7 @@ Precision: the racing-line length runs 1-2% below the official centreline length
 All three are recorded as gaps in `variable_catalogue.csv`.
 
 ## 5. Variables and hypotheses
-- `variable_catalogue.csv`: 50 variables with mechanism, whether we can measure each, our field, source and C01 link. Each is tagged with its origin: MATT (11), COORD (suggested by the coordinator, 11) or RESEARCH (added from the literature, 28).
+- `variable_catalogue.csv`: 50 variables with mechanism, whether we can measure each, our field, source and C01 link. Each is tagged with its origin: MATT (13), COORD (suggested by the coordinator, 12) or RESEARCH (added from the literature, 25). 37 are derivable now, 10 partly, 2 not measurable, 1 is a fixed prior.
 - `sources.csv`: 22 sources, each marked "read" or "search_only".
 - `hypothesis_register.csv`: H01-H09.
 - `confound_crossref.csv`: 21 variable pairs marked as mediator, collinear, confounded across circuits, same construct and so on.
