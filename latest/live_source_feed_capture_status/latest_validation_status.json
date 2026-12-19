@@ -1,5 +1,5 @@
 {
-  "github_run_id": "50413851266",
+  "github_run_id": "50438901725",
   "github_run_attempt": "1",
   "verdict": "Pass with warnings",
   "reason": "no_active_capture_window",
@@ -7,8 +7,8 @@
   "raw_size_bytes": 0,
   "line_count": 0,
   "manual_validation_mode": "infrastructure_only",
-  "generated_utc": "2026-12-18T23:55:14.836898Z",
-  "history_output_dir": "history/live_source_feed_capture/20261218_235514_no_capture_run50413851266_attempt1",
+  "generated_utc": "2026-12-19T03:41:31.300615Z",
+  "history_output_dir": "history/live_source_feed_capture/20261219_034131_no_capture_run50438901725_attempt1",
   "latest_evidence_dir": "latest/live_source_feed_capture",
   "latest_evidence_preserved": true,
   "latest_update_skipped_reason": "non_evidence_bearing_validation_run"
