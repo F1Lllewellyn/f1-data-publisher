@@ -1,0 +1,217 @@
+"""B01: offline D2 forecast-lock gate contract for the 2026 replay.
+
+Rule (Matt, 2026-12-18 22:01Z, DR-2026-12-18-LOCK-D2 option 1; replay addendum
+16mffBnyzX-FUvi2gNfAnPDU66sALdUNe):
+  publish deadline = earliest(qualifying-type start, every fantasy-deadline
+                     candidate) - 30 min. The qualifying-type session is
+                     Qualifying, or Sprint Qualifying on sprint weekends.
+  inputs           = this weekend's practice sessions that ENDED BEFORE the
+                     deadline (normal weekend FP1-FP3, sprint weekend FP1 only),
+                     plus everything from earlier weekends. No qualifying,
+                     sprint or same-race outcome data of any kind.
+  not ready        = MISSED_DEADLINE, counted in the denominator, never late.
+
+What this module does NOT decide (each is a proposal for Matt, not used here):
+  * an input-freeze margin before the publish deadline (input cutoff here is
+    the publish deadline itself),
+  * admitting a practice session whose real end is unknown on its scheduled
+    end (here an unknown end means the session is not admitted -> MISSED),
+  * any other fallback, deadline authority or late-data policy.
+
+Separate timestamps are kept apart: schedule identity, input cutoff, input
+freeze, computation and publication. For the 2026 reconstruction there is no
+contemporaneous computation or publication, so those are recorded as null
+with publication_claim NONE_RECONSTRUCTION and readiness_demonstrated=false.
+Lock bytes contain no wall-clock time, so a re-run gives identical bytes.
+"""
+import datetime as dt
+
+from replay_common_v1 import EVIDENCE_CLASS, iso, is_sealed, parse_utc
+
+GATE_ID = "lock_d2"
+RULE_ID = "DR-2026-12-18-LOCK-D2/option1"
+SCHEMA = "replay2026_d2_lock_record_v1"
+PUBLISH_MARGIN = dt.timedelta(minutes=30)
+LOW_LAP_FLAG = 100  # data-quality flag only (e.g. Las Vegas FP1 had 20 laps); never changes admission
+
+ALLOWED_PRACTICE = {False: ("Practice 1", "Practice 2", "Practice 3"), True: ("Practice 1",)}
+
+LOCKED = "LOCKED_RECONSTRUCTED"
+MISSED = "MISSED_DEADLINE"
+HOLD_ID = "HOLD_IDENTITY_CONFLICT"
+SEALED = "SEALED_NOT_RUN"
+STATUSES = (LOCKED, MISSED, HOLD_ID, SEALED)
+
+
+def opportunity_id(season, rnd):
+    return f"{season}-R{rnd:02d}-{GATE_ID}"
+
+
+def observed_session_end(session):
+    """Latest lap completion seen in provider laps, or None if not observable.
+
+    Uses date_start + lap_duration of every timed lap (in-laps included, so it
+    can only over-estimate the end, which is the conservative direction).
+    """
+    best = None
+    for lap in session.get("laps") or []:
+        st, du = lap.get("date_start"), lap.get("lap_duration")
+        if not st or du is None:
+            continue
+        end = parse_utc(st) + dt.timedelta(seconds=float(du))
+        best = end if best is None or end > best else best
+    return best
+
+
+def fantasy_candidates(official):
+    """Every fantasy-deadline candidate on record (confirmed, rule-derived or conflicting).
+
+    The earliest candidate wins automatically (addendum: "if the real deadline
+    turns out earlier, the earlier time wins"). A conflicting source therefore
+    can only make the deadline earlier, never later.
+    """
+    out = []
+    if official.get("fantasy_lock_utc"):
+        out.append({"utc": official["fantasy_lock_utc"], "basis": official["fantasy_lock_basis"],
+                    "status": official["fantasy_lock_status"]})
+    if "CONFLICT" in (official.get("fantasy_lock_status") or "").upper():
+        # Both readings are kept: Sprint start (rule) and Qualifying start (article).
+        for k, basis in (("sprint_start_utc", "rule: start of Sprint"), ("gp_qualifying_start_utc", "article: start of Qualifying")):
+            if official.get(k):
+                out.append({"utc": official[k], "basis": basis, "status": "CONFLICT_CANDIDATE"})
+    return out
+
+
+def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha256=None):
+    """Return the deterministic lock record for one round.
+
+    cw                 crosswalk record (crosswalk_v1.build_crosswalk)
+    practice_sessions  frozen OpenF1 practice sessions of this meeting (None for sealed rounds)
+    roster_report      crosswalk_v1.reconcile_roster output (None for sealed rounds)
+    code_config_sha256 hash binding of the code/config used; None means not ready
+    """
+    season, rnd = cw["season"], cw["round"]
+    rec = {"schema": SCHEMA, "opportunity_id": opportunity_id(season, rnd), "season": season, "round": rnd,
+           "gate": GATE_ID, "rule": RULE_ID, "evidence_class": EVIDENCE_CLASS, "readiness_demonstrated": False,
+           "meeting_key": (cw.get("openf1") or {}).get("meeting_key"),
+           "event": (cw.get("official") or {}).get("event") or cw["jolpica"]["race_name"],
+           "sprint_weekend": cw["jolpica"]["sprint"], "reasons": [], "flags": [], "sessions": []}
+    if is_sealed(season, rnd):
+        rec.update(status=SEALED, reasons=["2026 R12-23 sealed (DR-2026-12-17-011): metadata only, no inputs read"],
+                   timestamps=None)
+        return rec
+    if cw["identity_status"] != "OK" or cw.get("official") is None:
+        rec.update(status=HOLD_ID, reasons=list(cw["blocking_conflicts"]) or ["no official timetable"], timestamps=None)
+        return rec
+    off = cw["official"]
+    q_start = parse_utc(off["quali_type_start_utc"])
+    fc = fantasy_candidates(off)
+    earliest = min([q_start] + [parse_utc(c["utc"]) for c in fc])
+    deadline = earliest - PUBLISH_MARGIN
+    rec["timestamps"] = {
+        "schedule_identity_source": off["source"],
+        "quali_type_session": off["quali_type_session"],
+        "quali_type_start_utc": iso(q_start),
+        "fantasy_deadline_candidates": fc,
+        "deadline_driver": "qualifying-type start" if earliest == q_start else "fantasy deadline",
+        "publish_deadline_utc": iso(deadline),
+        "input_cutoff_utc": iso(deadline),
+        "input_cutoff_rule": "input must END strictly before the publish deadline; no extra freeze margin (margin is a proposal)",
+        "input_freeze_utc": iso(deadline),
+        "computation_utc": None,
+        "publish_utc": None,
+        "publication_claim": "NONE_RECONSTRUCTION (no contemporaneous 2026 lock exists)",
+    }
+    allowed = ALLOWED_PRACTICE[bool(cw["jolpica"]["sprint"])]
+    sched = {x["session_name"]: x for x in (cw.get("openf1") or {}).get("sessions", [])}
+    snap = {}
+    for s in practice_sessions or []:
+        if s.get("meeting_key") != rec["meeting_key"]:
+            rec["reasons"].append(f"snapshot session {s.get('session_key')} has meeting {s.get('meeting_key')} != {rec['meeting_key']}")
+            continue
+        if s["session_name"] in snap:
+            rec["reasons"].append(f"duplicate snapshot session {s['session_name']}")
+        snap[s["session_name"]] = s
+    for name in allowed:
+        sc = sched.get(name)
+        row = {"session_name": name, "required": True, "admitted": False}
+        if sc is None:
+            rec["reasons"].append(f"{name}: not on the official/provider timetable")
+            rec["sessions"].append(row)
+            continue
+        row.update(session_key=sc["session_key"], scheduled_start_utc=sc["date_start"], scheduled_end_utc=sc["date_end"])
+        if sc.get("is_cancelled"):
+            row.update(required=False, reason="cancelled on timetable; not required")
+            rec["sessions"].append(row)
+            continue
+        s = snap.get(name)
+        if s is None:
+            row["reason"] = "absent from frozen practice snapshot"
+            rec["reasons"].append(f"{name}: required input missing")
+        elif s.get("session_key") != sc["session_key"]:
+            row["reason"] = f"snapshot session_key {s.get('session_key')} != timetable {sc['session_key']}"
+            rec["reasons"].append(f"{name}: session identity mismatch")
+        else:
+            laps = s.get("laps") or []
+            timed = [l for l in laps if l.get("lap_duration") is not None]
+            end = observed_session_end(s)
+            row.update(n_laps=len(laps), n_timed_laps=len(timed), observed_end_utc=iso(end),
+                       end_evidence="OBSERVED_PROVIDER_LAPS" if end else "UNKNOWN")
+            if not timed:
+                row["reason"] = "empty or untimed payload"
+                rec["reasons"].append(f"{name}: no timed laps")
+            elif end is None:
+                row["reason"] = "real session end unknown (scheduled end not used as proof)"
+                rec["reasons"].append(f"{name}: end time unknown")
+            elif end >= deadline:
+                row["reason"] = f"ended {iso(end)}, not before cutoff {iso(deadline)}"
+                rec["reasons"].append(f"{name}: ended at/after cutoff")
+            else:
+                row.update(admitted=True, margin_minutes=round((deadline - end).total_seconds() / 60, 1))
+                if len(timed) < LOW_LAP_FLAG:
+                    rec["flags"].append(f"{name}: low lap count {len(timed)} (data-quality flag only)")
+        rec["sessions"].append(row)
+    # Partial payload check (flag only): proxy entrants with no timed lap in any admitted session.
+    if roster_report and roster_report.get("proxy_entrants"):
+        nums = {int(x.split()[0].lstrip("#")) for x in roster_report["proxy_entrants"]}
+        ran = {int(l["driver_number"]) for s in snap.values() if s.get("session_key") in
+               {r.get("session_key") for r in rec["sessions"] if r.get("admitted")}
+               for l in (s.get("laps") or []) if l.get("lap_duration") is not None and l.get("driver_number") is not None}
+        no_laps = sorted(nums - ran)
+        if no_laps and any(r.get("admitted") for r in rec["sessions"]):
+            rec["flags"].append(f"partial payload: proxy entrants with no timed lap in admitted practice: {no_laps}")
+    if roster_report is None or roster_report.get("status") == "HOLD_ROSTER":
+        rec["reasons"].append("entry roster not ready" + (f": {roster_report['holds']}" if roster_report else ""))
+    else:
+        rec["roster_status"] = roster_report["status"]
+        rec["flags"] += [f"roster: {f}" for f in roster_report["flags"]]
+    if not code_config_sha256:
+        rec["reasons"].append("code/config binding missing")
+    else:
+        rec["code_config_sha256"] = code_config_sha256
+    rec["status"] = MISSED if rec["reasons"] else LOCKED
+    rec["admitted_session_keys"] = sorted(r["session_key"] for r in rec["sessions"] if r.get("admitted"))
+    return rec
+
+
+def admitted_sessions(record, practice_sessions):
+    keys = set(record.get("admitted_session_keys") or [])
+    return [s for s in practice_sessions or [] if s.get("session_key") in keys]
+
+
+def assert_inputs_before_cutoff(record, input_times):
+    """Fail if any input timestamp is at or after the cutoff (addendum test)."""
+    cut = parse_utc(record["timestamps"]["input_cutoff_utc"])
+    bad = [(k, iso(t)) for k, t in input_times if t is None or t >= cut]
+    if bad:
+        raise AssertionError(f"{record['opportunity_id']}: inputs at/after cutoff or untimed: {bad}")
+
+
+def ledger_summary(records, dev_rounds):
+    dev = [r for r in records if r["round"] in dev_rounds]
+    sealed = [r for r in records if r["status"] == SEALED]
+    count = {s: sum(r["status"] == s for r in dev) for s in STATUSES}
+    return {"dev_opportunities": len(dev), "dev_status_counts": count,
+            "dev_locked": count[LOCKED], "dev_not_locked_in_denominator": len(dev) - count[LOCKED],
+            "sealed_rounds_metadata_only": [r["round"] for r in sealed],
+            "readiness_demonstrated": False}
