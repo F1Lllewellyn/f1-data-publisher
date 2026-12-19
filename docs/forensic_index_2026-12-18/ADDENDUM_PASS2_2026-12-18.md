@@ -41,13 +41,14 @@ Detail tables in `docs/forensic_index_2026-12-18/pass2_2026-12-18/`:
 - **R2** ("Vegas/Qatar/Abu Dhabi telemetry not found"): wrong for the three races and Vegas FP1/FP2 (N1, N2). Still true for Vegas FP3/qualifying and Qatar/Abu Dhabi non-race sessions.
 - **§3 lookup, 2026 high-frequency telemetry**: add the Drive rescue folder (below) for 11327, 11379, 11413, 11414, 11420, 11428, 11436.
 - **R1** (storage quota): unchanged in size, but N5 shows the bulk is duplicate data, so cutting retention or stopping those loops loses nothing. Note: the repo being public keeps standard-runner minutes free (GitHub billing docs); docs do not state that artifact storage is free.
-- **R3** (run 24 sole copy in project files): unchanged; still not in Drive.
+- **R3** (run 24 sole copy in project files): resolved by Matt's own upload to Drive `02_run_artifacts` at 2026-12-18 23:15Z (manifest row RA-2026-12-18-TELEM-001-R1, byte size matched). TELEM-002 (run 19) is no longer needed: its sessions are run-24 sessions plus 11327/11379, now archived here (row TELEM-002-R1).
 - **Post-race reviews memory note**: the 11 `elite-weekend-engine-v2` artifacts are now readable. They hold `reliability_warning_board.csv` etc., but only engine status boards with an empty locked ledger, not race reviews.
 
 ## 3. Where the rescued copies are
 
 - Drive: `02_run_artifacts/2026-12-18_artifact_rescue_pass2` (folder `1iTAQQC76dQgnTNje4GenBlkGtvLpkf8W`). Main bundle `artifact_rescue_2026-12-18.tar` in 9 parts (tar sha256 `aeae682e52284017b78cab5e2f04236397b25a2d177fce88cb6343a67fcebc12`), plus `extract_14662276982_sessions_11413_11414.zip` in 2 parts (sha256 `401f5c6ef8f8dd17730bb5e186a707e2c31d0f94478760fbe3b51dd75c51a5e1`). Every part was downloaded back from Drive and hash-matched.
 - Project files: `f1-evidence/2026-12-18_artifact_rescue_pass2/` (same parts, the Vegas FP extract, and the newest `openf1-lightweight-source-closure` artifact 17269741461).
+- Manifest rows: RA-2026-12-18-RESCUE2-001..003, RA-2026-12-18-TELEM-002-R1, CP-2026-12-18-INDEX2-001 (Drive manifest 16h9sssxO0BJ_2yYo6-NxncxBrP0F6x6I, 131 rows).
 - Not copied, on purpose: mirror families (N5), pre-race daily artifacts (subsets of run 24 + N2/N3), `openf1-post-race-auto-final-2026-30` (re-run of 11436), checkpoint twins of finals, 2027 drill families (archived by the live-capture thread).
 
 ## 4. Risks and recommendations
