@@ -214,3 +214,7 @@ Static reference = the filename appears in a workflow or another script. Scripts
 - Telemetry wording: "not found in inspected retained evidence", not "does not exist".
 - Artifact sizes are API `size_in_bytes` at catalog time 2026-12-18 ~22:40Z, not billing.
 - Static no-reference and branch classes are inventory only, not permission to delete.
+
+## Status addendum 2026-12-19 03:30Z
+- Workflow states changed after the snapshot: on 2026-12-18 at 23:33Z, Matt approved disabling (record DR-2026-12-18-DISABLE-001, Drive 04_decision_records 1t4_hW-2Tg3DB-diZiKAUYJXaogMgTeYu), and 18 workflows were set to `disabled_manually`: the orchestrator, peak-elite, 1B v22, and the 15 dated one-shots. The repo then had 72 active and 20 disabled workflows. Stage 2 (KPI refresh, dashboard, autorepair, live feed, microdelta) is gated for no earlier than 2026-12-19 23:34Z. `workflows.csv` still shows the pre-disable state.
+- Missing is not zero: an empty cell or an absent row in these tables means "not observed by this inventory", never a count of zero.
