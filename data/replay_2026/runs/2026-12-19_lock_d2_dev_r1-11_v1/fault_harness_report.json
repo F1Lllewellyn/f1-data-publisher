@@ -1,0 +1,175 @@
+{
+  "scenarios": [
+    {
+      "scenario": "baseline_synthetic_lock",
+      "expected": "LOCKED_RECONSTRUCTED",
+      "observed": "LOCKED_RECONSTRUCTED",
+      "pass": true
+    },
+    {
+      "scenario": "empty_payload",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "partial_payload_flagged_not_missed",
+      "expected": "LOCKED_RECONSTRUCTED",
+      "observed": "LOCKED_RECONSTRUCTED",
+      "pass": true
+    },
+    {
+      "scenario": "missing_session",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "late_data_session_ends_after_cutoff",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "equal_cutoff_not_admitted",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "unknown_session_end",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "mismatched_meeting",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "stale_timetable_revision_identity_hold",
+      "expected": "HOLD_IDENTITY_CONFLICT",
+      "observed": "HOLD_IDENTITY_CONFLICT",
+      "pass": true
+    },
+    {
+      "scenario": "roster_not_ready",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "code_config_binding_missing",
+      "expected": "MISSED_DEADLINE",
+      "observed": "MISSED_DEADLINE",
+      "pass": true
+    },
+    {
+      "scenario": "corrupted_frozen_input",
+      "expected": "IntegrityError",
+      "observed": "IntegrityError: of2026.json: bytes/sha256 do not match manifest",
+      "pass": true
+    },
+    {
+      "scenario": "unlisted_extra_input_file",
+      "expected": "IntegrityError",
+      "observed": "IntegrityError: /tmp/tmpx5wcz0if/inputs_copy2: files not in manifest ['sneaky.json']",
+      "pass": true
+    },
+    {
+      "scenario": "repeated_execution_identical_bytes",
+      "expected": "IDEMPOTENT",
+      "observed": "IDEMPOTENT",
+      "pass": true
+    },
+    {
+      "scenario": "collision_different_bytes",
+      "expected": "CollisionError",
+      "observed": "CollisionError: locks/2026-R08-lock_d2: different bytes already stored (no overwrite)",
+      "pass": true
+    },
+    {
+      "scenario": "interrupted_checkpoint_restart",
+      "expected": "DETECTED_AND_RESUMED",
+      "observed": "DETECTED_AND_RESUMED",
+      "pass": true
+    },
+    {
+      "scenario": "corrupted_receipt",
+      "expected": "IntegrityError",
+      "observed": "IntegrityError: locks/2026-R08-lock_d2: bytes do not match ledger digest",
+      "pass": true
+    },
+    {
+      "scenario": "failed_archive_copy_readback",
+      "expected": "IntegrityError",
+      "observed": "IntegrityError: locks/2026-R08-lock_d2: bytes do not match ledger digest",
+      "pass": true
+    },
+    {
+      "scenario": "api_budget_exhaustion",
+      "expected": "NOT_APPLICABLE_OFFLINE",
+      "observed": "NOT_APPLICABLE_OFFLINE: replay makes no network calls (see no_network_full_replay)",
+      "pass": true
+    },
+    {
+      "scenario": "intermittent_endpoint",
+      "expected": "NOT_APPLICABLE_OFFLINE",
+      "observed": "NOT_APPLICABLE_OFFLINE: replay makes no network calls (see no_network_full_replay)",
+      "pass": true
+    },
+    {
+      "scenario": "no_network_full_replay",
+      "expected": "COMPLETED",
+      "observed": "COMPLETED scored=11",
+      "pass": true
+    },
+    {
+      "scenario": "rerun_byte_identical_locks_and_scores",
+      "expected": "IDENTICAL",
+      "observed": "IDENTICAL",
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "profile": {
+    "n_sims": 10000,
+    "elapsed_s": 10.9,
+    "top_cumulative": [
+      [
+        10.89,
+        "run_replay_2026_v1.py:run"
+      ],
+      [
+        5.29,
+        "challenger_2027_v1.py:forecast"
+      ],
+      [
+        4.63,
+        "baseline_2027_grid_v1.py:forecast"
+      ],
+      [
+        3.44,
+        "challenger_2027_v1.py:simulate"
+      ],
+      [
+        3.4,
+        "baseline_2027_grid_v1.py:simulate"
+      ],
+      [
+        2.45,
+        "baseline_2027_grid_v1.py:fit_params"
+      ],
+      [
+        1.86,
+        "baseline_2027_grid_v1.py:fit_beta"
+      ],
+      [
+        1.86,
+        "baseline_2027_grid_v1.py:_pl_loglik"
+      ]
+    ]
+  }
+}
