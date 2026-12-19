@@ -91,7 +91,29 @@ def endpoint_row(endpoint, params, sessions):
         "team_radio",
     }:
         row["driver_number"] = int(params.get("driver_number", 44))
+    if endpoint == "starting_grid":
+        row["position"] = 1
     return row
+
+
+QUALI_OFFSET = 500000
+
+
+def with_paired_qualifying(sessions):
+    """Each Race gets its weekend's Qualifying (key + 500000, a day earlier): OpenF1
+    files the race grid under it (GRID_PAIRING_RULE, Matt 2026-12-18)."""
+    out = []
+    for row in sessions:
+        if row.get("session_name") == "Race" and not any(
+            s.get("meeting_key") == row["meeting_key"] and s.get("session_name") == "Qualifying"
+            for s in sessions
+        ):
+            year = row["year"]
+            out.append(dict(row, session_key=int(row["session_key"]) + QUALI_OFFSET,
+                            session_name="Qualifying", session_type="Qualifying",
+                            date_start=f"{year}-10-24T19:00:00Z", date_end=f"{year}-10-24T20:00:00Z"))
+        out.append(row)
+    return out
 
 
 class Router:
@@ -144,7 +166,10 @@ class Harness:
         completed_only=True,
         max_requests=None,
         max_seconds=None,
+        pair_qualifying=True,
     ):
+        if pair_qualifying:
+            sessions = with_paired_qualifying(sessions)
         router = Router(sessions, handler)
         clock = FakeClock()
         argv = [
@@ -232,15 +257,16 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
     def test_complete_hardened_session_reuses_exact_evidence(self):
         first = self.harness.run([session()], now=self.first_now)
         self.assertEqual(first["rc"], 0)
-        self.assertEqual(len(first["router"].calls), 10)
+        # sessions + 8 Qualifying lanes (pit skipped) + 8 Race lanes (grid paired, no request)
+        self.assertEqual(len(first["router"].calls), 17)
         first_observed = set(first["diagnostics"]["first_observed_utc"])
 
         second = self.harness.run([session()], now=self.second_now)
         self.assertEqual(second["rc"], 0)
         self.assertEqual([call[0] for call in second["router"].calls], ["sessions"])
-        self.assertEqual(second["normal"]["reused_session_count"], 1)
+        self.assertEqual(second["normal"]["reused_session_count"], 2)
         self.assertEqual(second["normal"]["fresh_session_count"], 0)
-        self.assertEqual(second["normal"]["provider_requests_avoided"], 9)
+        self.assertEqual(second["normal"]["provider_requests_avoided"], 16)
         self.assertEqual(set(second["diagnostics"]["first_observed_utc"]), first_observed)
         self.assertEqual(set(second["diagnostics"]["cache_source"]), {"hardened_latest"})
 
@@ -248,12 +274,12 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         self.harness.run([session()], now=self.first_now)
         new = session(11397, meeting_key=1298, circuit="Mexico City")
         result = self.harness.run(
-            [session(), new], now=self.second_now, max_requests=12
+            [session(), new], now=self.second_now, max_requests=20
         )
         self.assertEqual(result["rc"], 0)
-        self.assertEqual(len(result["router"].calls), 10)
-        self.assertEqual(result["normal"]["reused_session_count"], 1)
-        self.assertEqual(result["normal"]["fresh_session_count"], 1)
+        self.assertEqual(len(result["router"].calls), 17)   # new Race + its Qualifying
+        self.assertEqual(result["normal"]["reused_session_count"], 2)
+        self.assertEqual(result["normal"]["fresh_session_count"], 2)
         self.assertEqual(
             set(result["diagnostics"].query("session_key == 11396")["cache_source"]),
             {"hardened_latest"},
@@ -269,7 +295,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         weather.write_bytes(weather.read_bytes() + b"\ncorrupt")
         result = self.harness.run([session()], now=self.second_now)
         self.assertEqual(result["rc"], 0)
-        self.assertEqual(len(result["router"].calls), 10)
+        self.assertEqual(len(result["router"].calls), 17)
         self.assertEqual(result["normal"]["reused_session_count"], 0)
         self.assertIn(
             "cache_source_hash_mismatch:weather",
@@ -283,7 +309,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         path.write_text("\n".join(rows[:-1]) + "\n")
         result = self.harness.run([session()], now=self.second_now)
         self.assertEqual(result["normal"]["reused_session_count"], 0)
-        self.assertEqual(len(result["router"].calls), 10)
+        self.assertEqual(len(result["router"].calls), 17)
         self.assertIn(
             "hardened_cache_hash_mismatch:zero_lane_diagnostics_sha256",
             result["normal"]["cache_evidence"]["hardened_cache_rejection_reason"],
@@ -294,9 +320,9 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         changed = session(circuit="Austin Revised")
         result = self.harness.run([changed], now=self.second_now)
         self.assertEqual(result["rc"], 0)
-        self.assertEqual(result["normal"]["verified_cache_candidate_sessions"], 1)
+        self.assertEqual(result["normal"]["verified_cache_candidate_sessions"], 2)
         self.assertEqual(result["normal"]["reused_session_count"], 0)
-        self.assertEqual(len(result["router"].calls), 10)
+        self.assertEqual(len(result["router"].calls), 17)
 
     def test_run_budget_exhaustion_sends_no_request_beyond_cap(self):
         result = self.harness.run(
@@ -425,7 +451,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
 
     def test_provider_429_fallback_is_bounded_and_can_recover(self):
         def handler(endpoint, params):
-            if endpoint == "position" and "session_key" in params:
+            if endpoint == "position" and params.get("session_key") == 11396:
                 return Response(429, text="rate limited")
             return None
 
@@ -433,15 +459,19 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
             [session()], now=self.first_now, handler=handler
         )
         self.assertEqual(result["rc"], 0)
-        row = result["diagnostics"].query("lane == 'position'").iloc[0]
+        row = result["diagnostics"].query("lane == 'position' and session_key == 11396").iloc[0]
         self.assertEqual(row["request_statuses"], "http_429,pass")
         self.assertEqual(row["reason"], "endpoint_fallback_recovered_complete")
         self.assertEqual(
             [call[0] for call in result["router"].calls],
             [
-                "sessions", "weather", "race_control", "intervals", "position",
-                "position", "stints", "pit", "starting_grid", "drivers",
-                "team_radio",
+                "sessions",
+                # Qualifying: pit is skipped; its starting_grid request carries the race grid
+                "weather", "race_control", "intervals", "position", "stints",
+                "starting_grid", "drivers", "team_radio",
+                # Race: no starting_grid request (paired with the Qualifying rows)
+                "weather", "race_control", "intervals", "position",
+                "position", "stints", "pit", "drivers", "team_radio",
             ],
         )
         self.assertIsNone(result["normal"]["request_budget"]["deferred_reason"])
@@ -482,6 +512,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
                     [session(), session(11397, meeting_key=1298)],
                     now=self.first_now,
                     handler=handler,
+                    pair_qualifying=False,
                 )
                 self.assertEqual(
                     [(endpoint, params) for endpoint, params, _ in result["router"].calls],
@@ -513,7 +544,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
             ("position", {"session_key": 11396}),
             ("stints", {"session_key": 11396}),
             ("pit", {"session_key": 11396}),
-            ("starting_grid", {"session_key": 11396}),
+            # no ("starting_grid", 11396): a Race grid is read from its paired session
             ("drivers", {"session_key": 11396}),
         ]
 
@@ -553,6 +584,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
                     [session(), session(11397, meeting_key=1298)],
                     now=self.first_now,
                     handler=handler,
+                    pair_qualifying=False,
                 )
                 self.assertEqual(
                     [(endpoint, params) for endpoint, params, _ in result["router"].calls],
@@ -602,7 +634,7 @@ class OpenF1NormalIncrementalBudgetTests(unittest.TestCase):
         self.assertEqual(result["rc"], 0)
         self.assertEqual(candidate.manifest["normal_collection"]["schema_version"],
                          m.NORMAL_CACHE_SCHEMA_VERSION)
-        self.assertEqual(set(candidate.sessions), {"11396"})
+        self.assertEqual(set(candidate.sessions), {"11396", str(11396 + QUALI_OFFSET)})
 
     def test_manual_shadow_branch_precedes_all_normal_collection_logic(self):
         source = SCRIPT.read_text(encoding="utf-8")

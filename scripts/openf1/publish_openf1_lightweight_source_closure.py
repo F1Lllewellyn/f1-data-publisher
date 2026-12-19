@@ -1929,17 +1929,182 @@ def _lane_requires_rows(lane: str, sess: pd.Series) -> bool:
     return False
 
 
+# Starting grid source pairing (Matt 2026-12-18, Codex AGREE 1OH8Xgqy5c9mqeBKz9TM9DU9zhp4EZ2ez).
+# OpenF1 files a race's starting grid under that weekend's Qualifying session
+# key (a sprint's under Sprint Qualifying), so a request by the Race/Sprint key
+# answers 404. The Race/Sprint grid lane is therefore satisfied by the grid rows
+# OpenF1 returned for the ONE paired session in the same meeting, fetched once
+# under that session's own key (raw provider session_key/meeting_key kept). This
+# is an acquisition correction for the OpenF1 starting_grid endpoint only: it is
+# not the FIA official grid, says nothing about when the grid was first
+# published, and never uses qualifying results or lap order.
+GRID_PAIRING_RULE = "openf1-starting-grid-paired-session-v1"
+GRID_PAIRED_STRATEGY = "starting_grid_paired_source_session"
+GRID_SOURCE_SESSION_NAME = {"race": "Qualifying", "sprint": "Sprint Qualifying"}
+
+
+def grid_pair_source(
+    sess: pd.Series, sessions: pd.DataFrame,
+) -> Tuple[Optional[pd.Series], str]:
+    """The one session whose OpenF1 starting_grid rows are this Race/Sprint's grid."""
+    target_name = str(sess.get("session_name", "")).strip().lower()
+    if target_name == "sprint race":
+        target_name = "sprint"
+    wanted = GRID_SOURCE_SESSION_NAME.get(target_name)
+    if wanted is None or not is_race_like_session(sess):
+        return None, "grid_pair_target_unrecognised"
+    meeting = _canonical_positive_integer(sess.get("meeting_key"))
+    year = _canonical_positive_integer(sess.get("year"))
+    target_start = _normal_utc(sess.get("date_start"))
+    if meeting is None or target_start is None:
+        return None, "grid_pair_target_identity_invalid"
+    candidates = []
+    for _, row in sessions.iterrows():
+        if _canonical_positive_integer(row.get("meeting_key")) != meeting:
+            continue
+        if str(row.get("session_name", "")).strip() != wanted:
+            continue
+        if year is not None and _canonical_positive_integer(row.get("year")) != year:
+            continue
+        if _explicitly_cancelled_session(row):
+            continue
+        candidates.append(row)
+    if not candidates:
+        return None, "grid_pair_source_session_missing"
+    if len(candidates) > 1:
+        return None, "grid_pair_source_session_ambiguous"
+    source = candidates[0]
+    source_end = _normal_utc(source.get("date_end")) or _normal_utc(source.get("date_start"))
+    if source_end is None or source_end >= target_start:
+        return None, "grid_pair_source_not_before_target"
+    if _canonical_positive_integer(source.get("session_key")) in (
+        None, _canonical_positive_integer(sess.get("session_key"))
+    ):
+        return None, "grid_pair_source_identity_invalid"
+    return source, "grid_pair_resolved"
+
+
+def _grid_integer(value: Any) -> Optional[int]:
+    """Positive integer from provider JSON or CSV text (1, 1.0, "1", "1.0"), else None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*\.0", value):
+        value = value[:-2]
+    text = _canonical_positive_integer(value)
+    return int(text) if text is not None else None
+
+
+def assess_paired_grid(
+    sess: pd.Series,
+    source: Optional[pd.Series],
+    pair_reason: str,
+    source_frame: Optional[pd.DataFrame],
+    source_drivers: Optional[pd.DataFrame] = None,
+) -> Tuple[str, str, bool]:
+    """Verdict for a Race/Sprint grid lane from its paired session's grid rows."""
+    if source is None:
+        return "fail", pair_reason, False
+    frame = source_frame if source_frame is not None else pd.DataFrame()
+    if frame.empty:
+        return "fail", "grid_pair_source_rows_missing", False
+    if not _frame_matches_session(frame, source):
+        return "fail", "grid_pair_source_identity_unproven", False
+    if _canonical_positive_integer(source.get("meeting_key")) != _canonical_positive_integer(
+        sess.get("meeting_key")
+    ):
+        return "fail", "grid_pair_meeting_mismatch", False
+    if not {"driver_number", "position"}.issubset(frame.columns):
+        return "fail", "grid_pair_schema_invalid", False
+    drivers = [_grid_integer(v) for v in frame["driver_number"].tolist()]
+    if any(d is None for d in drivers) or len(set(drivers)) != len(drivers):
+        return "fail", "grid_pair_driver_identity_invalid", False
+    positions = []
+    for value in frame["position"].tolist():
+        if _missing_optional_value(value):
+            continue          # e.g. pit-lane start: never given an invented ordinal
+        pos = _grid_integer(value)
+        if pos is None:
+            return "fail", "grid_pair_position_invalid", False
+        positions.append(pos)
+    if not positions or len(set(positions)) != len(positions) or max(positions) > len(frame):
+        return "fail", "grid_pair_position_conflict", False
+    if source_drivers is not None and not source_drivers.empty and "driver_number" in source_drivers.columns:
+        roster = {_grid_integer(v) for v in source_drivers["driver_number"].tolist()}
+        if not set(drivers) <= roster:
+            return "fail", "grid_pair_driver_not_in_session_roster", False
+    if len(positions) != len(frame):
+        return "pass_with_warnings", "paired_grid_has_unnumbered_starters", False
+    return "pass", "paired_grid_provider_present", False
+
+
+def paired_grid_request_entry(
+    sess: pd.Series, source: Optional[pd.Series], reason: str, rows: int,
+) -> Dict[str, Any]:
+    """A no-network log entry recording which session's grid rows this lane used."""
+    return {
+        "timestamp_utc": iso_now(),
+        "endpoint": "starting_grid",
+        "strategy": GRID_PAIRED_STRATEGY,
+        "params_json": json.dumps({
+            "target_session_key": _canonical_positive_integer(sess.get("session_key")),
+            "target_session_name": str(sess.get("session_name", "")),
+            "source_session_key": (
+                _canonical_positive_integer(source.get("session_key")) if source is not None else None
+            ),
+            "source_session_name": str(source.get("session_name", "")) if source is not None else None,
+            "meeting_key": _canonical_positive_integer(sess.get("meeting_key")),
+            "pairing_rule": GRID_PAIRING_RULE,
+        }, sort_keys=True),
+        "rows": int(rows),
+        "status": "pass" if source is not None else "hold_grid_pairing",
+        "error": "" if source is not None else reason,
+        "elapsed_seconds": 0,
+    }
+
+
+def paired_grid_context(
+    sess: pd.Series,
+    sessions: pd.DataFrame,
+    lane_frames: Dict[Tuple[str, str], pd.DataFrame],
+) -> Tuple[Optional[pd.Series], str, pd.DataFrame, pd.DataFrame]:
+    """(source session, reason, its starting_grid frame, its drivers frame) for a Race/Sprint."""
+    source, reason = grid_pair_source(sess, sessions)
+    if source is None:
+        return None, reason, pd.DataFrame(), pd.DataFrame()
+    key = _canonical_positive_integer(source.get("session_key")) or ""
+    return (
+        source, reason,
+        lane_frames.get((key, "starting_grid"), pd.DataFrame()),
+        lane_frames.get((key, "drivers"), pd.DataFrame()),
+    )
+
+
 def assess_session_lane(
     lane: str,
     sess: pd.Series,
     df: pd.DataFrame,
     request_entries: List[Dict[str, Any]],
     applicable: bool,
+    grid_pair: Optional[Tuple[Any, ...]] = None,
 ) -> Tuple[str, str, bool]:
-    """Return a per-session verdict without inferring completeness from lane totals."""
+    """Return a per-session verdict without inferring completeness from lane totals.
+
+    grid_pair = (source_session, pair_reason, source_grid_frame, source_drivers_frame)
+    for a Race/Sprint starting_grid lane (see GRID_PAIRING_RULE)."""
     statuses = _request_statuses(request_entries)
     if not applicable:
         return "skipped_not_applicable", "endpoint_not_applicable", False
+    if lane == "starting_grid" and is_race_like_session(sess):
+        if (
+            grid_pair is None
+            or len(request_entries) != 1
+            or request_entries[0].get("strategy") != GRID_PAIRED_STRATEGY
+            or not df.empty
+        ):
+            return "fail", "grid_pair_evidence_missing", False
+        return assess_paired_grid(sess, *grid_pair)
 
     identity_complete = _frame_matches_session(df, sess) if not df.empty else False
     fallback_recovered = _fallback_proves_coverage(
@@ -2470,8 +2635,15 @@ def _load_hardened_cache(
             if identity_sha != str(diagnostic.get("session_identity_sha256")):
                 raise ValueError("hardened_cache_session_identity_mismatch")
             applicable = str(diagnostic.get("applicable")) == "True"
+            grid_pair = None
+            if lane == "starting_grid" and is_race_like_session(sess):
+                grid_pair = paired_grid_context(sess, sessions, {
+                    (str(key), name): indexed_frames[name][key]
+                    for name in ("starting_grid", "drivers")
+                    for key in indexed_frames[name]
+                })
             status, reason, fallback = assess_session_lane(
-                lane, sess, frame, entries, applicable
+                lane, sess, frame, entries, applicable, grid_pair=grid_pair
             )
             if (
                 status != str(diagnostic.get("status"))
@@ -2786,6 +2958,7 @@ def main() -> int:
     fresh_session_keys: set[str] = set()
     avoided_request_count = 0
 
+    session_lane_frames: Dict[Tuple[str, str], pd.DataFrame] = {}
     for _, sess in sessions.iterrows():
         session_key = _canonical_positive_integer(sess.get("session_key"))
         current_identity = _session_identity_sha256(
@@ -2814,21 +2987,35 @@ def main() -> int:
                 ]
                 request_log.extend(copied_entries)
                 if any(
-                    str(entry.get("strategy")) != "skip_non_race_like_session"
+                    str(entry.get("strategy")) not in {
+                        "skip_non_race_like_session", GRID_PAIRED_STRATEGY,
+                    }
                     for entry in copied_entries
                 ):
                     avoided_request_count += 1
                 cache_source = str(cached.get("source") or "verified_cache")
                 first_observed = cached_lane.get("first_observed_utc")
+            elif lane == "starting_grid" and is_race_like_session(sess):
+                grid_pair = paired_grid_context(sess, sessions, session_lane_frames)
+                request_log.append(paired_grid_request_entry(
+                    sess, grid_pair[0], grid_pair[1], len(grid_pair[2]),
+                ))
+                df = pd.DataFrame()
+                first_observed = None
             else:
                 df = retrieve_lane_for_session(
                     lane, sess, request_log, outputs_by_lane, budget
                 )
                 first_observed = None
             request_entries = request_log[request_start:]
-            session_result, session_reason, fallback_recovered = assess_session_lane(
-                lane, sess, df, request_entries, applicable
+            grid_pair = (
+                paired_grid_context(sess, sessions, session_lane_frames)
+                if lane == "starting_grid" and is_race_like_session(sess) else None
             )
+            session_result, session_reason, fallback_recovered = assess_session_lane(
+                lane, sess, df, request_entries, applicable, grid_pair=grid_pair
+            )
+            session_lane_frames[(session_key or "", lane)] = df
             if not df.empty:
                 df = df.copy()
                 if cache_source == "fresh_provider":
