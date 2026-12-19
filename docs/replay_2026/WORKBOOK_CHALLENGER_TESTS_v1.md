@@ -28,10 +28,12 @@ Offline only. Sealed 2026 R12-23 stay sealed. Adding any of these ideas to the
 ## The four tests
 | ID | Workbook idea | Test definition (to pre-register) | Gate / lane | C01 catalogue row |
 |---|---|---|---|---|
-| WB-T1 | Post-start update | Update win/top-3/top-10 after lap 1 from lap-1 position changes. | **Cannot** be a pre-qualifying lock: it needs race data. Run as a separate unscored `post_start` diagnostic lane against the baseline's post-qualifying forecast. It never counts toward the scored D2 gate. | pending (C01 is being written in the evolution-history thread; link added when filed) |
-| WB-T2 | FP3 pace | Add FP3 long/short-run pace to the team-pace layer. Today's challenger excludes FP3 by pre-registration amendment 1, so this is a true untested variant. Normal weekends only (sprint weekends have no FP3). | `lock_d2`, scored | pending |
-| WB-T3 | Track-type weights | Workbook race-type templates as track-type weights. Overlaps the existing `track_affinity` layer, which failed selection in v3 at every gate (upper bound +0.0012 to +0.0037). Test the workbook's own weighting, not a re-run of that layer. | `lock_d2`, scored | pending |
-| WB-T4 | Midfield conversion | Adjustment for how often cars starting in the midfield (prior-order 6-15) convert to points/top-10 finishes. | `lock_d2`, scored | pending |
+| WB-T1 | Post-start update | Update win/top-3/top-10 after lap 1 from lap-1 position changes. | **Cannot** be a pre-qualifying lock: it needs race data. Run as a separate unscored `post_start` diagnostic lane against the baseline's post-qualifying forecast. It never counts toward the scored D2 gate. | C01 row 54 "Post-start update (two-stage forecast)", NOT_CODED |
+| WB-T2 | FP3 pace | Add FP3 long/short-run pace to the team-pace layer. Today's challenger excludes FP3 by pre-registration amendment 1, so this is a true untested variant. Normal weekends only (sprint weekends have no FP3). | `lock_d2`, scored | C01 row 49 "FP3 and Q2 momentum", PARTLY (FP3 excluded by Amendment 1) |
+| WB-T3 | Track-type weights | Workbook race-type templates as track-type weights. Overlaps the existing `track_affinity` layer, which failed selection in v3 at every gate (upper bound +0.0012 to +0.0037). Test the workbook's own weighting, not a re-run of that layer. | `lock_d2`, scored | C01 rows 1 "Circuit layout and length" (v2 Race Type Templates, template weights never tested) and 48 "Track-type affinity", CHALLENGER_DROPPED |
+| WB-T4 | Midfield conversion | Adjustment for how often cars starting in the midfield (prior-order 6-15) convert to points/top-10 finishes. | `lock_d2`, scored | C01 rows 13 "Overtaking difficulty" (v9 Race Conversion Index) and 14 "Qualifying importance and pole conversion"; C01 has no dedicated midfield-conversion row yet |
+
+C01 source: PR #415 branch `claude/project-thread-4ffme4` at 64171cfc3, `docs/evolution_history_2026-12-19/sprint_C01_C04/C01_factor_catalogue.csv` (column `rev4_factor` = row id).
 
 ## Target date
 - **Bench ready:** PR #416 merged (needs green CI and Codex no-open review;

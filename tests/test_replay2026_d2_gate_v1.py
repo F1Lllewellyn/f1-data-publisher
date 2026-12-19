@@ -130,6 +130,18 @@ class D2GateTests(unittest.TestCase):
         self.assertEqual(r["status"], d2.LOCKED)
         self.assertTrue(any("low lap count" in f for f in r["flags"]))
 
+    def test_entry_list_check_rejects_reserve_inflated_roster(self):
+        entry = [f"d{i}" for i in range(22)]
+        self.assertEqual(d2.check_entry_list(list(reversed(entry)), entry), [])
+        inflated = entry + ["reserve1", "reserve2"]
+        p = d2.check_entry_list(inflated, entry)
+        self.assertTrue(p and "24" in p[0] and "reserve1" in p[0])
+        self.assertTrue(d2.check_entry_list(entry[:21], entry))
+        self.assertTrue(d2.check_entry_list(entry + ["d0"], entry))
+        rec = fh._status(fh._cw(), fh._practice())
+        self.assertEqual(d2.apply_entry_list_check(rec, p)["status"], d2.MISSED)
+        self.assertEqual(d2.apply_entry_list_check(rec, [])["entry_list_check"], "PASS")
+
     def test_ledger_counts_missed_in_denominator(self):
         recs = [fh._status(fh._cw(), fh._practice()), fh._status(fh._cw(), fh._practice()[:2])]
         recs[1] = dict(recs[1], round=9)

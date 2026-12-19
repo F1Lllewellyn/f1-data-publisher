@@ -194,6 +194,34 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
     return rec
 
 
+def check_entry_list(forecast_drivers, entry_list):
+    """C04 top fix: before lock, the forecast roster must equal the race entry list exactly.
+
+    Catches the legacy defect where FP1 reserve drivers were treated as race
+    entrants (45 of 49 R7-R11 legacy locks carried 23-33 drivers). Returns a
+    list of problems; any problem means the opportunity is MISSED, not locked.
+    The entry list in the 2026 replay is the tagged proxy (race entrants incl. DNS).
+    """
+    fd, el = list(forecast_drivers), list(entry_list)
+    probs = []
+    if len(set(fd)) != len(fd):
+        probs.append("duplicate driver in forecast roster")
+    if len(set(el)) != len(el):
+        probs.append("duplicate driver in entry list")
+    if set(fd) != set(el) or len(fd) != len(el):
+        probs.append(f"forecast roster ({len(fd)}) != entry list ({len(el)}): extra {sorted(set(fd) - set(el))}, "
+                     f"missing {sorted(set(el) - set(fd))}")
+    return probs
+
+
+def apply_entry_list_check(record, problems):
+    """Return a copy of a LOCKED record demoted to MISSED if the entry-list check failed."""
+    if not problems:
+        return dict(record, entry_list_check="PASS")
+    return dict(record, status=MISSED, entry_list_check="FAIL",
+                reasons=list(record.get("reasons", [])) + [f"entry-list check: {p}" for p in problems])
+
+
 def admitted_sessions(record, practice_sessions):
     keys = set(record.get("admitted_session_keys") or [])
     return [s for s in practice_sessions or [] if s.get("session_key") in keys]

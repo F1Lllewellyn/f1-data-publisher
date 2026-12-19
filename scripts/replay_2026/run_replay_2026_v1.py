@@ -140,6 +140,11 @@ def run(out_dir, n_sims=base.N_SIMS, with_provenance=True):
         fb = base.forecast(ev, d2.GATE_ID, events, snap.final_standings, n_sims=n_sims)
         fcx = ch.forecast(ev, d2.GATE_ID, events, snap.final_standings, layers, practice, n_sims=n_sims)
         roster = [x.driver for x in ev.entrants]
+        problems = d2.check_entry_list(fb["order"], roster) + d2.check_entry_list(fcx["order"], roster)
+        rec = d2.apply_entry_list_check(rec, sorted(set(problems)))
+        if rec["status"] != d2.LOCKED:  # one lock per stage: a failed check is MISSED, never re-locked
+            store.put_lock(rec)
+            continue
         for name, fc in (("baseline", fb), ("challenger", fcx)):
             lr = fc["params"]["latest_result_used_utc"]
             if lr is not None and lr >= cut:
