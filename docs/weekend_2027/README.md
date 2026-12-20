@@ -1,0 +1,73 @@
+# 2027 race-weekend pipeline (offline build, v1)
+
+Status: **EXPERIMENTAL_OFFLINE_NOT_PROMOTED.** Nothing here is scheduled, dispatched or wired
+to a live workflow. Mode `live_2027` raises `LivePathNotEnabled`: switching the lock path on is
+Matt's decision and comes to him as a decision brief first. Built 2026-12-20 on Matt's go
+("Yes, start the build"), stacked on PR 416 (replay bench) and PR 393 (models).
+
+## What one weekend run does
+
+| Stage | Code | Rule |
+|---|---|---|
+| 1 plan | `weekend_pipeline_v1.plan_weekend` | Timetable from the verified crosswalk. Publish deadline = earliest of Q/SQ start and every fantasy-deadline candidate, minus 30 min (D2 option 1). Input cutoff = deadline minus 30 min (Q1). Sealed rounds stop here with `SEALED_NOT_RUN`, reading nothing. |
+| 2 entry list | `weekend_sources_v1` | 2027: the FIA entry list (schema `weekend_entry_list_v1`, names its document URL and SHA-256), captured **before FP1 starts**, else MISSED. 2026: the Q5 result-entrant proxy, identity fields only, tagged `PROXY_RESULT_ENTRANTS_2026`. |
+| 3 capture | `SdpHistoryPracticeSource` (2026), `OpenF1RestPracticeSource` (2027 path) | One capture per required practice session (FP1-3; FP1 only on sprint weekends). Raw bytes of sessions/laps/stints/drivers kept with SHA-256. **C1**: a capture counts only if durable strictly before the input cutoff. **C2**: it must start at or after the scheduled end and after its own last lap, so a mid-session pull never passes as complete. |
+| 4 gate | `d2_gate_v1.compute_gate` (unchanged from PR 416) | Observed session end (last lap) before cutoff (Q2: unknown end = MISSED), roster ready, code/config binding present. Any entry-list or capture problem demotes to `MISSED_DEADLINE`. |
+| 5 freeze | `inputs/FROZEN_INPUTS.json` | Entry list, admitted sessions, earlier weekends' practice history, history snapshot digests and the code/config binding, written once (0444) and hashed. Nothing is read after this. |
+| 6 forecast | `forecast_from_frozen` | Baseline_2027_Grid_v1 and Challenger_2027_v1 on the frozen inputs only. The race being forecast is an identity-only `ForecastEvent`: reading its grid, position, status or qualifying raises `OutcomeFieldError`. Entry-list check (C04): forecast roster must equal the entry list. |
+| 7 lock | `ScorecardStore` (PR 416) | Canonical bytes, written once, hash-chained ledger, read back and re-hashed. Computation must fit in the 30-min freeze window, so the lock is in by the publish deadline. Not ready = MISSED, never late. |
+| verify | `verify_weekend_v1.py` | Independent re-read: store chain (V1), lock digest (V2), raw captures re-derive the frozen sessions (V3), timing recomputed (V4), frozen files (V5), roster = entry list (V6), forecasts recomputed byte-identical (V7), clean MISSED record (V8). Exit 0 locked, 2 clean not-locked, 1 failure. |
+| score | `weekend_pipeline_v1.py score` | After the race only, development rounds only, joins the lock to the classification. |
+
+## Run
+
+```
+python scripts/weekend_2027/weekend_pipeline_v1.py run --season 2026 --round 10 --out /tmp/wk
+python scripts/weekend_2027/verify_weekend_v1.py --out /tmp/wk
+python scripts/weekend_2027/weekend_pipeline_v1.py score --out /tmp/wk          # after the race
+python scripts/weekend_2027/crosscheck_openf1_v1.py --out /tmp/wk --report /tmp/x.json   # network: real OpenF1
+python -m unittest discover -s tests -p 'test_weekend2027_*.py'
+```
+
+## First milestone: Belgium 2026 (R10), end to end
+
+Run `data/weekend_2027/runs/2026-12-20_belgium_r10_v1/`. It uses the 2026 bot's own captures
+committed under `history/session_data_processor`, not data fetched later:
+
+| Session | Bot capture | Durable (commit) | Last lap | Input cutoff |
+|---|---|---|---|---|
+| FP1 | 07-17 14:16:56Z | 14:17:18Z | 12:37Z | 07-18 13:00Z |
+| FP2 | 07-18 09:45:39Z | 09:46:03Z | 07-17 16:20Z | 07-18 13:00Z |
+| FP3 | 07-18 12:39:06Z | 12:39:25Z | 11:38Z | 07-18 13:00Z |
+
+Locked, verifier all PASS, and both forecasts are byte-identical to the PR 416 bench's R10 lock
+(same 10,000 simulations), so the pipeline reproduces the bench from contemporaneous captures.
+Labels stay `RETROSPECTIVE_RECONSTRUCTION`, `readiness_demonstrated=false`: capture times are the
+bot's own claims, the clock after capture is simulated, and R10 is an in-sample development round.
+
+## Findings
+
+1. **Only Belgium would have locked in 2026.** Run on rounds 7-11 (the rounds with bot captures),
+   the pipeline locks R10 only. R7 (no FP1 capture), R8 (no FP1), R9 Britain sprint (no FP1) and
+   R11 (no FP3 before the cutoff) are `MISSED_DEADLINE`. Cron-timed practice capture misses most
+   weekends, which supports the D01 matrix item F2 (dispatch-timed practice capture, Matt's decision).
+2. **FP3 margin was 21 minutes.** Belgium FP3 ended 11:38Z; the bot's capture became durable 12:39Z,
+   21 min before the 13:00Z cutoff. That is the real 2026 latency on the one weekend that worked.
+3. **OpenF1 revises data after the session.** The REST cross-check (2026-12-20, real provider): laps
+   and drivers identical to the bot's July captures; `tyre_age_at_start` changed on 5/6/13 stints in
+   FP1/FP2/FP3. Current models do not read that field, but a later fetch is not the same evidence as
+   a capture made before the cutoff.
+4. **History matters for the challenger.** Without earlier weekends at their own D2 gate, the
+   team-pace weight silently falls to 0. The pipeline carries that history in the freeze, and a test
+   pins the R10 result to the bench.
+
+## Not built yet (and why)
+
+- **FIA entry list fetch.** `www.fia.com` is not reachable from the build environment. The schema,
+  validation and before-FP1 rule are built and tested; the document fetch and parse wait for access.
+- **Driver ID mapping for new 2027 drivers.** The entry list must give model driver/constructor IDs;
+  unmapped entries fail validation (MISSED). The rev 4 new-driver fallback is model work.
+- **Live triggers and the 2027 lock lane.** No workflow, no schedule. The store keeps refusing
+  `prospective_locked`. Both are live changes for Matt.
+- **Lock-time custody.** The 2027 lock needs a GitHub commit plus Drive copy before the deadline; the
+  PR 398 relay is the natural path. Design only after the live decision.

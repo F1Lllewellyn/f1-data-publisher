@@ -1,0 +1,44 @@
+name: F1 2027 Weekend Pipeline Offline Tests
+
+# Offline race-weekend pipeline (entry list -> practice capture -> D2 gate -> freeze ->
+# forecast -> lock -> verify). Reads frozen inputs and committed 2026 bot captures only:
+# no provider calls, no secrets, publishes nothing, never runs on a schedule.
+on:
+  pull_request:
+    paths:
+      - 'scripts/weekend_2027/**'
+      - 'scripts/replay_2026/**'
+      - 'scripts/model_2027/**'
+      - 'data/replay_2026/**'
+      - 'data/model_2027/**'
+      - 'data/weekend_2027/**'
+      - 'tests/test_weekend2027_*.py'
+      - '.github/workflows/f1-2027-weekend-offline-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0        # capture times of the 2026 bot snapshots come from git history
+          filter: blob:none     # trees and commits only; blobs load on demand
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Weekend pipeline tests (no provider, no credentials)
+        run: python -m unittest discover -s tests -p 'test_weekend2027_*.py' -v
+      - name: Belgium 2026 weekend end to end, then independent verification
+        run: |
+          python scripts/weekend_2027/weekend_pipeline_v1.py run --season 2026 --round 10 --out /tmp/wk_bel --sims 2000
+          python scripts/weekend_2027/verify_weekend_v1.py --out /tmp/wk_bel
+      - name: Committed milestone run still verifies
+        run: |
+          for d in data/weekend_2027/runs/*/run; do
+            python scripts/weekend_2027/verify_weekend_v1.py --out "$d" || exit 1
+          done
