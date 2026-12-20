@@ -311,6 +311,49 @@
      "p": 0.6515
     }
    },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00301,
+     "ci95": [
+      -0.00413,
+      0.01014
+     ],
+     "p": 0.4091
+    },
+    "air_temp": {
+     "estimate": -0.00884,
+     "ci95": [
+      -0.02516,
+      0.00747
+     ],
+     "p": 0.288
+    },
+    "sw_rad_per_100Wm2": {
+     "estimate": -0.005,
+     "ci95": [
+      -0.017,
+      0.008
+     ],
+     "p": 0.4416
+    },
+    "n": 1222
+   },
+   "radiation_only": {
+    "sw_rad_per_100Wm2": -0.00239,
+    "p": 0.3498
+   },
+   "solar_heats_track": {
+    "track_minus_air_per_100Wm2": {
+     "estimate": 1.567,
+     "ci95": [
+      1.251,
+      1.883
+     ],
+     "p": 0.0
+    },
+    "r2": 0.942,
+    "n": 1222
+   },
    "within_event_corr_track_air": 0.568,
    "within_event_sd": {
     "track_temp": 3.24,
@@ -379,6 +422,49 @@
      "p": 0.2326
     }
    },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": -0.00198,
+     "ci95": [
+      -0.01739,
+      0.01344
+     ],
+     "p": 0.8017
+    },
+    "air_temp": {
+     "estimate": 0.01689,
+     "ci95": [
+      -0.01056,
+      0.04434
+     ],
+     "p": 0.2278
+    },
+    "sw_rad_per_100Wm2": {
+     "estimate": -0.006,
+     "ci95": [
+      -0.04,
+      0.027999999999999997
+     ],
+     "p": 0.7406
+    },
+    "n": 204
+   },
+   "radiation_only": {
+    "sw_rad_per_100Wm2": -0.01071,
+    "p": 0.1589
+   },
+   "solar_heats_track": {
+    "track_minus_air_per_100Wm2": {
+     "estimate": 2.077,
+     "ci95": [
+      1.132,
+      3.021
+     ],
+     "p": 0.0
+    },
+    "r2": 0.904,
+    "n": 204
+   },
    "within_event_corr_track_air": -0.101,
    "within_event_sd": {
     "track_temp": 3.87,
@@ -434,6 +520,53 @@
      "p": 0.0256
     },
     "r2": 0.249
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00156,
+     "ci95": [
+      -0.00056,
+      0.00367
+     ],
+     "p": 0.1504
+    },
+    "air_temp": {
+     "estimate": -2e-05,
+     "ci95": [
+      -0.0034,
+      0.00336
+     ],
+     "p": 0.9922
+    },
+    "sw_rad": {
+     "estimate": -2e-05,
+     "ci95": [
+      -9e-05,
+      4e-05
+     ],
+     "p": 0.4549
+    },
+    "n": 2302
+   },
+   "solar_heats_track": {
+    "sw_rad": {
+     "estimate": 0.0143,
+     "ci95": [
+      0.00678,
+      0.02182
+     ],
+     "p": 0.0002
+    },
+    "cloud": {
+     "estimate": -0.02337,
+     "ci95": [
+      -0.05316,
+      0.00642
+     ],
+     "p": 0.1242
+    },
+    "r2": 0.838,
+    "n": 2302
    },
    "quadratic_track_temp": {
     "lin": {
@@ -507,6 +640,53 @@
      "p": 0.2648
     },
     "r2": 0.407
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00234,
+     "ci95": [
+      -0.00892,
+      0.0136
+     ],
+     "p": 0.6834
+    },
+    "air_temp": {
+     "estimate": 0.03832,
+     "ci95": [
+      0.00466,
+      0.07198
+     ],
+     "p": 0.0257
+    },
+    "sw_rad": {
+     "estimate": -0.00015,
+     "ci95": [
+      -0.00057,
+      0.00028
+     ],
+     "p": 0.4928
+    },
+    "n": 461
+   },
+   "solar_heats_track": {
+    "sw_rad": {
+     "estimate": 0.01353,
+     "ci95": [
+      0.0065,
+      0.02056
+     ],
+     "p": 0.0002
+    },
+    "cloud": {
+     "estimate": -0.04487,
+     "ci95": [
+      -0.08395,
+      -0.00579
+     ],
+     "p": 0.0244
+    },
+    "r2": 0.965,
+    "n": 461
    },
    "quadratic_track_temp": {
     "lin": {

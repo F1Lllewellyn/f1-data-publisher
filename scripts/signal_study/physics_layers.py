@@ -108,6 +108,15 @@ for split in ("fit", "check"):
     out["both"] = dict(track_temp=coef(m, "track_temp"), air_temp=coef(m, "air_temp"), r2=round(m.rsquared, 3), n=int(m.nobs))
     m, u = fit("deg ~ air_temp + track_minus_air + C(compound) + C(event)", t)
     out["air_plus_solar_proxy"] = dict(air_temp=coef(m, "air_temp"), track_minus_air=coef(m, "track_minus_air"))
+    if "sw_rad" in t and t.sw_rad.notna().sum() > 50:
+        m, u2 = fit("deg ~ track_temp + air_temp + sw_rad + C(compound) + C(event)", t)
+        out["track_air_plus_radiation"] = dict(track_temp=coef(m, "track_temp"), air_temp=coef(m, "air_temp"),
+                                               sw_rad_per_100Wm2=dict((k, (v * 100 if isinstance(v, float) else [x * 100 for x in v]) if k != "p" else v) for k, v in coef(m, "sw_rad").items()), n=int(m.nobs))
+        m, _ = fit("deg ~ sw_rad + C(compound) + C(event)", t)
+        out["radiation_only"] = dict(sw_rad_per_100Wm2=round(float(m.params["sw_rad"]) * 100, 5), p=round(float(m.pvalues["sw_rad"]), 4))
+        m, _ = fit("track_minus_air ~ sw_rad + cloud + C(event)", t)
+        out["solar_heats_track"] = dict(track_minus_air_per_100Wm2=coef(m, "sw_rad"), r2=round(m.rsquared, 3), n=int(m.nobs))
+        out["solar_heats_track"]["track_minus_air_per_100Wm2"] = {k: (round(v * 100, 3) if isinstance(v, float) and k != "p" else ([round(x * 100, 3) for x in v] if isinstance(v, list) else v)) for k, v in out["solar_heats_track"]["track_minus_air_per_100Wm2"].items()}
     within = u.groupby("event")[["track_temp", "air_temp"]].transform(lambda x: x - x.mean())
     out["within_event_corr_track_air"] = round(float(within.corr().iloc[0, 1]), 3)
     out["within_event_sd"] = within.std().round(2).to_dict()
@@ -127,6 +136,12 @@ for split in ("fit", "check"):
     m, u = fit("deg ~ track_temp + air_temp + lap_start + tyre_age_start + C(compound) + C(circuit)", t)
     out["both_circuit_FE"] = dict(track_temp=coef(m, "track_temp"), air_temp=coef(m, "air_temp"), r2=round(m.rsquared, 3), n=int(m.nobs))
     m, u = fit("deg ~ track_temp + lap_start + tyre_age_start + C(compound) + C(circuit)", t); out["track_only_circuit_FE"] = dict(track_temp=coef(m, "track_temp"), r2=round(m.rsquared, 3))
+    if "sw_rad" in t and t.sw_rad.notna().sum() > 50:
+        m, _ = fit("deg ~ track_temp + air_temp + sw_rad + lap_start + tyre_age_start + C(compound) + C(circuit)", t)
+        out["track_air_plus_radiation"] = dict(track_temp=coef(m, "track_temp"), air_temp=coef(m, "air_temp"), sw_rad=coef(m, "sw_rad"), n=int(m.nobs))
+        tt = t.assign(track_minus_air=t.track_temp - t.air_temp)
+        m, _ = fit("track_minus_air ~ sw_rad + cloud + C(circuit)", tt)
+        out["solar_heats_track"] = dict(sw_rad=coef(m, "sw_rad"), cloud=coef(m, "cloud"), r2=round(m.rsquared, 3), n=int(m.nobs))
     m, u = fit("deg ~ track_temp + I(track_temp**2) + lap_start + tyre_age_start + C(compound) + C(circuit)", t)
     out["quadratic_track_temp"] = dict(lin=coef(m, "track_temp"), quad=coef(m, "I(track_temp ** 2)"))
     m0, _ = fit("deg ~ C(compound)", t); m1, _ = fit("deg ~ C(compound) + C(circuit)", t)

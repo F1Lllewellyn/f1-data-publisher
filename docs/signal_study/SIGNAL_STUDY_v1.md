@@ -68,7 +68,17 @@ Without control for the stint's start lap, the race model showed a negative trac
 
 **Bigger driver:** the circuit itself. Compound alone explains 2% of the variance in race-stint degradation. Adding the circuit takes it to 23%. Temperature inside a circuit is a second-order effect.
 
-**Answer to "did the sun cause it, or track temperature?":** the data support the sun acting through track temperature. Air temperature adds nothing once track temperature is known. A direct radiation test is still pending: Open-Meteo hit its shared daily limit, and the SunCloud zip is too big for the Drive connector (see `INPUTS.md`).
+**Direct radiation test (added 2026-12-20, Open-Meteo hourly ERA5-based reanalysis, about 25 km grid, joined at each run's mid-time):**
+
+| Step in the causal chain | Estimate [95% CI] | Data |
+|---|---|---|
+| Sun heats the track: track minus air temp per +100 W/m² shortwave | **+1.57 °C [1.25, 1.88]** practice (2023-25); +2.08 [1.13, 3.02] 2026; race +1.43 [0.68, 2.18] | meeting or circuit fixed effects |
+| Radiation's extra effect on degradation, holding track and air temp | practice −0.005 s/lap per 100 W/m² [−0.017, +0.008]; race −0.002 [−0.009, +0.004] | same models as above |
+| Radiation alone on degradation | practice −0.002 per 100 W/m² (p = 0.35) | |
+
+**Answer to "did the sun cause it, or track temperature?"** Both, in sequence. The sun drives track temperature: about 1.5 °C of track-over-air heating for every 100 W/m². Once track temperature is known, sunshine adds nothing measurable to degradation, and neither does air temperature. **Measure track temperature; the sun is already in it.** For forecasting before the session, solar and cloud forecasts are still useful, because they predict what track temperature will be. Within a circuit the temperature effect on degradation is small next to the circuit itself.
+
+Cross-check against the ChatGPT SunCloud zip is still pending: it is too big for the Drive connector, and Matt has been asked to attach it.
 
 ## 4. Track profile index (`track_profile_index.csv`, 24 layout versions; `track_profile_by_year.csv`, 80 circuit-years; `track_corners.csv`)
 Derived from the 3 fastest qualifying laps per weekend (OpenF1 car_data at about 3.7 Hz plus location, decimetre units, scale checked as 0.100 m per unit). Fields: racing-line lap length, derived corners (heading change ≥ 25°), left/right split, angle, radius, apex speed and peak lateral g per corner, slow/medium/fast corner mix, total turning, longest and second straights, full-throttle and braking share, heavy braking zones, DRS share, top and average speed, elevation range and maximum gradient. Weekend fields: σ median/min/max, pressure, altitude from pressure, air and track temperature, humidity, wind ranges, rain sessions, pit-lane loss, SC/VSC/red-flag counts, track-limit deletions, on-track gains and the FP1-to-qualifying grip gain.
@@ -99,4 +109,4 @@ All three are recorded as gaps in `variable_catalogue.csv`.
 1. Model core: short-run pace (FP3, else best available) plus recent form. Weight practice less on sprint weekends.
 2. Drop degradation slope, FP3-FP2 momentum and speed trap as pre-qualifying predictors unless a later test shows value.
 3. Keep air density as a physics term for top speed and cooling. There is no evidence yet for team-specific density effects.
-4. Run the solar radiation test (H01) and add Pirelli severity ratings and an official length/width table as sourced fields.
+4. Add Pirelli severity ratings and an official length/width table as sourced fields. Cross-check the radiation join against the SunCloud zip once it can be opened.
