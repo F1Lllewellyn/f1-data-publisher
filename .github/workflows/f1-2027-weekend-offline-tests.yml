@@ -13,6 +13,7 @@ on:
       - 'data/model_2027/**'
       - 'data/weekend_2027/**'
       - 'tests/test_weekend2027_*.py'
+      - 'tests/fixtures/fia/**'
       - '.github/workflows/f1-2027-weekend-offline-tests.yml'
 
 permissions:
@@ -31,6 +32,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - name: PDF reader for the FIA entry list parser (pinned)
+        run: python -m pip install pypdf==6.17.0
       - name: Weekend pipeline tests (no provider, no credentials)
         run: python -m unittest discover -s tests -p 'test_weekend2027_*.py' -v
       - name: Belgium 2026 weekend end to end, then independent verification

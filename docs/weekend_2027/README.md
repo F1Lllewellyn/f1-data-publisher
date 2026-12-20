@@ -63,11 +63,27 @@ bot's own claims, the clock after capture is simulated, and R10 is an in-sample 
 
 ## Not built yet (and why)
 
-- **FIA entry list fetch.** `www.fia.com` is not reachable from the build environment. The schema,
-  validation and before-FP1 rule are built and tested; the document fetch and parse wait for access.
+- ~~FIA entry list fetch~~ built 2026-12-20 (`fia_entry_list_v1.py`, below). Not yet wired into a
+  2027 trigger; it runs by hand or in tests.
 - **Driver ID mapping for new 2027 drivers.** The entry list must give model driver/constructor IDs;
   unmapped entries fail validation (MISSED). The rev 4 new-driver fallback is model work.
 - **Live triggers and the 2027 lock lane.** No workflow, no schedule. The store keeps refusing
   `prospective_locked`. Both are live changes for Matt.
 - **Lock-time custody.** The 2027 lock needs a GitHub commit plus Drive copy before the deadline; the
   PR 398 relay is the natural path. Design only after the live decision.
+
+## FIA entry list (added 2026-12-20, `fia_entry_list_v1.py`)
+
+`capture_entry_list(event_slug)` reads the FIA F1 documents page, takes the single entry-list PDF
+whose file name names the event (none or several = HOLD), and records URL, page and document
+SHA-256 and the capture time. `parse_entry_list` keeps race entrants and FP1-only reserves apart.
+
+The parser reads font sizes because the PDF marks some car numbers with superscript footnote digits.
+Plain text extraction glues them on: on the 2026 Abu Dhabi list Russell 63 reads "632", Stroll 18
+"184", Alonso 14 "143", the FP1 reserves "136", "272", "334", "435", and Hadjar 6 reads **"61"**, a
+valid-looking wrong number. Small-size runs are kept as footnotes instead, and every number is then
+checked against the reference roster. `map_entry_list` turns rows into model IDs (TLA to driver,
+team text to constructor). A new driver, an unknown team or a number that differs from the reference
+is a HOLD, so the race is MISSED rather than forecast on a guessed roster (Abu Dhabi 2026: Camara,
+#51, was not in the R1-11 reference and holds). Tested on the real Abu Dhabi PDF (fixture,
+sha256 07feff9f...) and fetched live from www.fia.com on 2026-12-20 (22 entrants, 4 FP1-only).
