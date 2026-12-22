@@ -1,0 +1,16 @@
+{
+  "fetched_utc": "2026-12-22T01:57:38Z",
+  "files": {
+    "jolpica_drivers_2026.json": {
+      "bytes": 7890,
+      "n_drivers": 37,
+      "sha256": "8fbabbfeb9c0edadbaf0bc4e29db1347b0cfe15e20ae3af17144aec1c4e775fd"
+    },
+    "jolpica_drivers_2027.json": {
+      "bytes": 174,
+      "n_drivers": 0,
+      "sha256": "a3c393d3bfe5236f62f860d6cf68d1024a969ec9bddaeef697e28543083772da"
+    }
+  },
+  "source": "https://api.jolpi.ca/ergast/f1/<season>/drivers/?limit=100"
+}

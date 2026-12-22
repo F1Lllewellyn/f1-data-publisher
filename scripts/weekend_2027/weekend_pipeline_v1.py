@@ -153,12 +153,48 @@ def plan_weekend(cw_round):
             "meeting_key": probe["meeting_key"], "opportunity_id": probe["opportunity_id"], "event": probe["event"]}
 
 
+FIA_LISTS = os.path.join(REPO, "data", "weekend_2027", "fia_entry_lists")
+REGISTRY = os.path.join(REPO, "data", "weekend_2027", "registry")
+
+
+def fia_entry_list_2026(rnd, plan, events, pdf_name):
+    """Entry list from a frozen 2026 FIA document, mapped through the frozen Jolpica driver register.
+
+    Raises fia.EntryListHold when the list cannot be confirmed (the caller turns that into MISSED).
+    """
+    import fia_entry_list_v1 as fia
+    files, msha = rc.load_manifested_dir(os.path.join(FIA_LISTS, "2026"), "FIA_ENTRY_LISTS_MANIFEST.json")
+    reg_files, reg_sha = rc.load_manifested_dir(REGISTRY, "REGISTRY_MANIFEST.json")
+    with open(os.path.join(FIA_LISTS, "2026", "FIA_ENTRY_LISTS_MANIFEST.json")) as f:
+        man = json.load(f)
+    raw = files[pdf_name]
+    parsed = fia.parse_entry_list(raw)
+    with open(os.path.join(rr.INPUTS, "of2026.json")) as f:
+        offsets = {s["meeting_key"]: s["gmt_offset"] for s in json.load(f)}
+    pub = fia.published_utc(parsed["meta"], offsets[plan["meeting_key"]])
+    register = fia.DriverRegister().add_jolpica_drivers(json.loads(reg_files["jolpica_drivers_2026.json"]),
+                                                        "jolpica_drivers_2026.json (fetched 2026-12-22, identity only)")
+    fp1 = src.parse_utc(plan["fp1_start_utc"])
+    prior = frozenset(x.driver for e in events if e.season == 2026 and e.result_available_at < fp1 for x in e.entrants)
+    source = {"kind": "FIA_ENTRY_LIST_DOCUMENT", "url": man["files"][pdf_name]["url"],
+              "document_sha256": rc.sha256_bytes(raw), "published_utc": pub,
+              "captured_utc": man["fetched_utc"], "capture_class": man["capture_class"],
+              "lists_manifest_sha256": msha, "register_manifest_sha256": reg_sha}
+    return fia.map_entry_list(parsed, register, 2026, rnd, plan["meeting_key"], source, prior)
+
+
 def entry_list_check(mode, entry_list, plan):
     """Stage 2 rule: 2027 needs the FIA entry list captured before FP1 starts. 2026 proxy is tagged."""
     kind = entry_list["source"]["kind"]
     if mode == "replay_2026":
-        if kind != "PROXY_RESULT_ENTRANTS_2026":
-            return ["2026 replay expects the Q5 result-entrant proxy"]
+        if kind == "PROXY_RESULT_ENTRANTS_2026":
+            return []
+        if kind != "FIA_ENTRY_LIST_DOCUMENT":
+            return [f"unknown entry list source {kind}"]
+        # Retrospective fetch: the document's own publication time stands in for the capture time.
+        pub, fp1 = src.parse_utc(entry_list["source"].get("published_utc")), src.parse_utc(plan.get("fp1_start_utc"))
+        if pub is None or fp1 is None or pub >= fp1:
+            return [f"FIA entry list published {entry_list['source'].get('published_utc')} not before FP1 start {plan.get('fp1_start_utc')}"]
         return []
     probs = []
     if kind != "FIA_ENTRY_LIST_DOCUMENT":
@@ -266,7 +302,8 @@ def forecast_from_frozen(out_dir, frozen, events, snap, layers, n_sims, prior):
 
 
 # --------------------------------------------------------------------------- the weekend
-def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, practice_source=None, entry_list=None):
+def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, practice_source=None, entry_list=None,
+                fia_pdf=None):
     if mode == "live_2027":
         raise LivePathNotEnabled("live 2027 lock path is off: switching it on is Matt's decision (decision brief first)")
     if mode not in MODES:
@@ -304,12 +341,34 @@ def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, pr
     ev = next(e for e in events if e.season == season and e.round == rnd)
 
     # ---- stage 2: entry list
-    if entry_list is None:
-        entry_list = src.entry_list_proxy_2026(ev, plan["meeting_key"])
+    el_hold = []
+    proxy = src.entry_list_proxy_2026(ev, plan["meeting_key"]) if season == 2026 else None
+    if entry_list is None and fia_pdf:
+        import fia_entry_list_v1 as fia
+        try:
+            entry_list = fia_entry_list_2026(rnd, plan, events, fia_pdf)
+        except fia.EntryListHold as e:
+            el_hold = [f"FIA entry list HOLD: {e}"]
+    if entry_list is None and not el_hold:
+        entry_list = proxy
+    if el_hold:
+        stage("entry_list", "HOLD", problems=el_hold)
+        rec = dict(d2.compute_gate(c, [], None, binding), pipeline=PIPELINE_ID)
+        rec = dict(rec, status=d2.MISSED, reasons=list(rec["reasons"]) + el_hold)
+        sha = store.put_lock(rec)
+        stage("lock", rec["status"], sha256=sha)
+        return finish(out_dir, store, stages, rec, config, binding, code_hashes, inputs_sha, selection_sha, t0, cpu0, sha)
     el_probs = entry_list_check(mode, entry_list, plan)
+    if proxy is not None and entry_list is not proxy:
+        a = {(e["car_number"], e["driver_id"], e["constructor_id"]) for e in entry_list["entries"]}
+        b = {(e["car_number"], e["driver_id"], e["constructor_id"]) for e in proxy["entries"]}
+        stage("entry_list_vs_proxy", "SAME" if a == b else "DIFFERENT",
+              only_entry_list=sorted(a - b), only_proxy=sorted(b - a))
     el_sha = write_canonical(os.path.join(out_dir, "inputs", "entry_list.json"), entry_list)
     stage("entry_list", "OK" if not el_probs else "FAIL", source=entry_list["source"]["kind"], sha256=el_sha,
-          n_entries=len(entry_list["entries"]), captured_utc=entry_list.get("captured_utc"), problems=el_probs)
+          n_entries=len(entry_list["entries"]), captured_utc=entry_list.get("captured_utc"),
+          published_utc=entry_list["source"].get("published_utc"), new_to_model=entry_list.get("new_to_model"),
+          problems=el_probs)
 
     # ---- stage 3: practice capture, one per required session
     if practice_source is None:
@@ -482,13 +541,14 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--sims", type=int, default=base.N_SIMS)
     r.add_argument("--mode", default="replay_2026", choices=MODES)
+    r.add_argument("--fia-pdf", help="file name of a frozen FIA entry list under data/weekend_2027/fia_entry_lists/2026")
     s = sub.add_parser("score")
     s.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "run":
         if a.mode == "replay_2026" and a.season != rc.DEV_SEASON:
             raise SystemExit("replay_2026 mode is for the 2026 season")
-        m = run_weekend(a.season, a.round, a.out, a.mode, a.sims)
+        m = run_weekend(a.season, a.round, a.out, a.mode, a.sims, fia_pdf=a.fia_pdf)
         print(json.dumps({k: m[k] for k in ("opportunity_id", "final_status", "lock_sha256")}, indent=1))
         for st in m["stages"]:
             print(f"  {st['stage']:<22} {st['status']}")

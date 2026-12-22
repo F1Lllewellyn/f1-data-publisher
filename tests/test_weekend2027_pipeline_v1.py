@@ -213,6 +213,24 @@ class TestEntryListAndLiveRules(Base):
         self.assertEqual(fev.quali, {})
 
 
+class TestFiaEntryListInPipeline(Base):
+    PDF = "2026_belgian_grand_prix_-_entry_list.pdf"
+
+    def test_belgium_locks_on_fia_list_same_as_proxy(self):
+        out, m = self.run_wk(10, FakeSource(1290), fia_pdf=self.PDF)
+        self.assertEqual(m["final_status"], d2.LOCKED)
+        st = {s["stage"]: s for s in m["stages"]}
+        self.assertEqual(st["entry_list"]["source"], "FIA_ENTRY_LIST_DOCUMENT")
+        self.assertEqual(st["entry_list"]["published_utc"], "2026-07-17T09:56:00Z")
+        self.assertEqual(st["entry_list_vs_proxy"]["status"], "SAME")
+        self.assertTrue(vw.verify(out)["all_pass"])
+
+    def test_wrong_weekend_list_is_missed(self):
+        # Hungary's list on the Belgium weekend: published after Belgium FP1, so never admitted.
+        out, m = self.run_wk(10, FakeSource(1290), fia_pdf="2026_hungarian_grand_prix_-_entry_list.pdf")
+        self.assertEqual(m["final_status"], d2.MISSED)
+
+
 class TestTamper(Base):
     def setUp(self):
         super().setUp()
