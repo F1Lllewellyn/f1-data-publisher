@@ -1,0 +1,55 @@
+rev4_factor,factor,rev4_class,first_workbook_version,first_sheet,workbook_evidence,workbook_evidence_note,in_2026_github_producer,status_2027,status_note,rev4_origin_credit
+1,Circuit layout and length,S,v1 original,Track Profiles; Model Weights track columns,DESCRIPTIVE,Qualitative track types; v2 Race Type Templates set per-type weights by hand,No,PARTLY_TESTED,Track class used inside challenger track-type layer (dropped); per-factor template weights never tested,"L: Track Profiles, Race Type Templates"
+2,"Corner-speed mix (low, medium, high)",M,v1 original,Track Profiles,NAMED,No corner-speed metric computed,No,NOT_CODED,,"B: Track Profiles, FastF1 Sector Profile v15; R4"
+3,Pit-lane time loss,S,v1 original,Pit Stops,DESCRIPTIVE,"Pit stop times R1-5 (v5 Pit Stop Summary, v6 Team Pit KPIs)",No,NOT_CODED,rev4 static factor,"L: Pit Stops, Pit Strategy KPIs 2026"
+4,Elevation and air density (the air itself),S,v16,Elevation Air Density v16,FRAMEWORK,"Test library, status pending; v25 made it a gated context modifier",No,NOT_CODED,,"L: Elevation Air Density v16, Density Inputs v16"
+5,How the car responds to air density,D,v16,Density Tests v16,FRAMEWORK,Pending,No,NOT_CODED,,"B: Density Track Matrix v16, Density Tests v16; R1"
+6,Weather climatology,S,v1 original,Weather,DESCRIPTIVE,SunCloud 2023-24 partial join; radiation fields zero,No,NOT_CODED,"Archives hold weather 2023 (104 sessions), 2024 (21), 2025 none","L: Weather, SunCloud Model v8, Track Sun Profiles v8"
+7,Race-day weather (forecast),S (input),v1 original,Weather,NAMED,Race-day weather typed by hand; v29 found no verified forecast,No,NOT_CODED,"Input, not learned","L: Weather, Weather Backfill Manifest v8"
+8,Sun and cloud effect on track temperature,S,v8,SunCloud Model v8,FRAMEWORK,Hypothesis SC-01..; could not test (radiation zero),No,NOT_CODED,,"L: SunCloud v8, SunCloud Hypothesis Tests, Lap SunCloud Tracker"
+9,"Track surface, abrasion, evolution",S,v9,Weather Tyre Surface Index,DESCRIPTIVE,Index sheet; no predictive test,No,NOT_CODED,,"L: Weather Tyre Surface Index, Track Profiles"
+10,Wall proximity and street character,S,v1 original,Track Profiles,NAMED,Street/wall class; v29 risk index qualitative,No,PARTLY_TESTED,Street class inside dropped track-type layer,"L: Track Profiles; ledger ""low-overtake/wall-proximity"" (21 rows)"
+11,Wind,S,v1 original,Weather,NAMED,,No,NOT_CODED,,L: Weather; Track Sun Profiles v8
+12,Wet-weather crossover,M,v1 original,Tyres; Weather,NAMED,,No,NOT_CODED,,"B: Weather, Tyres; R5"
+13,Overtaking difficulty,M,v9,Track Sensitivity Index,DESCRIPTIVE,Grid-to-finish by team (v9 Race Conversion Index),No,NOT_CODED,"Baseline beta captures average grid-finish disorder, not per-track","B: Track Profiles, Track Sensitivity Index; R3, R8"
+14,Qualifying importance and pole conversion,M,v6,Qual Race Conversion,IN_SAMPLE,v17 Qual Conversion: pole won 4 of 5 (R1-5),Grid weight 0.62 post-qualifying,BASELINE,Power-law Plackett-Luce on grid order,"L: Track Profiles, Qual Race Conversion, Race Conversion Index, Component Audit"
+15,Safety-car base rate,"S, with D residual",v7,Simulation Inputs v7,NAMED,SC probability listed as an input; never quantified,No,NOT_CODED,,"L: Monte Carlo Inputs Live, Track Profiles; ledger ""race-control optionality"" (17 rows)"
+16,Virtual safety-car rate,M,v9,Monte Carlo Inputs Live,NAMED,,No,NOT_CODED,,L: Monte Carlo Inputs Live
+17,Lap-1 position shuffle,D,v1 original,Starts Lap1,DESCRIPTIVE,v10 Ferrari lap-1 gain +1.80 vs non-Ferrari +0.29 (R1-5),No,NOT_CODED,rev4 rank 3,"B: Starts Lap1, FastF1 Starts v15, Ferrari Start Hypothesis v10; R6, R9"
+18,Restart behaviour,D,v1 original,Starts Lap1,NAMED,,No,NOT_CODED,,"L: Starts Lap1, Team Innovation Matrix v11 (Ferrari restart)"
+19,Clean air vs dirty air,M,v1 original,Clean Air,DESCRIPTIVE,"v6 CleanAir Proxy, v7 gap model, v18 OpenF1 clean air; proxy only",No,NOT_CODED,,"B: Clean Air, Clean-Air Gap Model v7, CleanAir Proxy 2026; R2, R4"
+20,Number of stops and strategy space,M,v1 original,Strategy Decisions,DESCRIPTIVE,v6 Pit Strategy KPIs,No,NOT_CODED,,"L: Strategy Decisions, Pit Strategy KPIs 2026"
+21,Tyre degradation,M,v6,Stint Deg KPIs 2026,DESCRIPTIVE,"v7 Tyre Deg Curves, v15 FastF1 tyre deg (4 sessions)",No (degradation term from team prior),NOT_CODED,,"B: Tyre Deg Curves v7, Stint Deg KPIs 2026, FastF1 Tyre Deg v15; ledger ""tyre/thermal""; R5"
+22,Brake thermal load,M,v15 (labelled v14),Brake Thermal Tracker v14,FRAMEWORK,v26 candidate test incomplete (blank race rows),No,NOT_CODED,,"B: Brake Thermal Tracker v14, Brake Track Matrix v14, FastF1 Braking v15; R1"
+23,DNF and retirement rate,D,v1 original,Reliability Log,DESCRIPTIVE,v6 Reliability KPIs (Red Bull 30%); not joined to forecasts (VER 5-6% typed),Risk from team prior only,BASELINE,"Field non-finish rate, 2026 only, Jeffreys prior (DR-014, DR-017)","L: Reliability Log, Reliability KPIs 2026; ledger ""reliability/readiness"" (44 rows)"
+24,Penalties and stewarding,M,v1 original,Penalties,NAMED,,No,NOT_CODED,,L: Penalties
+25,Sprint-weekend format,S,none,ledger only,NAMED,Unified ledger 'sprint-weekend separation',No,RULE,D2 sprint rule,"L: ledger ""sprint-weekend separation"" (14 rows)"
+26,Qualifying format and grid size,D,none,2026 rules,NAMED,,No,RULE,22-car roster handling,R: R7
+27,Car or chassis pace,D,v1 original,Model Weights (car/chassis 0.25); v9 True Pace Index,DESCRIPTIVE,True Pace Index R1-5; v23 search favoured practice delta (in-sample),Fixed 2025 TEAM_PRIOR,CHALLENGER_KEPT,"Team pace layer (FP1/FP2 long runs + qualifying deficit), kept at all gates","L: Model Weights, True Pace Index, Team Profiles, Team Pace KPIs 2026"
+28,Energy deployment and super-clipping,"D, split at Miami",v11,Engineering Themes v11,FRAMEWORK,"ENG-001/002, TEST-001/002 pending; v15 FastF1 deployment proxy 4 sessions",No,NOT_CODED,,"B: Engineering Themes v11 ENG-001/002, FastF1 Deployment v15, Innovation Hypothesis Tests v11 TEST-001/002; R1, R8, R9"
+29,Active-aero and PU synchronisation,D,v11,Engineering Themes v11,FRAMEWORK,Pending,No,NOT_CODED,,B: Engineering Themes v11 ENG-003; R2
+30,Overtake Mode and boost effectiveness,"D, split at Miami",none,2026 rules,NONE,,No,NOT_CODED,,"R: R3, R8, R9"
+31,Launch and turbo response,"D, split at Miami",v10,Ferrari Start Hypothesis v10,DESCRIPTIVE,Lap-1 gains by PU family R1-5; not tested out of sample,No,NOT_CODED,See factor 17,"B: Ferrari Start Hypothesis v10, Ferrari Start Evidence v10, Team Innovation Matrix v11; R6, R9"
+32,PU family effect,D,v1 original,Team Profiles,DESCRIPTIVE,v17 Weight Updates qualitative,No,CHALLENGER_KEPT,PU-family non-finish layer kept pre-qualifying only,"L: Team Profiles, Team Innovation Matrix v11, Weight Updates v17"
+33,Cooling and packaging,M,v11,Engineering Themes v11,FRAMEWORK,TEST-004 pending,No,NOT_CODED,,"L: Engineering Themes v11 ENG-005, TEST-004"
+34,Balance (understeer or oversteer),D,v13,Balance State Tracker v13,FRAMEWORK,v15 FastF1 balance proxy 4 sessions,No,NOT_CODED,,"L: Balance State Tracker v13, Balance Track Matrix v13, FastF1 Balance v15"
+35,Reliability hazard,D,v1 original,Reliability Log,DESCRIPTIVE,Same as factor 23; v9 weight 8 to 10,Team prior x 0.08 + missing-file penalty,CHALLENGER_KEPT,"Via PU-family layer; per-car health hazard is rev4 rank 1, not built","L: Reliability Log, Feature Weight Calibration, Mechanical Systems, Component Audit"
+36,Upgrades and spec changes,D,v1 original,Upgrades & Specs,NAMED,,No,NOT_CODED,,B: Upgrades & Specs; R10
+37,Pit-crew stationary time,M,v1 original,Pit Stops,DESCRIPTIVE,v6 Team Pit KPIs,No,NOT_CODED,,"L: Team Pit KPIs 2026, Pit Stops"
+38,Team strategy quality,M,v1 original,Strategy Decisions; Model Weights,NAMED,,No,NOT_CODED,,"L: Strategy Decisions, Model Weights; Barcelona lesson UCMIL-0090"
+39,Team operations and resources,M,v1 original,Team Profiles,NAMED,,No,NOT_CODED,,B: Team Profiles; R10
+40,New-entrant penalty,D,none,2026 grid,NONE,Producer TEAM_PRIOR lacks Audi and Cadillac,Generic default,PARTLY,"Challenger fits 2026-only team values, so new entrants get data from round 1",R: 2026 grid
+41,Driver raw speed vs team-mate,M,v1 original,Driver Profiles,DESCRIPTIVE,v6 Driver Pace KPIs,No,CHALLENGER_DROPPED,Team-mate gap layer dropped at every gate,"B: Driver Profiles, Driver Pace KPIs 2026; R8"
+42,Aggressive precision at street circuits,M,v1 original,"Model Weights (0.08, street 0.18)",POSTHOC,Credited from Monaco qualifying reconstruction after the session,No,CHALLENGER_DROPPED,Nearest coded test is team-mate gap (dropped),"L: Driver Profiles, Component Audit, Feature Attribution v7, v24 Monaco Lesson"
+43,Wall risk and error rate,M,v2,Component Audit,POSTHOC,Leclerc wall contact used after the fact,No,NOT_CODED,,"L: Component Audit (""aggression and error-risk must be split"")"
+44,Wet-weather skill,M,v1 original,Driver Profiles,NAMED,,No,NOT_CODED,,"L: Driver Profiles, Weather Tyre Surface Index"
+45,Tyre management,M,v1 original,Driver Profiles,NAMED,,No,NOT_CODED,,L: Driver Profiles
+46,Energy-management skill,D,none,2026 rules,NONE,,No,NOT_CODED,,R: R8
+47,Pressure and team-mate dynamics,M,v1 original,Human Factors,NAMED,Narrative in v29 and Monaco debrief,No,NOT_CODED,,"L: Human Factors, Driver Profiles"
+48,Track-type affinity,M,v13,Balance Driver Fit v13,IN_SAMPLE,v22 dynamic weights lowered pre-session qualifying (1 of 6 poles); v24 Monaco lesson,No,CHALLENGER_DROPPED,Track-type affinity dropped at every gate; rev4 rank 4 retest,"L: Balance Driver Fit v13, v24 Monaco Lesson"
+49,FP3 and Q2 momentum,D (weekend-specific),v1 original,"Model Weights (0.07, street 0.14)",POSTHOC,Weight raised 15 to 22 after Monaco qualifying; v21 practice KPIs cover R1-5 FP1/FP2 only,No (practice affects readiness score only),PARTLY,"Challenger uses FP1/FP2 long runs; FP3 excluded (Amendment 1), rev4 rank 2","L: Feature Weight Calibration, Component Audit (weight raised from 15 to 22)"
+50,Friday-dominance decay,D,v2,Component Audit,POSTHOC,Invented after the pre-session tracker picked Leclerc,No,NOT_CODED,Not a separate 2027 factor,"L: Component Audit, Feature Attribution v7"
+51,Session coverage and data quality,Input gate,v9,Data Quality Score,DESCRIPTIVE,,Source readiness scales probabilities,RULE,Fail-closed roster and coverage checks; MISSED_DEADLINE,"L: Session Coverage v17, Data Quality Score"
+52,Market benchmark,"Comparison only, never a feature until it proves itself",v1 original,Market Benchmarks,NONE,Never logged,No,RULE,Benchmark only; capture odds at each 2027 lock,"L: Market Benchmarks, Model Disagreement"
+53,"Public, social and radio signals",Watch-level only,v12,Public Social Signals v12,FRAMEWORK,,No,RULE,"Watch-level only, needs pre-lock timestamp","L: Public Social Signals v12, Signal Tests v12, Radio Hypotheses"
+54,Post-start update (two-stage forecast),Process rule,v2,Component Audit (Canada),IN_SAMPLE,v17 post-DNS update cut rank error 4.0 to 2.98 (reconstruction),No,NOT_CODED,"Two-stage post-start forecast proposed, not built","L: Component Audit (Canada), Model Alerts v7"
