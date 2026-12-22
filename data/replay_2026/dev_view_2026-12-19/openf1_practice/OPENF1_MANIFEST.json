@@ -1,0 +1,42 @@
+{
+  "dev_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "files": {
+    "openf1_practice_2026_dev_r1-11.json": {
+      "bytes": 2014252,
+      "sha256": "6e49d7bc74edc8297b9ee0f90b6357d59fbf1e277be2732192ba727540899d0a"
+    }
+  },
+  "lineage": {
+    "openf1_practice_2026_dev_r1-11.json": {
+      "filter": "meeting_key -> round (verified crosswalk) in dev_rounds",
+      "meetings_kept": [
+        1279,
+        1280,
+        1281,
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291
+      ],
+      "source_file": "openf1_practice_2026.json",
+      "source_sha256": "b90154dc8d8c2f858e1ad0eb3158db05ea5331ca01df0493074e3d3a4d27370f"
+    }
+  },
+  "schema": "replay2026_dev_view_v1"
+}

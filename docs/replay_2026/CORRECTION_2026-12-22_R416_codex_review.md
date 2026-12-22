@@ -1,0 +1,22 @@
+# Correction 2026-12-22: Codex PR #416 review findings R416-1..4
+
+Review: `2026-12-22_0854_Toronto_Codex_Review_PR412_PR414_PR416_PR418.md` (Drive 06_cross_agent_handoff).
+Code commit 767dd95a0. Run v3: `data/replay_2026/runs/2026-12-22_lock_d2_dev_r1-11_v3` (v1 and v2 kept unchanged).
+Offline only; nothing that runs live changed. Sealed 2026 R12-23 not opened.
+
+| Finding | Disposition | What changed | Tests |
+|---|---|---|---|
+| R416-1 negative/out-of-session laps accepted as session end | VERIFIED, fixed | `d2_gate_v1.observe_session_end`: a timed lap needs finite duration in (0, 2 h], an offset-aware start and end inside [scheduled start - 15 min, scheduled end + 3 h], and a driver from the session's driver list. Snapshot session start/end must equal the timetable. Any bad lap makes the end UNPROVEN -> MISSED (Q2). A timed lap with no start is bounded by the same driver's next lap start (real OpenF1 pattern, 2 laps in R6 FP1/FP3). An untimed lap's start counts as evidence the session was still running. Label: `OBSERVED_LAST_VALID_LAP_PROXY (not a certified session end)`. | `ObservedEndProxyTests` (8), harness scenarios `negative_lap_duration_unproven_end`, `out_of_session_lap_timestamp` |
+| R416-2 ledger and store could disagree after demotion; binding was code/config only | VERIFIED, fixed | One authoritative `records` list, replaced by index after entry-list demotion or a forecast failure (now an explicit MISSED with reason, never a skip). Per-opportunity `input_binding` over: code/config, schedule inputs manifest, crosswalk record, Jolpica + view manifest, practice view manifest, each admitted session's canonical bytes, selection report. Recomputed from disk before every score and again at read-back. `check_consistency` asserts ledger == store lock == hybrid status, score file iff LOCKED, whitelist complete. | `test_demotions_keep_ledger_store_and_hybrid_identical`, `test_input_binding_covers_actual_inputs` |
+| R416-3 hybrid accepted duplicate/omitted ids | VERIFIED, fixed | `hybrid_scorecard(opps, models, expected_ids)`: exact unique whitelist fixed before any model runs; duplicate, omitted, unknown or extra ids, unknown models, missing or non-finite metrics all raise. Pairs report locked-only and full-denominator means together. | `test_whitelist_rejects_duplicate_omitted_unknown_and_nonfinite`, `test_skipping_a_hard_race_cannot_improve_the_headline` |
+| R416-3 claim that the headline "cannot be gamed" | AGREE with Codex, wording withdrawn | The headline removes the incentive to skip a race the model expects to score worse than equal chances on; it does not stop every manipulation (e.g. choosing which races count before the whitelist is fixed, or a weak equal-chances floor). Correct statement: "skipping cannot improve the headline relative to scoring the race at least as well as equal chances". | as above |
+| R416-4 one-shot claim accepted empty approval | VERIFIED, fixed | Exact approval schema (`APPROVAL_KEYS`): nonempty 64-hex input map and code digest, nonempty unique integer targets, `synthetic is True`, approval and claim ids. A claim consumes the authorization (`approval_id`) and the claim id, each O_EXCL; attempted inputs, code and target set are validated. | 3 new claim tests (18 malformed approvals, 6 malformed attempts, repeat claims) |
+| R416-4 deny-by-default for mixed 2026 inputs | VERIFIED, fixed | `DevViewSnapshot.load` refuses any season-2026+ or undated original unless served from the view or allow-listed (`schedule_2026.json`). Practice view lineage must equal the pinned original sha256 `b90154dc...`. | `test_dev_view_snapshot_denies_current_season_originals_by_default`, `test_practice_view_lineage_must_match_pinned_original` |
+| R416-4 docs said mixed files are never opened | VERIFIED, corrected | README, leakage record, firewall and run docstrings now say the replay RUN never opens them; the one-off view builder does, to filter by identity. | n/a |
+
+## Run v3 vs v2
+- 11/11 LOCKED_RECONSTRUCTED; 12 SEALED_NOT_RUN; consistency PASS (11 bindings revalidated at read-back).
+- Scores identical to v2: baseline 0.3416, challenger 0.3166, challenger - baseline -0.0250 (CI90 -0.0343 to -0.0158). In-sample, not confirmatory.
+- Smallest input margin 55.4 min (Australia), unchanged.
+- 3 of 25 observed ends moved LATER by under 0.1 s (R1 FP2, R6 FP2, R6 FP3), because an untimed lap's start now counts; margins unchanged at one decimal.
+- Tests: 70 replay, 43 model; fault harness 24/24.

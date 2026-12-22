@@ -1,0 +1,24 @@
+{
+  "authority_order": "formula1.com official timetable > Jolpica > OpenF1; any disagreement on a qualifying-type start is a HOLD, never resolved by guessing",
+  "files": {
+    "lock_timing_2026_2027.csv": {
+      "bytes": 17372,
+      "sha256": "27398574a9845f81b18f0784c785af335bdbe69e6a6a665c09833249031ab96b"
+    },
+    "of2026.json": {
+      "bytes": 48130,
+      "sha256": "f76bc38e3326eec1d43b5108e323dc197f1b690cd9e505c47210414de819e61b"
+    },
+    "of2026_lastpractice_laps.json": {
+      "bytes": 4266,
+      "sha256": "b3f91a90fb4106eee1bda6ec45b4c0d58277d8d2d784fd27484f97b9be6593c5"
+    }
+  },
+  "provenance": {
+    "lock_timing_2026_2027.csv": "Built 2026-12-18 from formula1.com race pages (times UTC) + official F1 Fantasy Strategist articles; project files f1-evidence/lock_timing_2026-12-18/, Drive folder 1pFJ2WOokpP1CtU-apBoF_QO1TPXuJ9l5, manifest rows SC-2026-12-18-LOCK-001..003",
+    "of2026.json": "OpenF1 /v1/sessions?year=2026 raw response captured 2026-12-18 (same evidence folder)",
+    "of2026_lastpractice_laps.json": "OpenF1 /v1/laps summary of the last practice per 2026 round, captured 2026-12-18 (same evidence folder)"
+  },
+  "purpose": "Frozen schedule/timing inputs for the offline 2026 replay D2 gate (no new fetches; copied from retained evidence)",
+  "time_convention": "naive timestamps in the CSV are UTC (documented in LOCK_TIMING_FINDINGS.md)"
+}
