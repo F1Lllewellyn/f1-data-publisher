@@ -1,0 +1,17 @@
+{
+  "capture_class": "RETROSPECTIVE_FETCH (fetched after the season; publication time is the document's own Date/Time)",
+  "fetched_utc": "2026-12-22T01:58:00Z",
+  "files": {
+    "2026_belgian_grand_prix_-_entry_list.pdf": {
+      "bytes": 448573,
+      "sha256": "32982dad5c8fd525144e3cd41c57e402ce0e42ce774422c0f1c8109673f6e369",
+      "url": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_entry_list.pdf"
+    },
+    "2026_hungarian_grand_prix_-_entry_list.pdf": {
+      "bytes": 452084,
+      "sha256": "9b2258e17e28b648fef2feac946a40fa822c9f08828b62df2273911e8364d0bc",
+      "url": "https://www.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_entry_list.pdf"
+    }
+  },
+  "source": "https://www.fia.com/system/files/decision-document/<file>"
+}

@@ -1,0 +1,59 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "V1 store chain and digests",
+      "detail": "",
+      "result": "PASS"
+    },
+    {
+      "check": "V2 lock digest",
+      "detail": "lock 205b56c048a9d176",
+      "result": "PASS"
+    },
+    {
+      "check": "V4a deadline recomputed",
+      "detail": "deadline 2026-07-18T13:30:00Z cutoff 2026-07-18T13:00:00Z",
+      "result": "PASS"
+    },
+    {
+      "check": "V5a frozen inputs digest",
+      "detail": "",
+      "result": "PASS"
+    },
+    {
+      "check": "V5b frozen input files",
+      "detail": "2 files",
+      "result": "PASS"
+    },
+    {
+      "check": "V3 raw captures re-derive the frozen sessions",
+      "detail": "3 sessions",
+      "result": "PASS"
+    },
+    {
+      "check": "V4b capture timing",
+      "detail": "all captures durable before cutoff and complete",
+      "result": "PASS"
+    },
+    {
+      "check": "V4c lock not after deadline",
+      "detail": "simulated lock 2026-07-18T13:00:01Z deadline 2026-07-18T13:30:00Z",
+      "result": "PASS"
+    },
+    {
+      "check": "V6 roster = entry list",
+      "detail": "22 entries, source PROXY_RESULT_ENTRANTS_2026",
+      "result": "PASS"
+    },
+    {
+      "check": "V7 forecasts recomputed from frozen inputs",
+      "detail": "byte-identical",
+      "result": "PASS"
+    }
+  ],
+  "locked": true,
+  "schema": "weekend_verify_v1",
+  "status": "LOCKED_RECONSTRUCTED",
+  "verified_utc": "2026-12-20T14:06:30Z"
+}

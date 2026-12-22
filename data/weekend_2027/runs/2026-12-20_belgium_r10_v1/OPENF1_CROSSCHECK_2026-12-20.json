@@ -1,0 +1,176 @@
+{
+  "generated_utc": "2026-12-20T14:03:14Z",
+  "note": "evidence only; never an input to a lock",
+  "provider": "https://api.openf1.org/v1",
+  "schema": "weekend_openf1_crosscheck_v1",
+  "sessions": [
+    {
+      "captured_now_utc": "2026-12-20T14:02:40Z",
+      "drivers": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 22,
+        "n_now": 22,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "laps": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 486,
+        "n_now": 486,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "raw_files": {
+        "drivers": {
+          "bytes": 9013,
+          "sha256": "975c93579c9caff31c244aa6b39508695e9dad0e36bda51cb3327b440ed3bcd0",
+          "url": "https://api.openf1.org/v1/drivers?session_key=11327"
+        },
+        "laps": {
+          "bytes": 242977,
+          "sha256": "b61f842fd41ba1558da286a6828abdc04145042fb9a18900f2d5859b9789b218",
+          "url": "https://api.openf1.org/v1/laps?session_key=11327"
+        },
+        "sessions": {
+          "bytes": 384,
+          "sha256": "40a1de25f42388b13fd5eede65765bcc3636af0a31b694612052b77c0e8b39c6",
+          "url": "https://api.openf1.org/v1/sessions?session_key=11327"
+        },
+        "stints": {
+          "bytes": 12167,
+          "sha256": "e1dd5a184747317b3971832710f787f5d74d86ae4670bfdecdf9e57ae2e4bc9c",
+          "url": "https://api.openf1.org/v1/stints?session_key=11327"
+        }
+      },
+      "session_key": 11327,
+      "session_name": "Practice 1",
+      "stints": {
+        "changed": 5,
+        "changed_fields": [
+          "tyre_age_at_start"
+        ],
+        "identical": false,
+        "n_frozen": 84,
+        "n_now": 84,
+        "only_frozen": 0,
+        "only_now": 0
+      }
+    },
+    {
+      "captured_now_utc": "2026-12-20T14:02:52Z",
+      "drivers": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 22,
+        "n_now": 22,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "laps": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 394,
+        "n_now": 394,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "raw_files": {
+        "drivers": {
+          "bytes": 9166,
+          "sha256": "010da022f00a35885f0bdce063a4070d9249cb0384f1e8effe2ccfdc0992045c",
+          "url": "https://api.openf1.org/v1/drivers?session_key=11328"
+        },
+        "laps": {
+          "bytes": 195331,
+          "sha256": "c94f588c74c88ad6f118be9aa5d9e8a005bdee0b2e86be1359d2574b3d6e2c8a",
+          "url": "https://api.openf1.org/v1/laps?session_key=11328"
+        },
+        "sessions": {
+          "bytes": 384,
+          "sha256": "ada0c5f46da1153a2a0e90955225fd34c556b230600ede84f9fb2e93318962c0",
+          "url": "https://api.openf1.org/v1/sessions?session_key=11328"
+        },
+        "stints": {
+          "bytes": 14076,
+          "sha256": "ce41fd9e291cde2aecc73136dc3dcef04517fff0c84088aeaf34b5e92093ff20",
+          "url": "https://api.openf1.org/v1/stints?session_key=11328"
+        }
+      },
+      "session_key": 11328,
+      "session_name": "Practice 2",
+      "stints": {
+        "changed": 6,
+        "changed_fields": [
+          "tyre_age_at_start"
+        ],
+        "identical": false,
+        "n_frozen": 97,
+        "n_now": 97,
+        "only_frozen": 0,
+        "only_now": 0
+      }
+    },
+    {
+      "captured_now_utc": "2026-12-20T14:03:03Z",
+      "drivers": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 22,
+        "n_now": 22,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "laps": {
+        "changed": 0,
+        "changed_fields": [],
+        "identical": true,
+        "n_frozen": 417,
+        "n_now": 417,
+        "only_frozen": 0,
+        "only_now": 0
+      },
+      "raw_files": {
+        "drivers": {
+          "bytes": 9166,
+          "sha256": "cb36343a076118001d5635192911aa96c9517505015224a47a96babd0546a6a7",
+          "url": "https://api.openf1.org/v1/drivers?session_key=11329"
+        },
+        "laps": {
+          "bytes": 208250,
+          "sha256": "d1f0e717eee673b821d4b856f5726aaf5818ab138b57adc3c9913b176f0acb0e",
+          "url": "https://api.openf1.org/v1/laps?session_key=11329"
+        },
+        "sessions": {
+          "bytes": 384,
+          "sha256": "84ae87f3fd186c6d27159d057150ce39661343e824e125e65f16ce4f26064596",
+          "url": "https://api.openf1.org/v1/sessions?session_key=11329"
+        },
+        "stints": {
+          "bytes": 11815,
+          "sha256": "b6d0b9c5b550aeb3bcbf62f5934b2d641a8db4fc477c3d244c2b062f1d78d5ca",
+          "url": "https://api.openf1.org/v1/stints?session_key=11329"
+        }
+      },
+      "session_key": 11329,
+      "session_name": "Practice 3",
+      "stints": {
+        "changed": 13,
+        "changed_fields": [
+          "tyre_age_at_start"
+        ],
+        "identical": false,
+        "n_frozen": 82,
+        "n_now": 82,
+        "only_frozen": 0,
+        "only_now": 0
+      }
+    }
+  ]
+}
