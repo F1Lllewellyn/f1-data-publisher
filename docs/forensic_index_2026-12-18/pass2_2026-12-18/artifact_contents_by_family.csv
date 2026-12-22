@@ -1,0 +1,51 @@
+family,live_count,GB,artifacts_opened,members_listed,pct_member_paths_in_git_main,sole_copy,copied_to_drive_rescue,contents
+f1-automated-forecast-gate-orchestrator-v1,185,92.4,4,45915,99.9,no (in git),0,Mirror of repo latest/+history/ (lightweight closure snapshots etc); newest runs only 4 status files
+f1-peak-elite-control-room-runtime,363,88.81,4,220474,100.0,no (in git),0,Mirror of repo latest/+history/ incl session_data_processor; + _runtime logs
+f1-1b-control-room-output-contract-context-v26-diagnostics,354,70.13,4,245848,100.0,no (in git),0,Mirror of repo latest/+history/; newest runs 33 status files
+f1-session-data-processor-loop-v1,150,30.44,3,74359,100.0,no (in git),0,Mirror of repo history/session_data_processor
+openf1-prerace-auto-checkpoint,41,13.23,4,9285,0.0,no (subset of run-24 + -21),0,Same as final
+openf1-prerace-auto-final,30,12.61,3,8527,0.0,no (subset of run-24 + -21),0,"OpenF1 parquet, cumulative daily; all sessions inside run-24 + -21"
+f1-session-autorepair-integrated-runtime,143,6.2,3,15337,99.9,no (in git),0,Mirror of repo latest/session_data_processor + xlsx
+openf1-full-historical-auto-checkpoint,10,4.95,10,28510,0.0,"partly (11327,11379 only in -16..-22)",1,Same as final (pre-validation copy)
+openf1-full-historical-auto-final,8,4.9,8,28210,0.0,"partly (11327,11379 only in -16..-22)",1,"OpenF1 car_data/location parquet, cumulative; run-24 holds 93 sessions; -21 also holds 11327,11379 (not in run-24)"
+openf1-lightweight-source-closure,20,0.33,20,1200,0.0,,0,"Rolling CSV tables (intervals, position, weather, race control, team radio) + event closure stuck on meeting 1300 (Vegas); newest supersedes"
+f1-vegas-fp3-real-session-processor,1,0.23,1,29431,99.9,no (in git),0,Mirror of repo history/session_data_processor
+openf1-post-race-auto-final,12,0.18,12,769,0.0,YES for -27/-28/-29,3,OpenF1 car_data/location parquet for ONE race per week; -27/-28/-29 = Vegas/Qatar/Abu Dhabi races (only copies)
+openf1-post-race-auto-checkpoint,12,0.18,12,745,0.0,YES for -27/-28/-29,0,Same as final
+f1-live-source-feed-capture-experimental,41,0.11,3,11642,100.0,no (in git),0,Mirror of repo history/live_source_feed_capture (all no_capture since June)
+f1-cross-car-microdelta-forensics-v0,71,0.02,3,1890,100.0,no (in git),0,Mirror of repo history/cross_car_microdelta_forensics
+f1-autorepair-scheduled-runtime,360,0.0,18,79,0.0,,0,
+f1-season-archive-publisher-diagnostics,3,0.0,3,392,0.0,,3,
+dashboard-connector-scheduled-runtime,360,0.0,4,8,0.0,,0,
+issue-367-offline-replay-evidence,92,0.0,4,28,0.0,,0,
+f1-post-race-scoring-loop,19,0.0,4,116,0.0,,0,
+f1-lv2026-fp3-g1-original-source,1,0.0,1,82,97.6,,1,"Vegas FP3 event-source closure (position, race control, stints, team radio, weather)"
+f1-vegas-fp3-event-source-sandbox,1,0.0,1,82,48.8,,1,
+workbook-kpi-refresh-scheduled-runtime,375,0.0,4,4,0.0,,0,
+f1-forecast-use-dry-review,14,0.0,14,434,0.0,,14,
+f1-vegas-2026-live-packets,8,0.0,8,10,0.0,,8,One real capture: 14691046649 has 304 KB original live-timing packets + packet index; others custody manifest only
+f1-dry-forecast-cycle,7,0.0,7,217,0.0,,7,
+elite-weekend-engine-v2,12,0.0,12,233,0.0,,12,"Elite boards (reliability warning, DNF precursor, fantasy risk, model disagreement, promotion gate); locked ledger snapshot empty"
+sp2026-one-shot-live-source-preflight,1,0.0,1,15,40.0,,1,
+f1-2027-capture-drill,25,0.0,4,12,0.0,,0,
+dr002-revision-shadow,1,0.0,1,29,0.0,,1,"DR-002 shadow chain (producer, lock, outcome, revision)"
+dr002-frozen-producer-shadow,2,0.0,2,24,0.0,,2,
+f1-workbook-control-room-bridge,7,0.0,7,77,0.0,,7,
+f1-lv2026-original-source,1,0.0,1,7,0.0,,1,Original OpenF1 responses for Vegas FP3 (session 11415)
+f1-2027-watchdog-drill,41,0.0,4,4,0.0,,0,
+dr002-outcome-boundary-shadow,1,0.0,1,23,0.0,,1,DR-002 shadow: as above + outcome boundary receipt
+dr002-forecast-lock-shadow,1,0.0,1,18,0.0,,1,"DR-002 shadow: frozen producer code+forecast rows, lock receipt"
+f1-vegas-qualifying-original-openf1,1,0.0,1,6,0.0,,1,"Original OpenF1 responses (laps, race control, weather, drivers) for Vegas qualifying"
+dr002-weather-capture,2,0.0,2,12,0.0,,2,
+f1-2027-drive-copy-drill,15,0.0,15,15,0.0,,0,
+f1-peak-meta-bash-parity,4,0.0,4,16,0.0,,4,
+openf1-prerace-live-session-deferred,8,0.0,8,16,0.0,no (subset of run-24 + -21),8,
+f1-vegas-2026-fia-doc53-retro,11,0.0,11,11,0.0,,11,
+f1-qatar-2026-original-packets,14,0.0,14,14,0.0,,14,Custody manifest only: no packets captured
+f1-lv2026-fp3-live-wire,1,0.0,1,8,0.0,,1,
+f1-race-weekend-operating-rhythm,13,0.0,13,13,0.0,,13,
+dr002-shadow-execution,1,0.0,1,7,0.0,,1,
+f1-las-vegas-source-canary,1,0.0,1,6,0.0,,1,
+f1-2027-backstop,7,0.0,7,7,0.0,,0,
+f1-qatar-2026-packet-watchdog,5,0.0,5,5,0.0,,5,
+f1-issue367-v22-trigger-decision,1,0.0,1,1,0.0,,1,
