@@ -87,3 +87,20 @@ team text to constructor). A new driver, an unknown team or a number that differ
 is a HOLD, so the race is MISSED rather than forecast on a guessed roster (Abu Dhabi 2026: Camara,
 #51, was not in the R1-11 reference and holds). Tested on the real Abu Dhabi PDF (fixture,
 sha256 07feff9f...) and fetched live from www.fia.com on 2026-12-20 (22 entrants, 4 FP1-only).
+
+## Entry list v2: driver register and 2026 check (added 2026-12-22)
+
+Font size alone is not enough. The Belgium 2026 list puts Alonso's footnote inside the number run
+("141"), Hungary does the same on five rows ("121", "435", "773", "812", "874"), and Belgium's reserve
+row is set entirely in the small font. Each row now keeps its possible readings, and the frozen Jolpica
+driver register (`data/weekend_2027/registry/`) confirms the number by driver code. Structure check:
+every team has exactly 2 entrants. See `NEW_DRIVER_HANDLING_v1.md` for new drivers.
+
+2026 rounds 2-11: the FIA entry list equals the race entrant list in every round (car, driver, team),
+and its FP1-only reserves match the replay's practice-only drivers. Belgium re-run with the official
+list (`--fia-pdf 2026_belgian_grand_prix_-_entry_list.pdf`): LOCKED, verifier all PASS, forecasts
+identical to the proxy run.
+
+**Publication window (2027 design input):** FIA published the entry list 55-205 min before FP1 in 2026
+(China 55, Belgium 94, Hungary 115, Monaco 120, Austria 205). The before-FP1 capture must run inside that
+window, which needs on-demand timing, not cron (same decision as D01 item F2).
