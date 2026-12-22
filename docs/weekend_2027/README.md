@@ -104,3 +104,37 @@ identical to the proxy run.
 **Publication window (2027 design input):** FIA published the entry list 55-205 min before FP1 in 2026
 (China 55, Belgium 94, Hungary 115, Monaco 120, Austria 205). The before-FP1 capture must run inside that
 window, which needs on-demand timing, not cron (same decision as D01 item F2).
+
+## Codex review fixes R418-1..3 (added 2026-12-22, code ffb1c5c43)
+
+Codex review 2026-12-22_0854_Toronto (Drive 1RaZ5JKlLrVT5-U_4ByZ-WeJzoRKQOu6r) held this PR on three points.
+
+- **R418-1 capture admission.** `normalise_session` refuses a session row or any laps/stints/drivers
+  row with a missing or conflicting session_key/meeting_key (nothing is stripped before the check).
+  `capture_checks` now requires: the planned session (key, meeting, name, scheduled start);
+  capture start <= durable receipt < input cutoff (Codex's 13:00 capture / 12:00 receipt is refused);
+  capture start at or after the scheduled end, the provider's own date_end and the last valid lap;
+  every timed lap with a parseable UTC start inside the session and a finite positive duration
+  (`lap_end_evidence`, fail closed; at least one valid lap). The end is recorded as
+  OBSERVED_LAST_VALID_LAP_PROXY, never a certified session end. REST captures get a durable time
+  only from `LocalAtomicArchive` (O_EXCL write, fsync, read-back); a returned fetch is not a receipt.
+  A live lane still needs a trusted server-side receipt (Matt decision, not built).
+- **R418-2 entry list.** `entry_list_identity` applies to every source (proxy, FIA, caller-supplied):
+  season/round/meeting = plan; the frozen 2026 field (11 constructors x 2 = 22); unique cars and
+  drivers; for FIA documents the heading (e.g. 2026BELGIANGRANDPRIX), the Title "Entry List", an
+  www.fia.com decision-document URL and the digest in the frozen list manifest. The FIA mapper
+  refuses a document whose heading is not the target event before assigning identity. 2027 has no
+  frozen field yet, so every 2027 list HOLDs until it is set from an official source.
+  `verify_frozen` re-reads and checks every frozen input and the schedule/history/selection digests
+  and code binding before either model runs.
+- **R418-3 verifier.** New checks: V0 outer WEEKEND_RUN.json = store-bound RUN_MANIFEST.json; V4a
+  timetable recomputed from the crosswalk; V4d captured = planned required = admitted sessions; V4b
+  re-runs the capture rules against the crosswalk session rows; V5b/V5c history digests and the
+  earlier-weekend history re-derived; V6a entry list identity; V7a gate re-run; V9 code binding
+  (`--allow-code-drift` for runs made on older code; V7 still recomputes the forecasts).
+  `score` runs the verifier first and refuses to score on any failure. Write-once outputs use O_EXCL.
+
+New run `data/weekend_2027/runs/2026-12-22_belgium_r10_v2` (proxy and FIA list): both LOCKED, all
+checks pass, forecasts identical to v1 and to the PR 416 bench R10 lock. The v1 run is kept and also
+passes the new verifier with `--allow-code-drift`. Still stacked on PR 416; R416-1 (observed end)
+is that PR's fix, and this pipeline's own lap check is stricter and independent of it.

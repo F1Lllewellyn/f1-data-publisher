@@ -40,8 +40,11 @@ jobs:
         run: |
           python scripts/weekend_2027/weekend_pipeline_v1.py run --season 2026 --round 10 --out /tmp/wk_bel --sims 2000
           python scripts/weekend_2027/verify_weekend_v1.py --out /tmp/wk_bel
-      - name: Committed milestone run still verifies
+          python scripts/weekend_2027/weekend_pipeline_v1.py run --season 2026 --round 10 --out /tmp/wk_bel_fia --sims 2000 --fia-pdf 2026_belgian_grand_prix_-_entry_list.pdf
+          python scripts/weekend_2027/verify_weekend_v1.py --out /tmp/wk_bel_fia
+      - name: Committed runs still verify (made on earlier code; forecasts still recomputed)
         run: |
-          for d in data/weekend_2027/runs/*/run; do
-            python scripts/weekend_2027/verify_weekend_v1.py --out "$d" || exit 1
+          for d in data/weekend_2027/runs/*/run data/weekend_2027/runs/*/run_fia; do
+            [ -d "$d" ] || continue
+            python scripts/weekend_2027/verify_weekend_v1.py --out "$d" --allow-code-drift || exit 1
           done
