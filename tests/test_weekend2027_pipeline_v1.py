@@ -52,9 +52,10 @@ class FakeSource:
         if dur >= not_after:
             return None
         row = {k: s[k] for k in src.SESSION_FIELDS}
-        raw = {"sessions": json.dumps([row]).encode(), "laps": json.dumps(s["laps"]).encode(),
-               "stints": json.dumps(s["stints"]).encode(), "drivers": json.dumps(s["drivers"]).encode()}
-        sess = src.normalise_session(row, s["laps"], s["stints"], s["drivers"])
+        ident = {"session_key": s["session_key"], "meeting_key": s["meeting_key"]}
+        rows = {k: [dict(r, **ident) for r in s[k]] for k in ("laps", "stints", "drivers")}
+        raw = {"sessions": json.dumps([row]).encode(), **{k: json.dumps(v).encode() for k, v in rows.items()}}
+        sess = src.normalise_session(row, rows["laps"], rows["stints"], rows["drivers"])
         return {"source": self.name, "session_key": session_key, "capture_utc": src.iso(cap), "durable_utc": src.iso(dur),
                 "capture_time_evidence": "synthetic", "first_commit": None,
                 "raw_files": {k: {"sha256": src.sha256_bytes(v), "bytes": len(v)} for k, v in raw.items()},
@@ -231,6 +232,103 @@ class TestFiaEntryListInPipeline(Base):
         self.assertEqual(m["final_status"], d2.MISSED)
 
 
+class TestEntryListIdentityR418_2(Base):
+    """Codex R418-2: an entry list must be the planned event's, complete, and re-checked before the model."""
+
+    def setUp(self):
+        super().setUp()
+        self.cw, _, _, _, _, self.events = wp.history()
+        self.ev10 = next(e for e in self.events if e.season == 2026 and e.round == 10)
+
+    def plan(self, rnd):
+        return wp.plan_weekend(self.cw[rnd])
+
+    def proxy10(self):
+        return src.entry_list_proxy_2026(self.ev10, 1290)
+
+    def check(self, el, rnd=10):
+        return wp.entry_list_check("replay_2026", el, self.plan(rnd), self.cw[rnd])
+
+    def test_proxy_passes_identity(self):
+        self.assertEqual(self.check(self.proxy10()), [])
+
+    def test_codex_reproduction_earlier_event_two_cars(self):
+        # Round 10 / meeting 1290 list with two cars, offered for round 11 / meeting 1291.
+        el = dict(self.proxy10(), entries=self.proxy10()["entries"][:2])
+        p = self.check(el, rnd=11)
+        self.assertTrue(any("round 10" in x for x in p) and any("meeting_key 1290" in x for x in p), p)
+        self.assertTrue(any("entrants, expected 22" in x for x in p), p)
+
+    def test_correct_dates_wrong_metadata(self):
+        for k, v in (("round", 11), ("meeting_key", 1291), ("season", 2025)):
+            with self.subTest(k=k):
+                self.assertTrue(self.check(dict(self.proxy10(), **{k: v})))
+
+    def test_missing_team_incomplete_roster_conflicting_ids(self):
+        el = self.proxy10()
+        no_team = dict(el, entries=[e for e in el["entries"] if e["constructor_id"] != "haas"])
+        self.assertTrue(any("constructors" in x for x in self.check(no_team)))
+        short = dict(el, entries=el["entries"][1:])
+        self.assertTrue(any("entrants, expected 22" in x for x in self.check(short)))
+        three = [dict(e) for e in el["entries"]]
+        three[0]["constructor_id"] = three[2]["constructor_id"] if three[2]["constructor_id"] != three[0]["constructor_id"] else three[3]["constructor_id"]
+        self.assertTrue(any("exactly 2" in x for x in self.check(dict(el, entries=three))))
+        dup = [dict(e) for e in el["entries"]]
+        dup[1]["driver_id"] = dup[0]["driver_id"]
+        self.assertTrue(any("malformed" in x for x in self.check(dict(el, entries=dup))))
+        dupn = [dict(e) for e in el["entries"]]
+        dupn[1]["car_number"] = dupn[0]["car_number"]
+        self.assertTrue(any("malformed" in x for x in self.check(dict(el, entries=dupn))))
+
+    def test_unfrozen_season_holds(self):
+        cw = dict(self.cw[10], season=2027)
+        el = dict(self.proxy10(), season=2027)
+        self.assertTrue(any("no frozen field expectation" in x for x in wp.entry_list_identity(el, self.plan(10), cw)))
+
+    def test_fia_heading_must_name_the_event(self):
+        import fia_entry_list_v1 as fia
+        with open(os.path.join(wp.FIA_LISTS, "2026", "2026_hungarian_grand_prix_-_entry_list.pdf"), "rb") as f:
+            parsed = fia.parse_entry_list(f.read())
+        self.assertEqual(parsed["meta"]["heading_norm"], "2026HUNGARIANGRANDPRIX")
+        with self.assertRaises(fia.EntryListHold):
+            fia.map_entry_list(parsed, fia.DriverRegister(), 2026, 10, 1290, {}, expected_heading="2026BELGIANGRANDPRIX")
+
+    def test_wrong_weekend_pdf_holds_on_heading(self):
+        out, m = self.run_wk(10, FakeSource(1290), fia_pdf="2026_hungarian_grand_prix_-_entry_list.pdf")
+        self.assertEqual(m["final_status"], d2.MISSED)
+        lock = json.load(open(os.path.join(out, "store", "locks", "2026-R10-lock_d2.json")))
+        self.assertTrue(any("heading" in r for r in lock["reasons"]), lock["reasons"])
+
+    def test_caller_list_validated_identically(self):
+        el = dict(self.proxy10(), entries=self.proxy10()["entries"][:20])
+        out, m = self.run_wk(10, FakeSource(1290), entry_list=el)
+        self.assertEqual(m["final_status"], d2.MISSED)
+
+    def test_fia_record_with_edited_heading_or_digest_fails(self):
+        out, m = self.run_wk(10, FakeSource(1290), fia_pdf="2026_belgian_grand_prix_-_entry_list.pdf")
+        el = json.load(open(os.path.join(out, "inputs", "entry_list.json")))
+        self.assertEqual(self.check(el), [])
+        bad = dict(el, fia_meta=dict(el["fia_meta"], heading_norm="2026HUNGARIANGRANDPRIX"))
+        self.assertTrue(any("heading" in x for x in self.check(bad)))
+        bad = dict(el, source=dict(el["source"], document_sha256="0" * 64))
+        self.assertTrue(any("digest" in x for x in self.check(bad)))
+        bad = dict(el, source=dict(el["source"], url="https://example.com/system/files/decision-document/x_entry_list.pdf"))
+        self.assertTrue(any("url" in x for x in self.check(bad)))
+
+    def test_forecast_refuses_changed_frozen_entry_list(self):
+        out, m = self.run_wk(10, FakeSource(1290))
+        p = os.path.join(out, "inputs", "entry_list.json")
+        os.chmod(p, 0o644)
+        b = open(p, "rb").read()
+        open(p, "wb").write(b.replace(b'"norris"', b'"norriz"', 1))
+        frozen = json.load(open(os.path.join(out, "inputs", "FROZEN_INPUTS.json")))
+        with self.assertRaises(rc.IntegrityError):
+            wp.verify_frozen(out, frozen, {})
+        with self.assertRaises(rc.IntegrityError):  # a history digest loaded now that differs from the freeze
+            os.chmod(p, 0o644); open(p, "wb").write(b)
+            wp.verify_frozen(out, frozen, {"challenger_selection_v3_sha256": "0" * 64})
+
+
 class TestTamper(Base):
     def setUp(self):
         super().setUp()
@@ -261,51 +359,214 @@ class TestTamper(Base):
         self.assertIn("FAIL", [c["result"] for c in rep["checks"] if c["check"].startswith(("V1", "V2"))])
 
 
+    def failed(self, rep):
+        return [c["check"].split()[0] for c in rep["checks"] if c["result"] != "PASS"]
+
+    def test_tampered_outer_receipt_fails(self):
+        def edit(b):
+            m = json.loads(b)
+            next(x for x in m["stages"] if x["stage"] == "lock")["simulated_lock_utc"] = "2026-07-18T13:29:00Z"
+            return json.dumps(m).encode()
+        self._rewrite("WEEKEND_RUN.json", edit)
+        self.assertIn("V0", self.failed(vw.verify(self.out, recompute=False)))
+
+    def test_timetable_from_crosswalk_not_lock(self):
+        real = wp.history
+
+        def moved():
+            cw, *rest = real()
+            cw = dict(cw)
+            c = json.loads(json.dumps(cw[10]))
+            c["official"]["quali_type_start_utc"] = c["official"]["gp_qualifying_start_utc"] = "2026-07-18T13:00:00Z"
+            cw[10] = c
+            return (cw, *rest)
+        wp.history = moved
+        try:
+            self.assertIn("V4a", self.failed(vw.verify(self.out, recompute=False)))
+        finally:
+            wp.history = real
+
+    def test_session_membership_against_plan(self):
+        real = wp.plan_weekend
+
+        def extra(c):
+            p = real(c)
+            p["required_practice"] = p["required_practice"][:2]
+            return p
+        wp.plan_weekend = extra
+        try:
+            self.assertIn("V4d", self.failed(vw.verify(self.out, recompute=False)))
+        finally:
+            wp.plan_weekend = real
+
+    def test_tampered_history_digest_fails(self):
+        def edit(b):
+            f = json.loads(b)
+            f["history"]["challenger_selection_v3_sha256"] = "0" * 64
+            return rc.canonical_bytes(f)
+        self._rewrite("inputs/FROZEN_INPUTS.json", edit)
+        rep = vw.verify(self.out, recompute=False)
+        self.assertTrue({"V5a"} <= set(self.failed(rep)), self.failed(rep))
+
+    def test_code_drift_is_reported(self):
+        real = wp.code_binding
+        wp.code_binding = lambda config: ("0" * 64, {})
+        try:
+            self.assertIn("V9", self.failed(vw.verify(self.out, recompute=False)))
+            self.assertNotIn("V9", self.failed(vw.verify(self.out, recompute=False, allow_code_drift=True)))
+        finally:
+            wp.code_binding = real
+
+    def test_score_refused_when_verification_fails(self):
+        self._rewrite("WEEKEND_RUN.json", lambda b: b.replace(b'"stages"', b'"stagez"', 1))
+        with self.assertRaises(SystemExit):
+            wp.score_weekend(self.out)
+
+
 class TestOpenF1RestSource(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="wk_rest_")
+
+    def tearDown(self):
+        for root, dirs, files in os.walk(self.tmp):
+            for n in dirs + files:
+                os.chmod(os.path.join(root, n), 0o755)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
     def _fetch(self, payloads):
         def f(url):
             ep = url.split("/v1/")[1].split("?")[0]
             return json.dumps(payloads[ep]).encode()
         return f
 
-    def _payloads(self, key=1):
-        return {"sessions": [{"session_key": key, "meeting_key": 9, "session_name": "Practice 1",
-                              "date_start": "2027-03-05T01:30:00+00:00", "date_end": "2027-03-05T02:30:00+00:00"}],
-                "laps": [{"session_key": key, "driver_number": 1, "lap_number": 2, "lap_duration": 80.0,
-                          "is_pit_out_lap": False, "date_start": "2027-03-05T02:00:00+00:00", "i1_speed": 300}],
-                "stints": [], "drivers": [{"session_key": key, "driver_number": 1, "name_acronym": "NOR",
-                                           "team_name": "McLaren", "full_name": "Lando NORRIS"}]}
+    def _payloads(self, key=1, mk=9):
+        ident = {"session_key": key, "meeting_key": mk}
+        return {"sessions": [dict(ident, session_name="Practice 1",
+                                  date_start="2027-03-05T01:30:00+00:00", date_end="2027-03-05T02:30:00+00:00")],
+                "laps": [dict(ident, driver_number=1, lap_number=2, lap_duration=80.0,
+                              is_pit_out_lap=False, date_start="2027-03-05T02:00:00+00:00", i1_speed=300)],
+                "stints": [], "drivers": [dict(ident, driver_number=1, name_acronym="NOR",
+                                               team_name="McLaren", full_name="Lando NORRIS")]}
 
-    def test_capture_records_bytes_and_times(self):
-        t = iter([dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC), dt.datetime(2027, 3, 5, 3, 1, tzinfo=UTC)])
-        s = src.OpenF1RestPracticeSource(fetch=self._fetch(self._payloads()), clock=lambda: next(t), pause_s=0)
+    def _src(self, payloads, start, durable, **kw):
+        arch = src.LocalAtomicArchive(self.tmp, clock=lambda: durable)
+        return src.OpenF1RestPracticeSource(fetch=self._fetch(payloads), clock=lambda: start, pause_s=0,
+                                            archive=arch, **kw)
+
+    def test_capture_records_bytes_and_receipt_after_persist(self):
+        s = self._src(self._payloads(), dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC), dt.datetime(2027, 3, 5, 3, 1, tzinfo=UTC),
+                      meeting_key=9)
         cap = s.capture(1, dt.datetime(2027, 3, 5, 4, 0, tzinfo=UTC))
         self.assertEqual(cap["capture_utc"], "2027-03-05T03:00:00Z")
         self.assertEqual(cap["durable_utc"], "2027-03-05T03:01:00Z")
+        self.assertIn("LOCAL_ATOMIC_WRITE", cap["capture_time_evidence"])
         self.assertEqual(set(cap["raw_files"]), set(src.ENDPOINTS))
         self.assertNotIn("i1_speed", cap["session"]["laps"][0])
+        archived = os.path.join(self.tmp, "1", "20270305T030000Z", "openf1_laps.json")
+        with open(archived, "rb") as f:
+            self.assertEqual(src.sha256_bytes(f.read()), cap["raw_files"]["laps"]["sha256"])
 
-    def test_capture_finishing_after_cutoff_is_not_returned(self):
-        t = iter([dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC), dt.datetime(2027, 3, 5, 4, 0, tzinfo=UTC)])
-        s = src.OpenF1RestPracticeSource(fetch=self._fetch(self._payloads()), clock=lambda: next(t), pause_s=0)
+    def test_archive_never_overwrites(self):
+        t = dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC)
+        s = self._src(self._payloads(), t, t)
+        s.capture(1)
+        with self.assertRaises(FileExistsError):
+            s.capture(1)
+
+    def test_no_archive_means_no_durable_receipt(self):
+        # A fetch that returned is not durable proof (R418-1): without a persisted receipt C1 fails.
+        s = src.OpenF1RestPracticeSource(fetch=self._fetch(self._payloads()), pause_s=0)
+        cap = s.capture(1)
+        self.assertIsNone(cap["durable_utc"])
+        sched = {"session_key": 1, "session_name": "Practice 1", "date_start": "2027-03-05T01:30:00Z",
+                 "date_end": "2027-03-05T02:30:00Z"}
+        probs = wp.capture_checks(cap, sched, dt.datetime(2030, 1, 1, tzinfo=UTC), 9)
+        self.assertTrue(any("(C1)" in p for p in probs), probs)
+
+    def test_receipt_at_or_after_cutoff_is_not_returned(self):
+        s = self._src(self._payloads(), dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC), dt.datetime(2027, 3, 5, 4, 0, tzinfo=UTC))
         self.assertIsNone(s.capture(1, dt.datetime(2027, 3, 5, 4, 0, tzinfo=UTC)))
 
-    def test_wrong_session_payload_raises(self):
-        p = self._payloads()
-        p["laps"][0]["session_key"] = 2
-        s = src.OpenF1RestPracticeSource(fetch=self._fetch(p), pause_s=0)
-        with self.assertRaises(src.SourceError):
-            s.capture(1)
-        p = self._payloads()
-        p["sessions"] = []
-        with self.assertRaises(src.SourceError):
-            src.OpenF1RestPracticeSource(fetch=self._fetch(p), pause_s=0).capture(1)
+    def test_wrong_or_missing_identity_raises(self):
+        t = dt.datetime(2027, 3, 5, 3, 0, tzinfo=UTC)
+        cases = []
+        p = self._payloads(); p["laps"][0]["session_key"] = 2; cases.append(p)          # other session
+        p = self._payloads(); p["laps"][0]["meeting_key"] = 99; cases.append(p)         # other meeting
+        p = self._payloads(); del p["laps"][0]["session_key"]; cases.append(p)          # stripped identity
+        p = self._payloads(); del p["drivers"][0]["meeting_key"]; cases.append(p)
+        p = self._payloads(); p["sessions"] = []; cases.append(p)
+        p = self._payloads(); del p["sessions"][0]["meeting_key"]; cases.append(p)
+        for i, p in enumerate(cases):
+            with self.subTest(i=i), self.assertRaises(src.SourceError):
+                self._src(p, t, t).capture(1)
+        with self.assertRaises(src.SourceError):  # session row of another meeting than planned
+            self._src(self._payloads(mk=99), t, t, meeting_key=9).capture(1)
 
     def test_fetch_failure_raises_after_retries(self):
         def boom(url):
             raise OSError("down")
         with self.assertRaises(src.SourceError):
             src.OpenF1RestPracticeSource(fetch=boom, pause_s=0, retries=2).capture(1)
+
+
+class TestCaptureAdmissionR418_1(unittest.TestCase):
+    """Codex R418-1 negative cases on capture_checks directly."""
+    SCHED = {"session_key": 1, "session_name": "Practice 1", "date_start": "2026-07-17T11:30:00Z",
+             "date_end": "2026-07-17T12:30:00Z"}
+    CUTOFF = dt.datetime(2026, 7, 17, 14, 0, tzinfo=UTC)
+
+    def cap(self, capture="2026-07-17T12:40:00Z", durable="2026-07-17T12:41:00Z", laps=None, **sess):
+        laps = laps if laps is not None else [{"date_start": "2026-07-17T12:20:00Z", "lap_duration": 90.0}]
+        s = dict({"session_key": 1, "meeting_key": 10, "session_name": "Practice 1",
+                  "date_start": "2026-07-17T11:30:00+00:00", "date_end": "2026-07-17T12:30:00+00:00", "laps": laps}, **sess)
+        return {"capture_utc": capture, "durable_utc": durable, "session": s}
+
+    def probs(self, cap):
+        return wp.capture_checks(cap, self.SCHED, self.CUTOFF, 10)
+
+    def test_good_capture_passes(self):
+        self.assertEqual(self.probs(self.cap()), [])
+
+    def test_receipt_before_capture_is_impossible(self):
+        # Codex's reproduction: capture 13:00, durable 12:00, scheduled end 12:30, cutoff 14:00.
+        p = self.probs(self.cap(capture="2026-07-17T13:00:00Z", durable="2026-07-17T12:00:00Z"))
+        self.assertTrue(any("impossible" in x for x in p), p)
+
+    def test_wrong_session_meeting_or_name(self):
+        for kw in ({"session_key": 2}, {"meeting_key": 99}, {"session_name": "Practice 2"},
+                   {"date_start": "2026-07-18T11:30:00Z"}, {"meeting_key": None}):
+            with self.subTest(kw=kw):
+                self.assertTrue(any("(identity)" in x for x in self.probs(self.cap(**kw))))
+
+    def test_malformed_laps_fail_closed(self):
+        bad = [[{"date_start": "2026-07-17T12:20:00Z", "lap_duration": -90}],
+               [{"date_start": "2026-07-17T12:20:00Z", "lap_duration": 0}],
+               [{"date_start": "2026-07-17T12:20:00Z", "lap_duration": float("nan")}],
+               [{"date_start": "2026-07-17T12:20:00Z", "lap_duration": float("inf")}],
+               [{"date_start": "2026-06-01T00:00:00Z", "lap_duration": 90}],   # Codex: weeks outside the session
+               [{"date_start": "not a time", "lap_duration": 90}],
+               [{"date_start": "2026-07-17T12:20:00", "lap_duration": 90}],    # naive timestamp
+               [{"date_start": None, "lap_duration": None}],                   # nothing observable
+               []]
+        for laps in bad:
+            with self.subTest(laps=laps):
+                self.assertTrue(any("(C2)" in x for x in self.probs(self.cap(laps=laps))), laps)
+
+    def test_delayed_session_needs_capture_after_provider_end_and_last_lap(self):
+        # Provider moved the end to 13:00 (delay): a 12:40 capture cannot prove completeness.
+        p = self.probs(self.cap(date_end="2026-07-17T13:00:00Z"))
+        self.assertTrue(any("completeness not proven" in x for x in p), p)
+        # Laps ran past the scheduled end and past the capture start: partial capture.
+        p = self.probs(self.cap(laps=[{"date_start": "2026-07-17T12:39:00Z", "lap_duration": 120}]))
+        self.assertTrue(any("after capture start" in x for x in p), p)
+        # A genuine delay captured afterwards passes: last lap after the scheduled end, capture later still.
+        ok = self.cap(capture="2026-07-17T13:20:00Z", durable="2026-07-17T13:21:00Z", date_end="2026-07-17T13:00:00Z",
+                      laps=[{"date_start": "2026-07-17T12:55:00Z", "lap_duration": 120}])
+        self.assertEqual(self.probs(ok), [])
+
+    def test_durable_at_cutoff_is_missed(self):
+        p = self.probs(self.cap(durable="2026-07-17T14:00:00Z"))
+        self.assertTrue(any("(C1)" in x for x in p), p)
 
 
 def full_history():

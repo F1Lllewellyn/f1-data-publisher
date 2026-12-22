@@ -9,8 +9,7 @@ workflow. Two kinds of capture feed the weekend pipeline:
      ``weekend_entry_list_v1``) that names its source document and its SHA-256.
    * ``entry_list_proxy_2026``: the 2026 stand-in Matt approved in Q5 (race
      entrants incl. DNS), tagged as a proxy. No FIA entry list was kept in 2026.
-   Fetching the FIA document itself is not built: www.fia.com is not reachable
-   from the build environment yet.
+   The FIA document itself is fetched and parsed by fia_entry_list_v1.py.
 
 2. Practice data (OpenF1 laps, stints, drivers, session row), per session:
    * ``SdpHistoryPracticeSource``: the 2026 bot captures committed under
@@ -62,7 +61,12 @@ def iso(t):
 def parse_utc(s):
     if s is None:
         return None
-    t = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if not isinstance(s, str):
+        raise SourceError(f"timestamp {s!r} is not a string")
+    try:
+        t = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError as e:
+        raise SourceError(f"unparseable timestamp {s!r}") from e
     if t.tzinfo is None:
         raise SourceError(f"naive timestamp {s!r}")
     return t.astimezone(UTC)
@@ -72,20 +76,94 @@ def _trim(rows, fields):
     return [{k: r.get(k) for k in fields} for r in rows]
 
 
-def normalise_session(session_row, laps, stints, drivers):
-    """Model-ready practice session (same shape as the frozen OpenF1 practice snapshot)."""
-    key = session_row.get("session_key")
+def normalise_session(session_row, laps, stints, drivers, expect_session_key=None, expect_meeting_key=None):
+    """Model-ready practice session (same shape as the frozen OpenF1 practice snapshot).
+
+    Identity is checked before any field is trimmed (R418-1): the session row must
+    name a session_key and a meeting_key (equal to the expected ones when given),
+    and every laps/stints/drivers row must carry the same session_key and
+    meeting_key. A missing or conflicting key raises; nothing is coerced.
+    """
+    if not isinstance(session_row, dict):
+        raise SourceError("session row is not an object")
+    key, mk = session_row.get("session_key"), session_row.get("meeting_key")
+    if not isinstance(key, int) or not isinstance(mk, int):
+        raise SourceError(f"session row must name integer session_key and meeting_key, got {key!r}/{mk!r}")
+    if expect_session_key is not None and key != expect_session_key:
+        raise SourceError(f"session row is session {key}, expected {expect_session_key}")
+    if expect_meeting_key is not None and mk != expect_meeting_key:
+        raise SourceError(f"session {key} belongs to meeting {mk}, expected {expect_meeting_key}")
     for name, rows in (("laps", laps), ("stints", stints), ("drivers", drivers)):
         if not isinstance(rows, list):
             raise SourceError(f"session {key}: {name} payload is not a list")
-        bad = {r.get("session_key") for r in rows if r.get("session_key") not in (None, key)}
-        if bad:
-            raise SourceError(f"session {key}: {name} rows belong to other sessions {sorted(bad)}")
+        for r in rows:
+            if not isinstance(r, dict):
+                raise SourceError(f"session {key}: {name} row is not an object")
+            if r.get("session_key") != key or r.get("meeting_key") != mk:
+                raise SourceError(f"session {key}/meeting {mk}: {name} row names session {r.get('session_key')!r} "
+                                  f"meeting {r.get('meeting_key')!r} (missing or conflicting identity)")
     s = {k: session_row.get(k) for k in SESSION_FIELDS}
     s["laps"] = _trim(laps, LAP_FIELDS)
     s["stints"] = _trim(stints, STINT_FIELDS)
     s["drivers"] = _trim(drivers, DRIVER_FIELDS)
     return s
+
+
+LAP_MAX_S = 4 * 3600          # a lap longer than this is malformed, not slow
+LAP_EARLY_TOLERANCE = dt.timedelta(minutes=5)  # a lap may not start before the scheduled start minus this
+
+
+def lap_end_evidence(session, scheduled_start, not_after):
+    """Observed last valid lap end of a captured session, and any malformed lap (R418-1, strict like R416-1).
+
+    A lap row counts as evidence only with a parseable UTC date_start and a finite,
+    positive lap_duration. Rows missing either field (deleted or untimed laps) are
+    not evidence and are skipped. A row with a present but malformed value, a start
+    before the scheduled start (minus 5 min) or an end after ``not_after`` (the
+    capture start) is a problem: the capture fails closed. Returns
+    (last_end_or_None, problems, n_valid). The result is an OBSERVED LAST-LAP PROXY,
+    not a certified session end: a delayed session that was still running when the
+    capture started would show a last lap after the capture start and fail.
+    """
+    import math
+    best, n, late_end = None, 0, None
+    bad = {"malformed": [], "duration": [], "early": [], "late": []}
+    for lap in session.get("laps") or []:
+        st, du = lap.get("date_start"), lap.get("lap_duration")
+        if st is None or du is None:
+            continue  # untimed or deleted lap: not evidence either way
+        tag = f"{lap.get('driver_number')}/{lap.get('lap_number')}"
+        try:
+            t = parse_utc(st)
+            d = float(du)
+        except (SourceError, ValueError, TypeError):
+            bad["malformed"].append(tag)
+            continue
+        if isinstance(du, bool) or not math.isfinite(d) or d <= 0 or d > LAP_MAX_S:
+            bad["duration"].append(f"{tag}={du!r}")
+            continue
+        end = t + dt.timedelta(seconds=d)
+        if t < scheduled_start - LAP_EARLY_TOLERANCE:
+            bad["early"].append(f"{tag}@{iso(t)}")
+            continue
+        if not_after is not None and end > not_after:
+            bad["late"].append(tag)
+            late_end = end if late_end is None or end > late_end else late_end
+            continue
+        n += 1
+        best = end if best is None or end > best else best
+    probs = []
+    if bad["malformed"]:
+        probs.append(f"{len(bad['malformed'])} lap(s) with unparseable date_start, e.g. {bad['malformed'][:3]}")
+    if bad["duration"]:
+        probs.append(f"{len(bad['duration'])} lap(s) with lap_duration not finite positive, e.g. {bad['duration'][:3]}")
+    if bad["early"]:
+        probs.append(f"{len(bad['early'])} lap(s) start before the session, e.g. {bad['early'][:3]}")
+    if bad["late"]:
+        probs.append(f"{len(bad['late'])} lap(s) end after capture start {iso(not_after)} (last lap {iso(late_end)})")
+    if n == 0:
+        probs.append("no valid timed lap: session end not observable")
+    return best, probs, n
 
 
 # --------------------------------------------------------------------------- entry list
@@ -213,7 +291,8 @@ class SdpHistoryPracticeSource:
         rows = {ep: json.loads(raw[ep]) for ep in ENDPOINTS}
         if len(rows["sessions"]) != 1 or rows["sessions"][0].get("session_key") != session_key:
             raise SourceError(f"{raw_rel}: sessions payload does not name exactly session {session_key}")
-        session = normalise_session(rows["sessions"][0], rows["laps"], rows["stints"], rows["drivers"])
+        session = normalise_session(rows["sessions"][0], rows["laps"], rows["stints"], rows["drivers"],
+                                    expect_session_key=session_key)
         cap = dt.datetime.strptime(ts, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
         return {"source": self.name, "session_key": session_key, "capture_utc": iso(cap), "durable_utc": iso(durable),
                 "capture_time_evidence": "bot snapshot folder time + committer time of first-adding commit (bot's own claim)",
@@ -227,6 +306,42 @@ def http_get_bytes(url, timeout=60):
         return r.read()
 
 
+class LocalAtomicArchive:
+    """Write-once archive for REST captures: O_EXCL create, fsync, read back (R418-1).
+
+    The durable time of a REST capture is the clock reading taken after every raw
+    file has been written, fsynced and read back with a matching SHA-256, not the
+    time the fetch returned. This is a receipt on the capturing machine only; a
+    live 2027 lane still needs a trusted server-side receipt (Matt decision).
+    """
+    receipt_kind = "LOCAL_ATOMIC_WRITE_FSYNC_READBACK (capturing machine; not a server receipt)"
+
+    def __init__(self, root, clock=lambda: dt.datetime.now(UTC)):
+        self.root, self.clock = root, clock
+
+    def persist(self, session_key, started, raw):
+        d = os.path.join(self.root, str(int(session_key)), started.strftime("%Y%m%dT%H%M%SZ"))
+        os.makedirs(d, exist_ok=True)
+        out = {}
+        for ep, b in sorted(raw.items()):
+            path = os.path.join(d, f"openf1_{ep}.json")
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)  # never overwrites
+            with os.fdopen(fd, "wb") as f:
+                f.write(b)
+                f.flush()
+                os.fsync(f.fileno())
+            with open(path, "rb") as f:
+                if sha256_bytes(f.read()) != sha256_bytes(b):
+                    raise SourceError(f"{path}: read-back digest differs")
+            out[ep] = path
+        dfd = os.open(d, os.O_RDONLY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+        return {"receipt_kind": self.receipt_kind, "paths": out, "durable_utc": iso(self.clock())}
+
+
 class OpenF1RestPracticeSource:
     """Direct OpenF1 REST capture of one practice session (sessions, laps, stints, drivers).
 
@@ -235,8 +350,12 @@ class OpenF1RestPracticeSource:
     """
     name = "openf1_rest"
 
-    def __init__(self, fetch=http_get_bytes, clock=lambda: dt.datetime.now(UTC), pause_s=2.2, retries=4):
+    def __init__(self, fetch=http_get_bytes, clock=lambda: dt.datetime.now(UTC), pause_s=2.2, retries=4, archive=None,
+                 meeting_key=None):
+        # archive: an object with persist(session_key, started, raw) -> {"durable_utc", ...}. Without one a
+        # capture has no durable receipt and is never admitted (C1 fails on durable_utc None).
         self.fetch, self.clock, self.pause_s, self.retries = fetch, clock, pause_s, retries
+        self.archive, self.meeting_key = archive, meeting_key
 
     def _get(self, url):
         err = None
@@ -260,9 +379,6 @@ class OpenF1RestPracticeSource:
             b = self._get(url)
             raw[ep] = b
             files[ep] = {"url": url, "sha256": sha256_bytes(b), "bytes": len(b)}
-        done = self.clock()
-        if not_after is not None and done >= not_after:
-            return None  # finished at/after the input cutoff: never admitted
         rows = {}
         for ep in ENDPOINTS:
             try:
@@ -272,7 +388,14 @@ class OpenF1RestPracticeSource:
         if not isinstance(rows["sessions"], list) or len(rows["sessions"]) != 1 \
                 or rows["sessions"][0].get("session_key") != session_key:
             raise SourceError(f"sessions payload does not name exactly session {session_key}")
-        session = normalise_session(rows["sessions"][0], rows["laps"], rows["stints"], rows["drivers"])
-        return {"source": self.name, "session_key": session_key, "capture_utc": iso(started), "durable_utc": iso(done),
-                "capture_time_evidence": "clock of the capturing process (start and end of the fetch)",
+        session = normalise_session(rows["sessions"][0], rows["laps"], rows["stints"], rows["drivers"],
+                                    expect_session_key=session_key, expect_meeting_key=self.meeting_key)
+        receipt = self.archive.persist(session_key, started, raw) if self.archive is not None else None
+        durable = receipt["durable_utc"] if receipt else None
+        if not_after is not None and durable is not None and parse_utc(durable) >= not_after:
+            return None  # became durable at/after the input cutoff: never admitted
+        return {"source": self.name, "session_key": session_key, "capture_utc": iso(started), "durable_utc": durable,
+                "capture_time_evidence": ("capture start = clock before the first request; durable = "
+                                          + (receipt["receipt_kind"] if receipt else "NONE (no archive receipt)")),
+                "receipt": receipt and {k: v for k, v in receipt.items() if k != "paths"},
                 "first_commit": None, "raw_files": files, "raw_bytes": raw, "session": session}

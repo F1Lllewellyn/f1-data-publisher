@@ -36,7 +36,17 @@ ROW = re.compile(r"^(\d{1,3})\s+([A-Z]{3})\s+(.+?)\s+([A-Z]{3})\s+(.+)$")
 TEAM_PATTERNS = (("McLaren", "mclaren"), ("Mercedes", "mercedes"), ("Racing Bulls", "rb"), ("Red Bull", "red_bull"),
                  ("Ferrari", "ferrari"), ("Williams", "williams"), ("Aston Martin", "aston_martin"), ("Haas", "haas"),
                  ("Audi", "audi"), ("Alpine", "alpine"), ("Cadillac", "cadillac"))
+LINK_PATH = re.compile(r"^/system/files/decision-document/[^/]*entry[_ ]list[^/]*\.pdf$", re.I)
+# Jolpica race name -> FIA heading wording, where they differ. Reviewed additions only; a mismatch HOLDs.
+EVENT_ALIASES = {}
 LINK = re.compile(r'href="(/system/files/decision-document/[^"]*entry[_ ]list[^"]*\.pdf)"', re.I)
+
+
+def norm_heading(text):
+    """Letters and digits only, upper case: '2026\xa0B E L G I A N  G R A N D  P R I X' -> '2026BELGIANGRANDPRIX'."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Z0-9]", "", t.upper())
 
 
 class EntryListHold(RuntimeError):
@@ -99,6 +109,12 @@ def parse_entry_list(pdf_bytes):
         m = re.match(r"^(\d{4}) (.+GRAND PRIX)$", t)
         if m and "event" not in meta:
             meta["event"] = f"{m.group(1)} {m.group(2)}"
+        m = re.match(r"^(20\d\d[A-Z]+?GRANDPRIX)", norm_heading(t))
+        if m and "heading_norm" not in meta:
+            meta["heading_norm"] = m.group(1)
+        m = re.search(r"Title (Entry List)", t, re.I)
+        if m and "title_norm" not in meta:
+            meta["title_norm"] = norm_heading(m.group(1))
         m = ROW.match(t)
         if m:
             row = {"raw_number": m.group(1), "number_candidates": number_candidates(m.group(1)), "tla": m.group(2),
@@ -174,13 +190,19 @@ def reference_roster(events, before):
 
 
 def map_entry_list(parsed, register, season, rnd, meeting_key, source, prior_drivers=frozenset(),
-                   cars_per_team=2):
+                   cars_per_team=2, expected_heading=None):
     """Build a weekend_entry_list_v1 record. Any unconfirmed row or a malformed field raises EntryListHold.
+
+    expected_heading: normalised event heading of the target round (e.g. '2026BELGIANGRANDPRIX').
+    The document's own heading must equal it before any target identity is assigned (R418-2).
 
     prior_drivers: driver IDs with a race result before this weekend; any other
     entrant is flagged NEW_TO_MODEL (the model has no history for them).
     """
     holds, entries = [], []
+    if expected_heading is not None and parsed["meta"].get("heading_norm") != expected_heading:
+        raise EntryListHold(f"document heading {parsed['meta'].get('heading_norm')!r} is not the target event "
+                            f"{expected_heading!r}")
     for r in parsed["entrants"]:
         did, num, why = register.resolve(r["tla"], r["number_candidates"])
         cid = constructor_for(r["team_text"])

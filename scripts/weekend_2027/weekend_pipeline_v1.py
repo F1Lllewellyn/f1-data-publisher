@@ -118,25 +118,23 @@ def code_binding(config):
     return rc.sha256_bytes(rc.canonical_bytes({"files": files, "config": config})), files
 
 
-def write_canonical(path, obj):
-    b = rc.canonical_bytes(obj)
-    if os.path.exists(path):
-        raise FileExistsError(f"{path}: weekend outputs are written once")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(b)
-    os.chmod(path, 0o444)
-    return rc.sha256_bytes(b)
-
-
 def write_bytes(path, b):
-    if os.path.exists(path):
-        raise FileExistsError(f"{path}: weekend outputs are written once")
+    """Write once: O_EXCL create (no check-then-write race), fsync, 0444."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as f:
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    except FileExistsError as e:
+        raise FileExistsError(f"{path}: weekend outputs are written once") from e
+    with os.fdopen(fd, "wb") as f:
         f.write(b)
+        f.flush()
+        os.fsync(f.fileno())
     os.chmod(path, 0o444)
     return rc.sha256_bytes(b)
+
+
+def write_canonical(path, obj):
+    return write_bytes(path, rc.canonical_bytes(obj))
 
 
 def plan_weekend(cw_round):
@@ -157,7 +155,7 @@ FIA_LISTS = os.path.join(REPO, "data", "weekend_2027", "fia_entry_lists")
 REGISTRY = os.path.join(REPO, "data", "weekend_2027", "registry")
 
 
-def fia_entry_list_2026(rnd, plan, events, pdf_name):
+def fia_entry_list_2026(rnd, plan, events, pdf_name, cw_round):
     """Entry list from a frozen 2026 FIA document, mapped through the frozen Jolpica driver register.
 
     Raises fia.EntryListHold when the list cannot be confirmed (the caller turns that into MISSED).
@@ -178,25 +176,92 @@ def fia_entry_list_2026(rnd, plan, events, pdf_name):
     prior = frozenset(x.driver for e in events if e.season == 2026 and e.result_available_at < fp1 for x in e.entrants)
     source = {"kind": "FIA_ENTRY_LIST_DOCUMENT", "url": man["files"][pdf_name]["url"],
               "document_sha256": rc.sha256_bytes(raw), "published_utc": pub,
+              "expected_document_sha256": man["files"][pdf_name]["sha256"],
               "captured_utc": man["fetched_utc"], "capture_class": man["capture_class"],
               "lists_manifest_sha256": msha, "register_manifest_sha256": reg_sha}
-    return fia.map_entry_list(parsed, register, 2026, rnd, plan["meeting_key"], source, prior)
+    return fia.map_entry_list(parsed, register, 2026, rnd, plan["meeting_key"], source, prior,
+                              expected_heading=expected_event_heading(cw_round))
 
 
-def entry_list_check(mode, entry_list, plan):
-    """Stage 2 rule: 2027 needs the FIA entry list captured before FP1 starts. 2026 proxy is tagged."""
+# Expected field per season (R418-2). 2026: the 11 constructors and 22 race entrants of every 2026
+# entry list (FIA lists R2-R11 = race entrants). 2027 is not frozen yet: until it is set from an
+# official source before the season, every 2027 list HOLDs. Exceptions must be added here by name.
+SEASON_FIELD = {
+    2026: {"constructors": ("alpine", "aston_martin", "audi", "cadillac", "ferrari", "haas", "mclaren", "mercedes",
+                            "rb", "red_bull", "williams"), "cars_per_team": 2,
+           "basis": "2026 FIA entry lists R2-R11 and Jolpica 2026 constructors", "exceptions": ()},
+    2027: None,
+}
+
+
+def expected_event_heading(cw_round):
+    """Normalised FIA heading for the round, e.g. '2026BELGIANGRANDPRIX' (letters and digits only)."""
+    import fia_entry_list_v1 as fia
+    name = cw_round["jolpica"]["race_name"]
+    return fia.norm_heading(f"{cw_round['season']} {fia.EVENT_ALIASES.get(name, name)}")
+
+
+def entry_list_identity(entry_list, plan, cw_round):
+    """Event identity, fingerprint and expected field of any entry list, whatever its source (R418-2)."""
+    probs = []
+    try:
+        src.validate_entry_list(entry_list)
+    except src.SourceError as e:
+        return [f"malformed: {e}"]
+    for k, want in (("season", cw_round["season"]), ("round", cw_round["round"]), ("meeting_key", plan["meeting_key"])):
+        if entry_list.get(k) != want:
+            probs.append(f"entry list {k} {entry_list.get(k)!r} != planned {want!r}")
+    field = SEASON_FIELD.get(cw_round["season"])
+    if field is None:
+        probs.append(f"no frozen field expectation for season {cw_round['season']} (set it from an official source first)")
+    else:
+        teams = {}
+        for e in entry_list["entries"]:
+            teams.setdefault(e["constructor_id"], []).append(e["driver_id"])
+        want = set(field["constructors"])
+        if set(teams) != want:
+            probs.append(f"constructors {sorted(set(teams) ^ want)} differ from the {cw_round['season']} field")
+        odd = {t: v for t, v in teams.items() if len(v) != field["cars_per_team"]}
+        if odd:
+            probs.append(f"teams without exactly {field['cars_per_team']} entrants: {odd}")
+        n = len(want) * field["cars_per_team"]
+        if len(entry_list["entries"]) != n:
+            probs.append(f"{len(entry_list['entries'])} entrants, expected {n}")
+    s = entry_list["source"]
+    if s["kind"] == "FIA_ENTRY_LIST_DOCUMENT":
+        import fia_entry_list_v1 as fia
+        meta = entry_list.get("fia_meta") or {}
+        if meta.get("heading_norm") != expected_event_heading(cw_round):
+            probs.append(f"FIA document heading {meta.get('heading_norm')!r} is not {expected_event_heading(cw_round)!r}")
+        if meta.get("title_norm") != "ENTRYLIST":
+            probs.append(f"FIA document title {meta.get('title_norm')!r} is not Entry List")
+        if not fia.LINK_PATH.match(urlpath(s.get("url"))):
+            probs.append(f"FIA document url {s.get('url')!r} is not an FIA decision document")
+        if s.get("expected_document_sha256") and s.get("expected_document_sha256") != s.get("document_sha256"):
+            probs.append("FIA document digest differs from the frozen list manifest")
+    return probs
+
+
+def urlpath(u):
+    import urllib.parse
+    p = urllib.parse.urlparse(u or "")
+    return p.path if p.scheme == "https" and p.netloc == "www.fia.com" else ""
+
+
+def entry_list_check(mode, entry_list, plan, cw_round=None):
+    """Stage 2 rule: identity of the list, then timing (2027: FIA list captured before FP1; 2026 proxy is tagged)."""
+    probs = entry_list_identity(entry_list, plan, cw_round) if cw_round is not None else []
     kind = entry_list["source"]["kind"]
     if mode == "replay_2026":
         if kind == "PROXY_RESULT_ENTRANTS_2026":
-            return []
+            return probs
         if kind != "FIA_ENTRY_LIST_DOCUMENT":
-            return [f"unknown entry list source {kind}"]
+            return probs + [f"unknown entry list source {kind}"]
         # Retrospective fetch: the document's own publication time stands in for the capture time.
         pub, fp1 = src.parse_utc(entry_list["source"].get("published_utc")), src.parse_utc(plan.get("fp1_start_utc"))
         if pub is None or fp1 is None or pub >= fp1:
-            return [f"FIA entry list published {entry_list['source'].get('published_utc')} not before FP1 start {plan.get('fp1_start_utc')}"]
-        return []
-    probs = []
+            probs.append(f"FIA entry list published {entry_list['source'].get('published_utc')} not before FP1 start {plan.get('fp1_start_utc')}")
+        return probs
     if kind != "FIA_ENTRY_LIST_DOCUMENT":
         probs.append(f"entry list source {kind} is not the FIA document")
     cap = src.parse_utc(entry_list.get("captured_utc"))
@@ -206,19 +271,48 @@ def entry_list_check(mode, entry_list, plan):
     return probs
 
 
-def capture_checks(cap, sched_row, cutoff):
-    """C1/C2 for one capture. Returns a list of problems (empty = capture complete and in time)."""
+def capture_checks(cap, sched_row, cutoff, meeting_key):
+    """C1/C2 and identity for one capture (R418-1). Returns a list of problems (empty = complete and in time).
+
+    * identity: the captured session row is the planned session (key, meeting, name, scheduled start);
+    * C1: capture start <= durable receipt < input cutoff (a receipt before the capture is impossible);
+    * C2: capture start at or after the scheduled end, the provider's own date_end, and the last valid lap;
+    * laps: every timed lap well formed and inside the session (lap_end_evidence), at least one.
+    The end evidence is an observed last-lap proxy, never a certified session end.
+    """
     probs = []
-    durable = src.parse_utc(cap["durable_utc"])
-    start = src.parse_utc(cap["capture_utc"])
+    sess = cap.get("session") or {}
+    for k in ("session_key", "session_name"):
+        if sess.get(k) != sched_row.get(k):
+            probs.append(f"captured {k} {sess.get(k)!r} != planned {sched_row.get(k)!r} (identity)")
+    try:
+        same_start = src.parse_utc(sess.get("date_start")) == src.parse_utc(sched_row.get("date_start"))
+    except src.SourceError:
+        same_start = False
+    if not same_start:
+        probs.append(f"captured date_start {sess.get('date_start')!r} != planned {sched_row.get('date_start')!r} (identity)")
+    if sess.get("meeting_key") != meeting_key:
+        probs.append(f"captured meeting {sess.get('meeting_key')!r} != planned {meeting_key} (identity)")
+    try:
+        durable, start = src.parse_utc(cap.get("durable_utc")), src.parse_utc(cap.get("capture_utc"))
+    except src.SourceError as e:
+        return probs + [f"capture times malformed: {e}"]
+    if start is None:
+        probs.append("capture start time missing (C1)")
     if durable is None or durable >= cutoff:
-        probs.append(f"capture durable {cap['durable_utc']} not before input cutoff {rc.iso(cutoff)} (C1)")
-    sched_end = src.parse_utc(sched_row["date_end"])
-    if start is None or start < sched_end + CAPTURE_SETTLE:
-        probs.append(f"capture {cap['capture_utc']} started before scheduled end {sched_row['date_end']}: completeness not proven (C2)")
-    end = d2.observed_session_end(cap["session"])
-    if end is not None and start is not None and end > start:
-        probs.append(f"last lap {rc.iso(end)} after capture start {cap['capture_utc']} (C2)")
+        probs.append(f"capture durable {cap.get('durable_utc')} not before input cutoff {rc.iso(cutoff)} (C1)")
+    if start is not None and durable is not None and durable < start:
+        probs.append(f"durable receipt {cap['durable_utc']} before capture start {cap['capture_utc']}: impossible (C1)")
+    sched_end, sched_start = src.parse_utc(sched_row["date_end"]), src.parse_utc(sched_row["date_start"])
+    try:
+        provider_end = src.parse_utc(sess.get("date_end")) or sched_end
+    except src.SourceError:
+        provider_end = sched_end
+        probs.append(f"captured date_end {sess.get('date_end')!r} malformed")
+    if start is None or start < max(sched_end, provider_end) + CAPTURE_SETTLE:
+        probs.append(f"capture {cap.get('capture_utc')} started before scheduled end {sched_row['date_end']}: completeness not proven (C2)")
+    end, lap_probs, _ = src.lap_end_evidence(sess, sched_start, start)
+    probs += [f"{p} (C2)" for p in lap_probs]
     return probs
 
 
@@ -268,16 +362,40 @@ def prior_weekends(cw, events, rnd, binding):
             "session_keys": sorted(s["session_key"] for s in hist_sessions)}
 
 
-def forecast_from_frozen(out_dir, frozen, events, snap, layers, n_sims, prior):
+FROZEN_FILES = ("inputs/entry_list.json", "inputs/practice_sessions.json")
+
+
+def verify_frozen(out_dir, frozen, history_expect):
+    """Every frozen input re-read and checked before any model runs (R418-2).
+
+    Returns {relpath: bytes}. Raises IntegrityError on a missing, extra or changed
+    file, or when the history/selection/schedule digests or code binding loaded now
+    differ from the ones bound at the freeze.
+    """
+    if set(frozen.get("files", {})) != set(FROZEN_FILES):
+        raise rc.IntegrityError(f"frozen file set {sorted(frozen.get('files', {}))} != {list(FROZEN_FILES)}")
+    blobs = {}
+    for rel in FROZEN_FILES:
+        with open(os.path.join(out_dir, rel), "rb") as f:
+            b = f.read()
+        if rc.sha256_bytes(b) != frozen["files"][rel]:
+            raise rc.IntegrityError(f"{rel} does not match FROZEN_INPUTS")
+        blobs[rel] = b
+    for k, v in history_expect.items():
+        have = frozen["history"].get(k) if k in frozen.get("history", {}) else frozen.get(k)
+        if have != v:
+            raise rc.IntegrityError(f"frozen {k} {str(have)[:16]} != loaded {str(v)[:16]}")
+    return blobs
+
+
+def forecast_from_frozen(out_dir, frozen, events, snap, layers, n_sims, prior, history_expect):
     """Stage 6: both models on the frozen inputs only. Deterministic (seeded), so a re-run gives the same bytes."""
-    with open(os.path.join(out_dir, "inputs", "entry_list.json"), "rb") as f:
-        el = json.loads(f.read())
-    with open(os.path.join(out_dir, "inputs", "practice_sessions.json"), "rb") as f:
-        raw = f.read()
-    if rc.sha256_bytes(raw) != frozen["files"]["inputs/practice_sessions.json"]:
-        raise rc.IntegrityError("practice_sessions.json does not match FROZEN_INPUTS")
-    sessions = json.loads(raw)["sessions"]
+    blobs = verify_frozen(out_dir, frozen, history_expect)
+    el = json.loads(blobs["inputs/entry_list.json"])
+    sessions = json.loads(blobs["inputs/practice_sessions.json"])["sessions"]
     season, rnd = frozen["season"], frozen["round"]
+    if (el.get("season"), el.get("round")) != (season, rnd):
+        raise rc.IntegrityError("frozen entry list names another event")
     ev = next(e for e in events if e.season == season and e.round == rnd)
     fev = ForecastEvent(ev, el)
     fev.gate_times[d2.GATE_ID] = rc.parse_utc(frozen["timestamps"]["input_cutoff_utc"])
@@ -346,7 +464,7 @@ def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, pr
     if entry_list is None and fia_pdf:
         import fia_entry_list_v1 as fia
         try:
-            entry_list = fia_entry_list_2026(rnd, plan, events, fia_pdf)
+            entry_list = fia_entry_list_2026(rnd, plan, events, fia_pdf, c)
         except fia.EntryListHold as e:
             el_hold = [f"FIA entry list HOLD: {e}"]
     if entry_list is None and not el_hold:
@@ -358,7 +476,7 @@ def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, pr
         sha = store.put_lock(rec)
         stage("lock", rec["status"], sha256=sha)
         return finish(out_dir, store, stages, rec, config, binding, code_hashes, inputs_sha, selection_sha, t0, cpu0, sha)
-    el_probs = entry_list_check(mode, entry_list, plan)
+    el_probs = entry_list_check(mode, entry_list, plan, c)
     if proxy is not None and entry_list is not proxy:
         a = {(e["car_number"], e["driver_id"], e["constructor_id"]) for e in entry_list["entries"]}
         b = {(e["car_number"], e["driver_id"], e["constructor_id"]) for e in proxy["entries"]}
@@ -382,14 +500,16 @@ def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, pr
             cap_probs.append(f"{s['session_name']}: no capture durable before input cutoff")
             stage(f"capture:{s['session_name']}", "MISSING", session_key=s["session_key"])
             continue
-        probs = capture_checks(cap, s, cutoff)
+        probs = capture_checks(cap, s, cutoff, plan["meeting_key"])
         files = {}
         for ep, b in cap["raw_bytes"].items():
             rel = os.path.join("captures", str(s["session_key"]), f"openf1_{ep}.json")
             files[ep] = dict(cap["raw_files"][ep], archived_as=rel, archived_sha256=write_bytes(os.path.join(out_dir, rel), b))
         crec = {k: v for k, v in cap.items() if k not in ("raw_bytes", "session", "raw_files")}
         crec.update(raw_files=files, session_name=s["session_name"], scheduled_end_utc=s["date_end"],
-                    observed_end_utc=rc.iso(d2.observed_session_end(cap["session"])),
+                    observed_end_utc=rc.iso(src.lap_end_evidence(cap["session"], src.parse_utc(s["date_start"]),
+                                                                 src.parse_utc(cap["capture_utc"]))[0]),
+                    end_evidence="OBSERVED_LAST_VALID_LAP_PROXY (not a certified session end)",
                     n_laps=len(cap["session"]["laps"]), problems=probs,
                     normalised_sha256=rc.sha256_bytes(rc.canonical_bytes(cap["session"])))
         write_canonical(os.path.join(out_dir, "captures", str(s["session_key"]), "CAPTURE_RECORD.json"), crec)
@@ -444,7 +564,11 @@ def run_weekend(season, rnd, out_dir, mode="replay_2026", n_sims=base.N_SIMS, pr
 
     # ---- stage 6: forecast from the frozen inputs only
     t_fc = time.perf_counter()
-    fev, fb, fcx = forecast_from_frozen(out_dir, frozen, events, snap, layers, n_sims, prior)
+    fev, fb, fcx = forecast_from_frozen(out_dir, frozen, events, snap, layers, n_sims, prior,
+                                        {"schedule_inputs_manifest_sha256": inputs_sha,
+                                         "jolpica_plus_view_sha256": snap.manifest_sha256,
+                                         "challenger_selection_v3_sha256": selection_sha,
+                                         "code_config_binding_sha256": binding})
     compute_s = time.perf_counter() - t_fc
     for name, fc in (("baseline", fb), ("challenger", fcx)):
         lr = fc["params"]["latest_result_used_utc"]
@@ -509,7 +633,10 @@ def finish(out_dir, store, stages, rec, config, binding, code_hashes, inputs_sha
 
 
 def score_weekend(out_dir):
-    """After the race: join the locked forecast to the official classification (dev rounds only)."""
+    """After the race: join the locked forecast to the official classification (dev rounds only).
+
+    Scores only after the independent verifier passes on the store and the lock (R418-3).
+    """
     with open(os.path.join(out_dir, "WEEKEND_RUN.json")) as f:
         man = json.load(f)
     store = ScorecardStore(os.path.join(out_dir, "store"))
@@ -518,6 +645,11 @@ def score_weekend(out_dir):
         raise SystemExit(f"{lock['opportunity_id']} is {lock['status']}: stays in the denominator unscored")
     if lock["round"] not in rc.DEV_ROUNDS:
         raise rc.SealedDataError("scoring is allowed for development rounds only")
+    import verify_weekend_v1 as vw
+    rep = vw.verify(out_dir)
+    if not rep["all_pass"] or not rep["locked"]:
+        bad = [c["check"] for c in rep["checks"] if c["result"] != "PASS"]
+        raise SystemExit(f"not scored: verification {'failed ' + str(bad) if bad else 'shows no lock'}")
     _, _, _, _, _, events = history()
     ev = next(e for e in events if e.season == lock["season"] and e.round == lock["round"])
     order = lock["common_inputs"]["gate_order"]
