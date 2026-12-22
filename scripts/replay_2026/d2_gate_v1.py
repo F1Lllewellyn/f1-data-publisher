@@ -24,6 +24,7 @@ with publication_claim NONE_RECONSTRUCTION and readiness_demonstrated=false.
 Lock bytes contain no wall-clock time, so a re-run gives identical bytes.
 """
 import datetime as dt
+import math
 
 from replay_common_v1 import EVIDENCE_CLASS, iso, is_sealed, parse_utc
 
@@ -50,20 +51,109 @@ def opportunity_id(season, rnd):
     return f"{season}-R{rnd:02d}-{GATE_ID}"
 
 
-def observed_session_end(session):
-    """Latest lap completion seen in provider laps, or None if not observable.
+# R416-1: the observed end is a PROXY (latest valid lap completion seen in
+# provider laps), never a certified session end. Every timed lap must be
+# well-formed and inside a window around the identified session; any lap that
+# is not, or whose end cannot be bounded, makes the end UNPROVEN (fail closed,
+# MISSED under Q2). The scheduled end is only a window edge, never proof.
+END_EVIDENCE = "OBSERVED_LAST_VALID_LAP_PROXY (not a certified session end)"
+PRE_START_TOLERANCE = dt.timedelta(minutes=15)   # laps may not start earlier than scheduled start - 15 min
+MAX_OVERRUN = dt.timedelta(hours=3)              # genuine delays allowed up to scheduled end + 3 h
+MAX_LAP_SECONDS = 2 * 3600.0                     # longest 2026 dev lap is 3,012 s (red-flag in-lap)
 
-    Uses date_start + lap_duration of every timed lap (in-laps included, so it
-    can only over-estimate the end, which is the conservative direction).
+
+def _finite_positive(x):
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        return False
+    return math.isfinite(x) and 0 < x <= MAX_LAP_SECONDS
+
+
+def _aware_utc(text):
+    """Parse a provider timestamp that MUST carry an explicit UTC offset."""
+    if not isinstance(text, str):
+        return None
+    try:
+        t = dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if t.tzinfo is None:
+        return None
+    return t.astimezone(dt.timezone.utc)
+
+
+def observe_session_end(session, scheduled_start, scheduled_end):
+    """Return {"end", "problems", "n_valid_timed", "n_bounded_by_next_lap"}.
+
+    end is None whenever any problem is found. Rules:
+      * driver_number must be one of the session's drivers;
+      * a timed lap needs a finite duration in (0, 2 h];
+      * its start must parse with an explicit offset and lie in
+        [scheduled_start - 15 min, scheduled_end + 3 h], and so must its end;
+      * a timed lap with no start is accepted only when the same driver's next
+        lap has a valid start (laps are sequential, so that start bounds its end);
+      * an untimed lap with a valid in-window start still counts as evidence the
+        session was running at that time (lower bound on the end).
     """
-    best = None
-    for lap in session.get("laps") or []:
-        st, du = lap.get("date_start"), lap.get("lap_duration")
-        if not st or du is None:
+    problems = []
+    lo, hi = scheduled_start - PRE_START_TOLERANCE, scheduled_end + MAX_OVERRUN
+    drivers = {d.get("driver_number") for d in session.get("drivers") or []}
+    laps = session.get("laps") or []
+    starts = {}
+    for lap in laps:
+        t = _aware_utc(lap.get("date_start")) if lap.get("date_start") is not None else None
+        if t is not None:
+            starts[(lap.get("driver_number"), lap.get("lap_number"))] = t
+    best, n_valid, n_bounded = None, 0, 0
+    for i, lap in enumerate(laps):
+        tag = f"lap[{i}] driver {lap.get('driver_number')} lap {lap.get('lap_number')}"
+        if lap.get("driver_number") not in drivers:
+            problems.append(f"{tag}: driver not in session drivers")
             continue
-        end = parse_utc(st) + dt.timedelta(seconds=float(du))
+        raw_st, du = lap.get("date_start"), lap.get("lap_duration")
+        st = _aware_utc(raw_st) if raw_st is not None else None
+        if raw_st is not None and st is None:
+            problems.append(f"{tag}: unparseable or offset-less date_start {raw_st!r}")
+            continue
+        if st is not None and not (lo <= st <= hi):
+            problems.append(f"{tag}: start {iso(st)} outside session window [{iso(lo)}, {iso(hi)}]")
+            continue
+        if du is None:
+            if st is not None:
+                best = st if best is None or st > best else best
+            continue
+        if not _finite_positive(du):
+            problems.append(f"{tag}: lap_duration {du!r} not finite and in (0, {MAX_LAP_SECONDS:.0f}] s")
+            continue
+        if st is None:
+            nxt = starts.get((lap.get("driver_number"), (lap.get("lap_number") or 0) + 1))
+            if nxt is None or not (lo <= nxt <= hi):
+                problems.append(f"{tag}: timed lap without start and no valid next-lap start to bound it")
+                continue
+            end = nxt
+            n_bounded += 1
+        else:
+            end = st + dt.timedelta(seconds=float(du))
+            if end > hi:
+                problems.append(f"{tag}: end {iso(end)} after session window end {iso(hi)}")
+                continue
+        n_valid += 1
         best = end if best is None or end > best else best
-    return best
+    if n_valid == 0 and not problems:
+        problems.append("no valid timed lap")
+    return {"end": None if problems else best, "problems": problems,
+            "n_valid_timed": n_valid, "n_bounded_by_next_lap": n_bounded}
+
+
+def observed_session_end(session, scheduled_start=None, scheduled_end=None):
+    """Back-compatible wrapper: the proxy end, or None when it cannot be proven.
+
+    Without a scheduled window the session's own date_start/date_end are used.
+    """
+    if scheduled_start is None or scheduled_end is None:
+        scheduled_start, scheduled_end = _aware_utc(session.get("date_start")), _aware_utc(session.get("date_end"))
+        if scheduled_start is None or scheduled_end is None:
+            return None
+    return observe_session_end(session, scheduled_start, scheduled_end)["end"]
 
 
 def fantasy_candidates(official):
@@ -155,18 +245,26 @@ def compute_gate(cw, practice_sessions=None, roster_report=None, code_config_sha
         elif s.get("session_key") != sc["session_key"]:
             row["reason"] = f"snapshot session_key {s.get('session_key')} != timetable {sc['session_key']}"
             rec["reasons"].append(f"{name}: session identity mismatch")
+        elif _aware_utc(s.get("date_start")) != _aware_utc(sc["date_start"]) or _aware_utc(s.get("date_end")) != _aware_utc(sc["date_end"]):
+            row["reason"] = (f"snapshot schedule {s.get('date_start')}..{s.get('date_end')} != timetable "
+                             f"{sc['date_start']}..{sc['date_end']}")
+            rec["reasons"].append(f"{name}: session identity mismatch (scheduled times)")
         else:
             laps = s.get("laps") or []
             timed = [l for l in laps if l.get("lap_duration") is not None]
-            end = observed_session_end(s)
-            row.update(n_laps=len(laps), n_timed_laps=len(timed), observed_end_utc=iso(end),
-                       end_evidence="OBSERVED_PROVIDER_LAPS" if end else "UNKNOWN")
+            obs = observe_session_end(s, _aware_utc(sc["date_start"]), _aware_utc(sc["date_end"]))
+            end = obs["end"]
+            row.update(n_laps=len(laps), n_timed_laps=len(timed), n_valid_timed_laps=obs["n_valid_timed"],
+                       n_bounded_by_next_lap=obs["n_bounded_by_next_lap"], observed_end_utc=iso(end),
+                       end_evidence=END_EVIDENCE if end else "UNPROVEN")
+            if obs["problems"]:
+                row["end_problems"] = obs["problems"][:10] + ([f"... {len(obs['problems']) - 10} more"] if len(obs["problems"]) > 10 else [])
             if not timed:
                 row["reason"] = "empty or untimed payload"
                 rec["reasons"].append(f"{name}: no timed laps")
             elif end is None:
-                row["reason"] = "real session end unknown (scheduled end not used as proof)"
-                rec["reasons"].append(f"{name}: end time unknown")
+                row["reason"] = "session end not proven from valid laps (scheduled end not used as proof)"
+                rec["reasons"].append(f"{name}: end time unproven ({len(obs['problems'])} lap problem(s))")
             elif end >= cutoff:
                 row["reason"] = f"ended {iso(end)}, not before input cutoff {iso(cutoff)}"
                 rec["reasons"].append(f"{name}: ended at/after cutoff")

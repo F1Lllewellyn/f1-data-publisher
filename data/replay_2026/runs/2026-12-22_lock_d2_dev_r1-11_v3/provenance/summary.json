@@ -1,0 +1,30 @@
+{
+  "as_of_rule": "none: newest-snapshot-per-session is NOT an as-of rule; candidates need independent timestamp proof",
+  "classification_counts": {
+    "NOT_ADMISSIBLE_AT_LOCK": 153,
+    "PRE_CUTOFF_CAPTURE_CANDIDATE": 60,
+    "SEALED_METADATA_ONLY": 509
+  },
+  "commit": "767dd95a0a61284f993fd199c0406820eb1c03b2",
+  "dev_rounds_with_sdp": [
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "dev_rounds_without_sdp": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "n_capture_dirs": 722,
+  "n_duplicate_blob_files": 22165,
+  "n_files": 27479,
+  "n_session_snapshots": 722,
+  "sealed_files_opened": 0,
+  "worktree_blob_mismatches": 0
+}

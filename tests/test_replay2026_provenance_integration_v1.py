@@ -110,6 +110,62 @@ class IntegrationTests(unittest.TestCase):
                         self.assertLess(parse_utc(lr), cut)
                         self.assertFalse(any(k[0] == 2026 and k[1] >= 12 for k in rec["forecasts"][name]["params"]["train_events_dynamic"]))
 
+    def test_demotions_keep_ledger_store_and_hybrid_identical(self):
+        """R416-2: entry-list demotion and a forecast failure are MISSED everywhere, unscored, still counted."""
+        import d2_gate_v1 as d2
+        import baseline_2027_grid_v1 as base
+        real_check, real_fc = d2.check_entry_list, base.forecast
+
+        def check(order, roster):
+            return ["synthetic reserve-inflated roster"] if getattr(check, "rnd", None) == 3 else real_check(order, roster)
+
+        def forecast(ev, *a, **k):
+            check.rnd = ev.round
+            if ev.round == 5:
+                raise ValueError("synthetic model failure")
+            return real_fc(ev, *a, **k)
+        d2.check_entry_list, base.forecast = check, forecast
+        try:
+            with tempfile.TemporaryDirectory() as t:
+                summ, _ = rr.run(os.path.join(t, "o"), n_sims=200, with_provenance=False)
+                led = json.load(open(os.path.join(t, "o", "d2_opportunity_ledger.json")))
+                st = {r["round"]: r["status"] for r in led["records"]}
+                self.assertEqual((st[3], st[5]), (d2.MISSED, d2.MISSED))
+                rec5 = [r for r in led["records"] if r["round"] == 5][0]
+                self.assertTrue(any("forecast failed" in x for x in rec5["reasons"]))
+                store = os.path.join(t, "o", "store")
+                for r in led["records"]:
+                    lock = json.load(open(os.path.join(store, "locks", f"{r['opportunity_id']}.json")))
+                    self.assertEqual(lock["status"], r["status"])
+                    self.assertEqual(os.path.exists(os.path.join(store, "scores", f"{r['opportunity_id']}.json")),
+                                     r["status"] == d2.LOCKED)
+                h = summ["hybrid"]
+                self.assertEqual(h["n_opportunities"], 11)
+                self.assertEqual(h["models"]["baseline"]["coverage"], f"{sum(st[r] == d2.LOCKED for r in range(1, 12))} of 11")
+                self.assertEqual(h["models"]["baseline"]["n_scored_as_equal_chances"], 2)
+                self.assertEqual(summ["ledger_store_hybrid_consistency"]["status"], "PASS")
+                self.assertEqual(summ["n_scored"], 9)
+        finally:
+            d2.check_entry_list, base.forecast = real_check, real_fc
+
+    def test_input_binding_covers_actual_inputs(self):
+        st = rr.load_input_state()
+        rnd = 7
+        keys = sorted(st["session_sha"])[:2]
+        b = rr.input_binding(st, rnd, keys, "c" * 64)
+        self.assertEqual(set(b["components"]["admitted_practice_session_sha256"]), {str(k) for k in keys})
+        for mutate in (lambda s: s["session_sha"].__setitem__(keys[0], "0" * 64),
+                       lambda s: s.__setitem__("jolpica_view_sha", "0" * 64),
+                       lambda s: s.__setitem__("inputs_sha", "0" * 64),
+                       lambda s: s.__setitem__("selection_sha", "0" * 64),
+                       lambda s: s["cw"].__setitem__(rnd, dict(s["cw"][rnd], round=99))):
+            s2 = rr.load_input_state()
+            mutate(s2)
+            self.assertNotEqual(rr.input_binding(s2, rnd, keys, "c" * 64)["sha256"], b["sha256"])
+        self.assertNotEqual(rr.input_binding(st, rnd, keys, "d" * 64)["sha256"], b["sha256"])
+        with self.assertRaises(Exception):
+            rr.input_binding(st, rnd, [999999], "c" * 64)
+
     def test_run_refuses_existing_output(self):
         with tempfile.TemporaryDirectory() as t:
             open(os.path.join(t, "x"), "w").close()

@@ -108,7 +108,7 @@ class HybridTests(unittest.TestCase):
         opps = [{"opportunity_id": "a", "scores": {"baseline": S(0.3), "challenger": S(0.2)}, "equal_chances": S(0.4)},
                 {"opportunity_id": "b", "scores": {"baseline": S(0.3)}, "equal_chances": S(0.4)},  # challenger missed
                 {"opportunity_id": "c", "scores": {}, "equal_chances": S(0.4)}]  # both missed
-        h = sc.hybrid_scorecard(opps, ["baseline", "challenger"])
+        h = sc.hybrid_scorecard(opps, ["baseline", "challenger"], ["a", "b", "c"])
         b, c = h["models"]["baseline"], h["models"]["challenger"]
         self.assertAlmostEqual(b["headline_primary_brier"], (0.3 + 0.3 + 0.4) / 3)
         self.assertAlmostEqual(c["headline_primary_brier"], (0.2 + 0.4 + 0.4) / 3)
@@ -117,10 +117,44 @@ class HybridTests(unittest.TestCase):
         pair = h["locked_only_pairs"]["challenger_minus_baseline"]
         self.assertEqual(pair["n_both_locked"], 1)
         self.assertAlmostEqual(pair["mean_locked_only"], -0.1)
+        self.assertAlmostEqual(pair["mean_full_denominator"], ((0.2 - 0.3) + (0.4 - 0.3) + 0) / 3)
 
     def test_missing_equal_chances_score_fails_closed(self):
         with self.assertRaises(sc.ContractViolation):
-            sc.hybrid_scorecard([{"opportunity_id": "x", "scores": {}, "equal_chances": None}], ["baseline"])
+            sc.hybrid_scorecard([{"opportunity_id": "x", "scores": {}, "equal_chances": None}], ["baseline"], ["x"])
+
+    def test_whitelist_rejects_duplicate_omitted_unknown_and_nonfinite(self):
+        S = lambda x: {"primary_brier": x}
+        o = lambda i, **k: dict({"opportunity_id": i, "scores": {"baseline": S(0.3)}, "equal_chances": S(0.4)}, **k)
+        good = [o("a"), o("b")]
+        self.assertEqual(sc.hybrid_scorecard(good, ["baseline"], ["a", "b"])["n_opportunities"], 2)
+        bad = {
+            "duplicate_entry": ([o("a"), o("a"), o("b")], ["a", "b"]),
+            "duplicate_replacing_omitted": ([o("a"), o("a")], ["a", "b"]),
+            "omitted": ([o("a")], ["a", "b"]),
+            "unknown_extra": ([o("a"), o("b"), o("z")], ["a", "b"]),
+            "duplicate_whitelist": (good, ["a", "a", "b"]),
+            "empty_whitelist": ([], []),
+            "nan_score": ([o("a"), o("b", scores={"baseline": S(float("nan"))})], ["a", "b"]),
+            "inf_floor": ([o("a"), o("b", equal_chances=S(float("inf")))], ["a", "b"]),
+            "metric_missing": ([o("a"), o("b", scores={"baseline": {}})], ["a", "b"]),
+            "bool_metric": ([o("a"), o("b", equal_chances=S(True))], ["a", "b"]),
+            "unknown_model": ([o("a"), o("b", scores={"oracle": S(0.0)})], ["a", "b"]),
+        }
+        for name, (opps, ids) in bad.items():
+            with self.assertRaises(sc.ContractViolation, msg=name):
+                sc.hybrid_scorecard(opps, ["baseline"], ids)
+
+    def test_skipping_a_hard_race_cannot_improve_the_headline(self):
+        S = lambda x: {"primary_brier": x}
+        full = [{"opportunity_id": "a", "scores": {"baseline": S(0.30)}, "equal_chances": S(0.40)},
+                {"opportunity_id": "b", "scores": {"baseline": S(0.38)}, "equal_chances": S(0.40)}]
+        skip = [full[0], {"opportunity_id": "b", "scores": {}, "equal_chances": S(0.40)}]
+        h_full = sc.hybrid_scorecard(full, ["baseline"], ["a", "b"])["models"]["baseline"]
+        h_skip = sc.hybrid_scorecard(skip, ["baseline"], ["a", "b"])["models"]["baseline"]
+        # Skipping only helps the headline if the model would have done worse than equal chances there.
+        self.assertLess(h_full["headline_primary_brier"], h_skip["headline_primary_brier"])
+        self.assertLess(h_skip["locked_only_primary_brier"], h_full["locked_only_primary_brier"])  # why locked-only is not the promotion number
 
 
 class StoreTests(unittest.TestCase):

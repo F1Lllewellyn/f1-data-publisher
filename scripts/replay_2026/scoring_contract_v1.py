@@ -13,6 +13,8 @@ or common-random-number designs are proposals only.
 """
 import math
 
+from replay_common_v1 import canonical_bytes, sha256_bytes
+
 import replay_2027_v1 as rp
 
 TARGETS = rp.TARGETS
@@ -130,35 +132,72 @@ HYBRID_RULE = "DR-2026-12-19-REPLAY-Q1-Q5/Q3-hybrid"
 EQUAL_CHANCES = "floor_uniform"  # 2026 replay definition: p_win=1/N, p_top3=3/N, p_top10=10/N, exp_pos=(N+1)/2
 
 
-def hybrid_scorecard(opps, models, metric="primary_brier"):
+def _finite_metric(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def hybrid_scorecard(opps, models, expected_ids, metric="primary_brier"):
     """Headline (all opportunities, a MISSED/HOLD one scored as equal chances) plus locked-only with coverage.
 
-    opps: [{"opportunity_id", "scores": {model: score-dict or None}, "equal_chances": score-dict or None}]
-          a model's score is None when that model did not lock the opportunity.
+    opps: [{"opportunity_id", "status", "scores": {model: score-dict}, "equal_chances": score-dict}]
+          a model is absent from "scores" when it did not lock the opportunity.
+    expected_ids: the exact opportunity whitelist fixed BEFORE any model ran
+          (R416-3). Duplicate, omitted, unknown or extra ids raise; so does a
+          non-finite metric or a missing equal-chances score. An opportunity can
+          therefore not be dropped, double counted or skipped at discretion.
     Headline is the promotion number. Locked-only is reported beside it, with
     coverage; model-vs-model locked-only comparisons use only opportunities
-    BOTH models locked.
+    BOTH models locked. Both views are always reported together.
     """
-    out = {"rule": HYBRID_RULE, "equal_chances_definition": EQUAL_CHANCES, "n_opportunities": len(opps), "models": {}}
+    expected = list(expected_ids)
+    if len(set(expected)) != len(expected):
+        raise ContractViolation("expected opportunity ids contain duplicates")
+    if not expected:
+        raise ContractViolation("empty expected opportunity whitelist")
+    seen = [o.get("opportunity_id") for o in opps]
+    dup = sorted({x for x in seen if seen.count(x) > 1})
+    if dup:
+        raise ContractViolation(f"duplicate opportunities: {dup}")
+    missing, extra = sorted(set(expected) - set(seen)), sorted(set(seen) - set(expected))
+    if missing or extra:
+        raise ContractViolation(f"opportunity set != whitelist: omitted {missing}, unknown/extra {extra}")
+    by_id = {o["opportunity_id"]: o for o in opps}
+    for oid in expected:
+        o = by_id[oid]
+        ec = o.get("equal_chances")
+        if not isinstance(ec, dict) or not _finite_metric(ec.get(metric)):
+            raise ContractViolation(f"{oid}: equal-chances {metric} missing or not finite (HOLD)")
+        for m, sc_ in (o.get("scores") or {}).items():
+            if m not in models:
+                raise ContractViolation(f"{oid}: score for unknown model {m}")
+            if not isinstance(sc_, dict) or not _finite_metric(sc_.get(metric)):
+                raise ContractViolation(f"{oid}: {m} {metric} missing or not finite")
+    out = {"rule": HYBRID_RULE, "equal_chances_definition": EQUAL_CHANCES, "n_opportunities": len(expected),
+           "expected_opportunity_ids_sha256": sha256_bytes(canonical_bytes(sorted(expected))), "models": {}}
     for m in models:
         vals, locked = [], []
-        for o in opps:
-            sc_ = (o["scores"] or {}).get(m)
+        for oid in expected:
+            o = by_id[oid]
+            sc_ = (o.get("scores") or {}).get(m)
             if sc_ is not None:
                 vals.append(sc_[metric])
                 locked.append(sc_[metric])
-            elif o.get("equal_chances") is not None:
-                vals.append(o["equal_chances"][metric])
             else:
-                raise ContractViolation(f"{o['opportunity_id']}: no score and no equal-chances score for {m}")
-        out["models"][m] = {"headline_" + metric: sum(vals) / len(vals) if vals else None,
+                vals.append(o["equal_chances"][metric])
+        out["models"][m] = {"headline_" + metric: sum(vals) / len(vals),
                             "locked_only_" + metric: sum(locked) / len(locked) if locked else None,
-                            "n_locked": len(locked), "coverage": f"{len(locked)} of {len(opps)}"}
+                            "n_locked": len(locked), "n_scored_as_equal_chances": len(vals) - len(locked),
+                            "coverage": f"{len(locked)} of {len(expected)}"}
     pairs = {}
     for i, a in enumerate(models):
         for b in models[i + 1:]:
-            both = [o for o in opps if (o["scores"] or {}).get(a) is not None and (o["scores"] or {}).get(b) is not None]
-            pairs[f"{b}_minus_{a}"] = {"n_both_locked": len(both), "mean_locked_only": (
-                sum(o["scores"][b][metric] - o["scores"][a][metric] for o in both) / len(both)) if both else None}
+            both = [by_id[x] for x in expected
+                    if (by_id[x].get("scores") or {}).get(a) is not None and (by_id[x].get("scores") or {}).get(b) is not None]
+            full = [((by_id[x].get("scores") or {}).get(b) or by_id[x]["equal_chances"])[metric]
+                    - ((by_id[x].get("scores") or {}).get(a) or by_id[x]["equal_chances"])[metric] for x in expected]
+            pairs[f"{b}_minus_{a}"] = {
+                "n_both_locked": len(both),
+                "mean_locked_only": (sum(o["scores"][b][metric] - o["scores"][a][metric] for o in both) / len(both)) if both else None,
+                "mean_full_denominator": sum(full) / len(full)}
     out["locked_only_pairs"] = pairs
     return out

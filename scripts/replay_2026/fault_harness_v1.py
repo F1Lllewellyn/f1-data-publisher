@@ -38,10 +38,15 @@ def _cw(sprint=False, q="2026-06-27T14:00:00Z"):
                          "fantasy_lock_status": "UNCONFIRMED", "gp_qualifying_start_utc": q, "sprint_start_utc": None}}
 
 
+_SCHED = {1: ("2026-06-26T11:30:00Z", "2026-06-26T12:30:00Z"), 2: ("2026-06-26T15:00:00Z", "2026-06-26T16:00:00Z"),
+          3: ("2026-06-27T10:30:00Z", "2026-06-27T11:30:00Z")}
+
+
 def _session(key, name, start, n=30, meeting=77, drivers=(1, 2)):
     laps = [{"date_start": start, "driver_number": drivers[i % len(drivers)], "lap_duration": 90.0, "lap_number": i + 1}
             for i in range(n)]
-    return {"session_key": key, "session_name": name, "meeting_key": meeting, "laps": laps,
+    ds, de = _SCHED.get(key, (None, None))
+    return {"session_key": key, "session_name": name, "meeting_key": meeting, "laps": laps, "date_start": ds, "date_end": de,
             "drivers": [{"driver_number": d, "name_acronym": f"D{d}", "team_name": "T"} for d in drivers]}
 
 
@@ -81,6 +86,12 @@ def scenarios(tmp):
         lambda: _status(_cw(), _practice()[:2] + [_session(3, "Practice 3", "2026-06-27T12:58:30Z", n=1)])["status"])
     add("unknown_session_end", d2.MISSED,
         lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], laps=[{"date_start": None, "driver_number": 1, "lap_duration": 90.0}])])["status"])
+    add("negative_lap_duration_unproven_end", d2.MISSED,
+        lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], laps=_practice()[2]["laps"] + [
+            {"date_start": "2026-06-27T11:00:00Z", "driver_number": 1, "lap_duration": -5000.0, "lap_number": 99}])])["status"])
+    add("out_of_session_lap_timestamp", d2.MISSED,
+        lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], laps=_practice()[2]["laps"] + [
+            {"date_start": "2026-06-20T11:00:00Z", "driver_number": 1, "lap_duration": 90.0, "lap_number": 99}])])["status"])
     add("mismatched_meeting", d2.MISSED, lambda: _status(_cw(), _practice()[:2] + [dict(_practice()[2], meeting_key=99)])["status"])
     add("stale_timetable_revision_identity_hold", d2.HOLD_ID,
         lambda: _status(dict(_cw(), identity_status="HOLD_IDENTITY_CONFLICT",

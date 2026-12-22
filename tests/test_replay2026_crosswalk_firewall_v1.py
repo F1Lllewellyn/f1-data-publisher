@@ -159,7 +159,8 @@ class FirewallTests(unittest.TestCase):
             for fn in fns:
                 txt = open(os.path.join(root, fn)).read()
                 self.assertEqual([t for t in tokens if t in txt], [], fn)
-        sessions, _ = fw.load_practice_view(out)
+        pin = json.load(open(os.path.join(p, "OPENF1_MANIFEST.json")))["files"]["openf1_practice_2026.json"]["sha256"]
+        sessions, _ = fw.load_practice_view(out, pinned_source_sha256=pin)
         self.assertEqual([s["session_key"] for s in sessions], [10])
 
     def test_view_is_immutable_and_tamper_evident(self):
@@ -213,27 +214,105 @@ class FirewallTests(unittest.TestCase):
         # Only the fault harness imports socket, and only to DISABLE it (NoNetwork).
         self.assertEqual([(t["file"].split("/")[-1], t["name"]) for t in net], [("fault_harness_v1.py", "socket")])
 
+    H = {"a": "1" * 64}
+    C = "c" * 64
+
+    def appr(self, **k):
+        base = {"schema": fw.APPROVAL_SCHEMA, "approval_id": "APPR-SYN-1", "claim_id": "SYN1", "synthetic": True,
+                "targets": [[2099, 1]], "approved_input_sha256": dict(self.H), "approved_code_sha256": self.C}
+        base.update(k)
+        return base
+
     def test_one_shot_claim_prototype(self):
-        appr = {"claim_id": "SYN1", "approved_input_sha256": {"a": "1"}, "approved_code_sha256": "c", "synthetic": True,
-                "targets": [[2099, 1]]}
-        c = fw.OneShotClaim(os.path.join(self.tmp, "claims"), appr)
+        c = fw.OneShotClaim(os.path.join(self.tmp, "claims"), self.appr())
         with self.assertRaises(fw.OneShotClaimError):
             c.write_output("x", {})
         with self.assertRaises(fw.OneShotClaimError):
-            c.claim({"a": "2"}, "c")
+            c.claim({"a": "2" * 64}, self.C, [[2099, 1]])
         with self.assertRaises(fw.OneShotClaimError):
-            c.claim({"a": "1"}, "other")
-        c.claim({"a": "1"}, "c")
+            c.claim(self.H, "d" * 64, [[2099, 1]])
+        c.claim(self.H, self.C, [[2099, 1]])
         with self.assertRaises(fw.OneShotClaimError):
-            c.claim({"a": "1"}, "c")
+            c.claim(self.H, self.C, [[2099, 1]])
         p = c.write_output("diag", {"v": 1})
         self.assertEqual(oct(os.stat(p).st_mode & 0o777), "0o444")
         with self.assertRaises(FileExistsError):
             c.write_output("diag", {"v": 2})
         with self.assertRaises(fw.OneShotClaimError):
-            fw.OneShotClaim(self.tmp, dict(appr, synthetic=False))
+            fw.OneShotClaim(self.tmp, self.appr(synthetic=False))
         with self.assertRaises(fw.OneShotClaimError):
-            fw.OneShotClaim(self.tmp, dict(appr, targets=[[2026, 12]]))
+            fw.OneShotClaim(self.tmp, self.appr(targets=[[2026, 12]]))
+
+    def test_one_shot_claim_rejects_empty_partial_malformed_approvals(self):
+        bad = {
+            "empty": {},
+            "not_object": [],
+            "missing_inputs": {k: v for k, v in self.appr().items() if k != "approved_input_sha256"},
+            "extra_key": self.appr(note="x"),
+            "wrong_schema": self.appr(schema="v0"),
+            "empty_input_map": self.appr(approved_input_sha256={}),
+            "short_digest": self.appr(approved_input_sha256={"a": "1"}),
+            "upper_digest": self.appr(approved_input_sha256={"a": "A" * 64}),
+            "blank_artifact": self.appr(approved_input_sha256={" ": "1" * 64}),
+            "bad_code_digest": self.appr(approved_code_sha256="c"),
+            "empty_targets": self.appr(targets=[]),
+            "malformed_target": self.appr(targets=[["2099", 1]]),
+            "bool_target": self.appr(targets=[[2099, True]]),
+            "duplicate_target": self.appr(targets=[[2099, 1], [2099, 1]]),
+            "empty_claim_id": self.appr(claim_id=""),
+            "path_claim_id": self.appr(claim_id="../x"),
+            "empty_approval_id": self.appr(approval_id=""),
+            "synthetic_truthy_not_true": self.appr(synthetic=1),
+        }
+        for name, a in bad.items():
+            with self.assertRaises(fw.OneShotClaimError, msg=name):
+                fw.OneShotClaim(os.path.join(self.tmp, "c_" + name), a)
+
+    def test_one_shot_claim_rejects_other_targets_and_malformed_attempts(self):
+        c = fw.OneShotClaim(os.path.join(self.tmp, "claims2"), self.appr(targets=[[2099, 2], [2099, 1]]))
+        for inputs, code, targets in ((self.H, self.C, [[2099, 1]]),            # partial target set
+                                      (self.H, self.C, [[2099, 1], [2099, 3]]),  # different target
+                                      (self.H, self.C, []),
+                                      ({}, self.C, [[2099, 1], [2099, 2]]),       # empty attempted inputs
+                                      ({"a": "x"}, self.C, [[2099, 1], [2099, 2]]),
+                                      (self.H, None, [[2099, 1], [2099, 2]])):
+            with self.assertRaises(fw.OneShotClaimError):
+                c.claim(inputs, code, targets)
+        c.claim(self.H, self.C, [[2099, 1], [2099, 2]])  # order-insensitive canonical target set
+
+    def test_one_shot_claim_refuses_second_claim_for_same_authorization(self):
+        d = os.path.join(self.tmp, "claims3")
+        fw.OneShotClaim(d, self.appr()).claim(self.H, self.C, [[2099, 1]])
+        with self.assertRaises(fw.OneShotClaimError):  # same approval, new claim id
+            fw.OneShotClaim(d, self.appr(claim_id="SYN2")).claim(self.H, self.C, [[2099, 1]])
+        with self.assertRaises(fw.OneShotClaimError):  # same claim id, other approval
+            fw.OneShotClaim(d, self.appr(approval_id="APPR-SYN-2")).claim(self.H, self.C, [[2099, 1]])
+        other = fw.OneShotClaim(d, self.appr(approval_id="APPR-SYN-3", claim_id="SYN3"))
+        with self.assertRaises(fw.OneShotClaimError):  # never claimed: cannot write
+            other.write_output("diag", {})
+
+    def test_dev_view_snapshot_denies_current_season_originals_by_default(self):
+        snap = fw.DevViewSnapshot(JOLPICA, os.path.join(VIEW, "jolpica"))
+        for name in ("final_driver_standings_2026.json", "results_2027.json", "constructor_standings_2026.json",
+                     "anything_without_year.json", "sprint_results_2026.json"):
+            with self.assertRaises(rc.SealedDataError, msg=name):
+                snap.load(name)
+        self.assertTrue(snap.load("schedule_2026.json"))   # allow-listed pre-season metadata
+        self.assertTrue(snap.load("results_2025.json"))    # history
+        self.assertTrue(all(int(r["round"]) <= 11 for r in snap.load("results_2026.json")))  # served from view
+
+    def test_practice_view_lineage_must_match_pinned_original(self):
+        tmpv = os.path.join(self.tmp, "pv")
+        shutil.copytree(os.path.join(VIEW, "openf1_practice"), os.path.join(tmpv, "openf1_practice"))
+        fw.load_practice_view(tmpv)
+        with self.assertRaises(rc.IntegrityError):
+            fw.load_practice_view(tmpv, pinned_source_sha256="0" * 64)
+        mp = os.path.join(tmpv, "openf1_practice", "OPENF1_MANIFEST.json")
+        m = json.load(open(mp))
+        m["lineage"][fw.PRACTICE_VIEW_FILE]["source_sha256"] = "1" * 64
+        open(mp, "w").write(json.dumps(m))
+        with self.assertRaises(rc.IntegrityError):
+            fw.load_practice_view(tmpv)
 
 
 if __name__ == "__main__":
