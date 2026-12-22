@@ -1,0 +1,51 @@
+var_id,layer,variable,mechanism_or_prior,measurable_now,our_field,sources,c01_rows,origin
+V01,track_geometry,Lap length,"Sets lap time scale, fuel per lap, tyre energy per lap",DERIVED,lap_length_m,S03;S08,1,MATT
+V02,track_geometry,"Corner count, direction (L/R)",More corners = more tyre lateral energy; L/R balance loads one side of the car,DERIVED,"corners_n, corners_left",S09,1;2,MATT
+V03,track_geometry,Corner angles (heading change),Larger turns at low speed = traction and rear tyre load,DERIVED,track_corners.csv angle_deg; mean_corner_angle_deg,S16,2,MATT
+V04,track_geometry,Corner radii,Apex speed ~ sqrt(mu g R) for mechanical-grip corners; aero adds with v^2,DERIVED,radius_m; median_corner_radius_m,S16;S20,2,RESEARCH
+V05,track_geometry,Corner speed mix (slow/medium/fast),Low-speed = mechanical grip/traction; high-speed = downforce,DERIVED,corners_slow_lt120 / med / fast_ge200; median_apex_kph,S19,2,MATT
+V06,track_geometry,Straight lengths,Drag and power sensitivity; 2026 energy deployment and super clipping; overtake mode gain,DERIVED,"longest_straight_m, second_straight_m, straights_over_500m",S04;S19,1;28;30,MATT
+V07,track_geometry,Full-throttle share,Power sensitivity; fuel use; 2026 energy deficit,DERIVED,full_throttle_share,S19;S04,1;28,RESEARCH
+V08,track_geometry,Braking share and heavy braking zones,Brake thermal load; 2026 MGU-K harvesting opportunity,DERIVED,"braking_share, heavy_brake_zones",S10;S04,22;28,COORD
+V09,track_geometry,Elevation range and gradient,Gradient changes load and traction; uphill braking/downhill exits,DERIVED,"elevation_range_m, max_grade_pct",S02,1,RESEARCH
+V10,track_geometry,Track width,"Wider = more line choice, more overtaking, less wall risk",PARTIAL,line_spread_* (lower bound from 3 race traces); FIA min 12 m; no per-circuit official table found,S03,10;13,MATT
+V11,track_geometry,Peak lateral g per corner,Tyre lateral energy -> wear and temperature,DERIVED,track_corners.csv peak_lat_g (noisy at 3.7 Hz),S16;S15,21,RESEARCH
+V12,track_geometry,Average and top speed,Downforce level chosen; drag sensitivity,DERIVED,"avg_speed_kph, top_speed_kph",S19,1,RESEARCH
+V13,track_surface,Asphalt abrasion / macro roughness,"Abrasion drives wear; smoother = less grip, more graining",NO,"Pirelli severity ratings (1-5) exist in preview graphics, not machine-readable here",S09;S12,9,COORD
+V14,track_surface,Resurfacing year,"New asphalt changes grip and wear, often by ~1 s/lap",PARTIAL,detected as a step change in lap time between years at same layout; no event log,S13;S12,9,RESEARCH
+V15,track_surface,Kerbs and bumps,Ride height limits (ground effect); kerb strike damage; setup compromise,NO,needs vertical acceleration or ride-height data (not public),S12,9,COORD
+V16,track_surface,Grip evolution (rubbering-in) through the weekend,Lap time falls as rubber builds; green tracks favour some cars,PARTIAL,fp1_to_q_best_gain_pct (mixes fuel/programme); within-session slope possible,S12,9;50,COORD
+V17,environment,Air density vs sea level (sigma = rho/1.225),Downforce and drag scale with rho; turbo partly compensates power loss; cooling scales with rho,DERIVED,"air_density, sigma_* from station pressure, temperature and humidity",S01;S02;S18;S20,4;5,MATT
+V18,environment,Altitude,Sets typical pressure; same info as sigma but fixed by place,DERIVED,"altitude_m_from_pressure (hypsometric, +-~100 m)",S02,4,MATT
+V19,environment,Air temperature,"Convective cooling of tyres, brakes, PU; density",DERIVED,air_temp,S15;S16,6;7,MATT
+V20,environment,Track temperature,Tyre-track conduction; tyre operating window; thermal degradation,DERIVED,track_temp,S15;S16;S09,8;21,MATT
+V21,environment,Solar radiation / cloud,Heats the track (and car surfaces); acts mainly through track temperature,PARTIAL,track_minus_air (proxy); direct radiation needs Open-Meteo (host not allowed yet),S15,8,MATT
+V22,environment,Humidity,Small density effect; engine knock/combustion; cooling,DERIVED,humidity,S20,6,RESEARCH
+V23,environment,Wind speed and direction,"Changes effective airspeed: balance shifts, top speed on straights",PARTIAL,wind (speed); direction vs straight heading not yet joined,S11,11,COORD
+V24,environment,Rain / wet running,Crossover to inters; driver wet skill; randomness,DERIVED,rain flags per session,S05,12;44,RESEARCH
+V25,environment,Cold track / graining risk,"Low track temp = graining, poor warm-up",DERIVED,track_temp_min,S21,8;21,RESEARCH
+V26,race_dynamics,Pit-lane time loss,Sets strategy space (number of stops),DERIVED,pit_loss_s_median,S08,3;20,COORD
+V27,race_dynamics,Safety car / VSC / red flag rate,Randomises results; cheap stops,DERIVED,"sc_deployments, vsc_deployments, red_flags",S14;S08,15;16,COORD
+V28,race_dynamics,Overtaking difficulty,How much qualifying sets the result,DERIVED,onTrack_gains_excl_lap1_pits; quali->finish rho by circuit,S06;S08,13;14,COORD
+V29,race_dynamics,Track limits enforcement,Lap deletions; penalties,DERIVED,track_limit_deletions,S12,24,RESEARCH
+V30,race_dynamics,Lap-1 shuffle / distance to first braking zone,Start gains and incidents,PARTIAL,start-to-T1 distance derivable from geometry; not yet computed,S08,17,RESEARCH
+V31,race_dynamics,Fuel mass effect,Lap time falls ~0.03 s/kg as fuel burns; masks degradation,PRIOR,fixed prior 0.055 s/lap added back to slopes,S07;S08,21,RESEARCH
+V32,tyre,Compound and compound step (C1-C6),"Softer = faster, more deg",DERIVED,compound per stint (OpenF1),S09,21,RESEARCH
+V33,tyre,Observed degradation slope,"Includes driver management to target lap times, not pure wear",DERIVED,deg_s_per_lap (fuel-corrected),S07,21;45,MATT
+V34,car,Car pace (short run),Constructor explains ~88% of result variance in 2014-2021,DERIVED,fp*_short_pct,S05,27,RESEARCH
+V35,car,Car pace (long run),Race pace on heavy fuel,DERIVED,fp*_long_pct,S06,27,RESEARCH
+V36,car,Straight-line speed / drag level,Low drag helps power tracks and overtaking,DERIVED,fp_st_max,S19,27,RESEARCH
+V37,car,Sector profile (car strength by corner type),Car suits slow or fast corners,DERIVED,fp_s1/s2/s3_pct,S19,48,RESEARCH
+V38,car,Downforce sensitivity to density,"Cars differ in how much they lose with thin air (cooling, aero efficiency)",DERIVED,P3 team x sigma test,S01;S18,5,MATT
+V39,power_unit_2026,Energy harvest vs deploy balance,350 kW MGU-K; harvest under braking/part throttle/super clipping; long straights expose deficits,PARTIAL,"braking_share, full_throttle_share, straights (layout proxies); no ERS state data",S04;S17,28;29;30,COORD
+V40,power_unit_2026,Overtake mode effectiveness,Most effective on long straights after detection point,PARTIAL,longest_straight_m (layout proxy),S04,30,COORD
+V41,power_unit,Turbo compensation at altitude,Turbo spins faster but cannot fully restore sea-level power,DERIVED,P1 implied power-density exponent a,S01;S02,4;5,RESEARCH
+V42,cooling,Cooling demand,Hot air and thin air reduce cooling; bigger openings cost drag,PARTIAL,air_temp x sigma interaction; no cooling-spec data,S01;S02,33,RESEARCH
+V43,brakes,Brake thermal load,Energy per lap and cooling air; glazing at altitude,PARTIAL,"heavy_brake_zones, braking_share x sigma",S10;S01,22,COORD
+V44,driver,Team-mate gap,Driver share of performance,DERIVED,tm_short_gap,S05,41,RESEARCH
+V45,driver,Recent qualifying form,Strong baseline,DERIVED,"prior_q3, prior_team_q3",S05;S06,14;27,RESEARCH
+V46,weekend,FP3 vs FP2 momentum,FP3 closest to quali conditions; strongest practice session in 2010-2023,DERIVED,"fp3_minus_fp2_short, fp3_short_pct",S06,49;50,RESEARCH
+V47,weekend,Practice running lost (laps vs field),Reliability and preparation,DERIVED,"fp_min_laps_ratio, fp_total_laps",S08,35;51,COORD
+V48,weekend,Session conditions match (practice vs quali),FP sessions at a different time of day than quali mislead,DERIVED,track_temp difference FP vs Q (event_weather),S16,49,RESEARCH
+V49,weekend,Sprint format (only FP1 before lock),Less pre-lock information,DERIVED,sprint_weekend,S22,25,RESEARCH
+V50,reliability,Team DNF history,Reliability hazard,DERIVED,prior_dnf_team,S05,23;35,RESEARCH

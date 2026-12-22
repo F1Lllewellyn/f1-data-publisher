@@ -1,0 +1,22 @@
+var_a,var_b,relationship,note
+V21,V20,MEDIATOR,Sun heats the track; track temp is the measured channel
+V19,V20,COLLINEAR,Air and track temps move together within a day
+V17,V18,SAME_CONSTRUCT,Altitude fixes typical sigma; weather moves it +-3%
+V17,V05,CONFOUNDED_ACROSS_CIRCUITS,Only a few high-altitude circuits; their layouts are unique
+V17,V06,CONFOUNDED_ACROSS_CIRCUITS,Mexico has a long straight and thin air
+V17,V42,MEDIATOR,Thin air reduces cooling -> teams open bodywork -> drag
+V17,V43,MEDIATOR,Thin air reduces brake cooling
+V31,V33,MASKS,Fuel burn makes laps faster and hides wear
+V33,V45,CONFOUNDED,Faster cars manage tyres differently
+V10,V28,MECHANISM,Width allows lines; overtaking also depends on straights and DRS/overtake mode
+V06,V40,MECHANISM,Overtake mode gain grows with straight length
+V06,V39,MECHANISM,Long straights expose 2026 energy deficits (super clipping)
+V08,V39,MECHANISM,Braking zones are harvest opportunities
+V34,V35,SAME_CONSTRUCT,"Both measure car pace, on different fuel"
+V34,V46,SAME_CONSTRUCT,FP3 short run is a short-run pace reading
+V13,V33,CAUSE,Abrasion drives wear (not measurable yet)
+V14,V16,CONFOUNDED,New surface and rubbering both change grip
+V27,V28,INTERACTS,Safety cars bunch the field and create passes
+V26,V28,INTERACTS,High pit loss -> one-stop -> track position matters more
+V23,V36,CONFOUNDED,Headwind lowers measured top speed
+V48,V46,CONFOUNDED,FP3 is usually at quali time of day

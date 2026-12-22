@@ -1,0 +1,855 @@
+{
+ "density_by_circuit": [
+  {
+   "circuit": "Mexico City",
+   "median": 0.7474,
+   "min": 0.7379,
+   "max": 0.7644,
+   "count": 15
+  },
+  {
+   "circuit": "Interlagos",
+   "median": 0.8758,
+   "min": 0.853,
+   "max": 0.9049,
+   "count": 15
+  },
+  {
+   "circuit": "Spielberg",
+   "median": 0.8802,
+   "min": 0.8643,
+   "max": 0.91,
+   "count": 20
+  },
+  {
+   "circuit": "Austin",
+   "median": 0.9245,
+   "min": 0.9093,
+   "max": 0.9511,
+   "count": 15
+  },
+  {
+   "circuit": "Las Vegas",
+   "median": 0.9287,
+   "min": 0.9107,
+   "max": 0.9467,
+   "count": 15
+  },
+  {
+   "circuit": "Hungaroring",
+   "median": 0.9315,
+   "min": 0.9125,
+   "max": 0.9456,
+   "count": 20
+  },
+  {
+   "circuit": "Spa-Francorchamps",
+   "median": 0.9315,
+   "min": 0.9193,
+   "max": 0.9462,
+   "count": 20
+  },
+  {
+   "circuit": "Singapore",
+   "median": 0.9355,
+   "min": 0.929,
+   "max": 0.9444,
+   "count": 15
+  },
+  {
+   "circuit": "Monza",
+   "median": 0.9379,
+   "min": 0.915,
+   "max": 0.9499,
+   "count": 15
+  },
+  {
+   "circuit": "Catalunya",
+   "median": 0.9443,
+   "min": 0.9322,
+   "max": 0.9632,
+   "count": 20
+  },
+  {
+   "circuit": "Miami",
+   "median": 0.9501,
+   "min": 0.9299,
+   "max": 0.9618,
+   "count": 20
+  },
+  {
+   "circuit": "Jeddah",
+   "median": 0.9517,
+   "min": 0.9365,
+   "max": 0.9612,
+   "count": 15
+  },
+  {
+   "circuit": "Yas Marina Circuit",
+   "median": 0.9549,
+   "min": 0.9448,
+   "max": 0.9622,
+   "count": 15
+  },
+  {
+   "circuit": "Baku",
+   "median": 0.9592,
+   "min": 0.9496,
+   "max": 0.9838,
+   "count": 15
+  },
+  {
+   "circuit": "Silverstone",
+   "median": 0.9595,
+   "min": 0.9415,
+   "max": 0.9801,
+   "count": 20
+  },
+  {
+   "circuit": "Sakhir",
+   "median": 0.9624,
+   "min": 0.9186,
+   "max": 0.9935,
+   "count": 15
+  },
+  {
+   "circuit": "Imola",
+   "median": 0.9626,
+   "min": 0.9536,
+   "max": 0.9774,
+   "count": 10
+  },
+  {
+   "circuit": "Zandvoort",
+   "median": 0.9689,
+   "min": 0.9506,
+   "max": 0.9873,
+   "count": 15
+  },
+  {
+   "circuit": "Lusail",
+   "median": 0.9701,
+   "min": 0.9199,
+   "max": 0.9893,
+   "count": 15
+  },
+  {
+   "circuit": "Monte Carlo",
+   "median": 0.9712,
+   "min": 0.9577,
+   "max": 0.9791,
+   "count": 20
+  },
+  {
+   "circuit": "Shanghai",
+   "median": 0.9766,
+   "min": 0.9538,
+   "max": 1.021,
+   "count": 15
+  },
+  {
+   "circuit": "Montreal",
+   "median": 0.981,
+   "min": 0.9568,
+   "max": 1.0143,
+   "count": 20
+  },
+  {
+   "circuit": "Melbourne",
+   "median": 0.9839,
+   "min": 0.9393,
+   "max": 1.0028,
+   "count": 20
+  },
+  {
+   "circuit": "Suzuka",
+   "median": 0.9873,
+   "min": 0.9406,
+   "max": 1.0038,
+   "count": 20
+  }
+ ],
+ "P1_top_speed_vs_density": {
+  "fit": {
+   "elasticity_lnv_lnsigma": {
+    "estimate": -0.00459,
+    "ci95": [
+     -0.6258,
+     0.61662
+    ],
+    "p": 0.9885
+   },
+   "implied_power_density_exponent_a": {
+    "estimate": 0.986,
+    "ci95": [
+     -0.877,
+     2.85
+    ]
+   },
+   "n_obs": 2776,
+   "n_driver_weekends": 1285,
+   "within_weekend_sigma_sd": 0.0041
+  },
+  "check": {
+   "elasticity_lnv_lnsigma": {
+    "estimate": -0.05053,
+    "ci95": [
+     -2.16841,
+     2.06734
+    ],
+    "p": 0.9627
+   },
+   "implied_power_density_exponent_a": {
+    "estimate": 0.848,
+    "ci95": [
+     -5.505,
+     7.202
+    ]
+   },
+   "n_obs": 455,
+   "n_driver_weekends": 219,
+   "within_weekend_sigma_sd": 0.00387
+  },
+  "across_circuits_confounded": {
+   "elasticity": {
+    "estimate": -0.28814,
+    "ci95": [
+     -0.54372,
+     -0.03255
+    ],
+    "p": 0.0277
+   },
+   "n_events": 69,
+   "note": "NOT causal: wing level and straight length differ by circuit"
+  },
+  "within_circuit_across_years": {
+   "elasticity": {
+    "estimate": -0.91914,
+    "ci95": [
+     -1.89263,
+     0.05435
+    ],
+    "p": 0.0636
+   },
+   "n_events": 69,
+   "within_circuit_sigma_sd": 0.0129
+  },
+  "across_circuits_layout_controlled": {
+   "elasticity": {
+    "estimate": -0.46943,
+    "ci95": [
+     -0.68725,
+     -0.2516
+    ],
+    "p": 0.0001
+   },
+   "n_events": 69,
+   "r2": 0.469,
+   "note": "layout-controlled; wing level still unobserved (teams add wing at low density, biasing toward 0)"
+  }
+ },
+ "P2_tyre_degradation": {
+  "practice_fit": {
+   "track_temp_only": {
+    "track_temp": {
+     "estimate": -0.00021,
+     "ci95": [
+      -0.00283,
+      0.00241
+     ],
+     "p": 0.8738
+    },
+    "r2": 0.295,
+    "n": 1222
+   },
+   "air_temp_only": {
+    "air_temp": {
+     "estimate": -0.00498,
+     "ci95": [
+      -0.01555,
+      0.00559
+     ],
+     "p": 0.3554
+    },
+    "r2": 0.296
+   },
+   "both": {
+    "track_temp": {
+     "estimate": 0.00081,
+     "ci95": [
+      -0.00271,
+      0.00433
+     ],
+     "p": 0.6515
+    },
+    "air_temp": {
+     "estimate": -0.0067,
+     "ci95": [
+      -0.02047,
+      0.00707
+     ],
+     "p": 0.3403
+    },
+    "r2": 0.296,
+    "n": 1222
+   },
+   "air_plus_solar_proxy": {
+    "air_temp": {
+     "estimate": -0.00589,
+     "ci95": [
+      -0.01761,
+      0.00584
+     ],
+     "p": 0.3251
+    },
+    "track_minus_air": {
+     "estimate": 0.00081,
+     "ci95": [
+      -0.00271,
+      0.00433
+     ],
+     "p": 0.6515
+    }
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00301,
+     "ci95": [
+      -0.00413,
+      0.01014
+     ],
+     "p": 0.4091
+    },
+    "air_temp": {
+     "estimate": -0.00884,
+     "ci95": [
+      -0.02516,
+      0.00747
+     ],
+     "p": 0.288
+    },
+    "sw_rad_per_100Wm2": {
+     "estimate": -0.005,
+     "ci95": [
+      -0.017,
+      0.008
+     ],
+     "p": 0.4416
+    },
+    "n": 1222
+   },
+   "radiation_only": {
+    "sw_rad_per_100Wm2": -0.00239,
+    "p": 0.3498
+   },
+   "solar_heats_track": {
+    "track_minus_air_per_100Wm2": {
+     "estimate": 1.567,
+     "ci95": [
+      1.251,
+      1.883
+     ],
+     "p": 0.0
+    },
+    "r2": 0.942,
+    "n": 1222
+   },
+   "within_event_corr_track_air": 0.568,
+   "within_event_sd": {
+    "track_temp": 3.24,
+    "air_temp": 0.87
+   }
+  },
+  "practice_check": {
+   "track_temp_only": {
+    "track_temp": {
+     "estimate": -0.0043,
+     "ci95": [
+      -0.01029,
+      0.00169
+     ],
+     "p": 0.1597
+    },
+    "r2": 0.28,
+    "n": 204
+   },
+   "air_temp_only": {
+    "air_temp": {
+     "estimate": 0.01966,
+     "ci95": [
+      -0.00408,
+      0.04341
+     ],
+     "p": 0.1046
+    },
+    "r2": 0.275
+   },
+   "both": {
+    "track_temp": {
+     "estimate": -0.00413,
+     "ci95": [
+      -0.0109,
+      0.00265
+     ],
+     "p": 0.2326
+    },
+    "air_temp": {
+     "estimate": 0.01835,
+     "ci95": [
+      -0.00759,
+      0.04429
+     ],
+     "p": 0.1656
+    },
+    "r2": 0.287,
+    "n": 204
+   },
+   "air_plus_solar_proxy": {
+    "air_temp": {
+     "estimate": 0.01422,
+     "ci95": [
+      -0.01252,
+      0.04096
+     ],
+     "p": 0.2973
+    },
+    "track_minus_air": {
+     "estimate": -0.00413,
+     "ci95": [
+      -0.0109,
+      0.00265
+     ],
+     "p": 0.2326
+    }
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": -0.00198,
+     "ci95": [
+      -0.01739,
+      0.01344
+     ],
+     "p": 0.8017
+    },
+    "air_temp": {
+     "estimate": 0.01689,
+     "ci95": [
+      -0.01056,
+      0.04434
+     ],
+     "p": 0.2278
+    },
+    "sw_rad_per_100Wm2": {
+     "estimate": -0.006,
+     "ci95": [
+      -0.04,
+      0.027999999999999997
+     ],
+     "p": 0.7406
+    },
+    "n": 204
+   },
+   "radiation_only": {
+    "sw_rad_per_100Wm2": -0.01071,
+    "p": 0.1589
+   },
+   "solar_heats_track": {
+    "track_minus_air_per_100Wm2": {
+     "estimate": 2.077,
+     "ci95": [
+      1.132,
+      3.021
+     ],
+     "p": 0.0
+    },
+    "r2": 0.904,
+    "n": 204
+   },
+   "within_event_corr_track_air": -0.101,
+   "within_event_sd": {
+    "track_temp": 3.87,
+    "air_temp": 0.66
+   }
+  },
+  "race_fit": {
+   "both_circuit_FE_no_stint_ctrl": {
+    "track_temp": {
+     "estimate": 0.00075,
+     "ci95": [
+      -0.00121,
+      0.00272
+     ],
+     "p": 0.4518
+    },
+    "air_temp": {
+     "estimate": 0.00106,
+     "ci95": [
+      -0.00236,
+      0.00448
+     ],
+     "p": 0.5449
+    }
+   },
+   "both_circuit_FE": {
+    "track_temp": {
+     "estimate": 0.00131,
+     "ci95": [
+      -0.00069,
+      0.00331
+     ],
+     "p": 0.2004
+    },
+    "air_temp": {
+     "estimate": 0.00024,
+     "ci95": [
+      -0.00316,
+      0.00365
+     ],
+     "p": 0.8882
+    },
+    "r2": 0.249,
+    "n": 2302
+   },
+   "track_only_circuit_FE": {
+    "track_temp": {
+     "estimate": 0.00143,
+     "ci95": [
+      0.00017,
+      0.00268
+     ],
+     "p": 0.0256
+    },
+    "r2": 0.249
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00156,
+     "ci95": [
+      -0.00056,
+      0.00367
+     ],
+     "p": 0.1504
+    },
+    "air_temp": {
+     "estimate": -2e-05,
+     "ci95": [
+      -0.0034,
+      0.00336
+     ],
+     "p": 0.9922
+    },
+    "sw_rad": {
+     "estimate": -2e-05,
+     "ci95": [
+      -9e-05,
+      4e-05
+     ],
+     "p": 0.4549
+    },
+    "n": 2302
+   },
+   "solar_heats_track": {
+    "sw_rad": {
+     "estimate": 0.0143,
+     "ci95": [
+      0.00678,
+      0.02182
+     ],
+     "p": 0.0002
+    },
+    "cloud": {
+     "estimate": -0.02337,
+     "ci95": [
+      -0.05316,
+      0.00642
+     ],
+     "p": 0.1242
+    },
+    "r2": 0.838,
+    "n": 2302
+   },
+   "quadratic_track_temp": {
+    "lin": {
+     "estimate": 0.00968,
+     "ci95": [
+      0.00253,
+      0.01684
+     ],
+     "p": 0.008
+    },
+    "quad": {
+     "estimate": -0.00012,
+     "ci95": [
+      -0.00021,
+      -3e-05
+     ],
+     "p": 0.0122
+    }
+   },
+   "variance_explained": {
+    "compound": 0.021,
+    "compound_plus_circuit": 0.233
+   }
+  },
+  "race_check": {
+   "both_circuit_FE_no_stint_ctrl": {
+    "track_temp": {
+     "estimate": -0.00097,
+     "ci95": [
+      -0.01009,
+      0.00814
+     ],
+     "p": 0.8342
+    },
+    "air_temp": {
+     "estimate": 0.04354,
+     "ci95": [
+      0.01088,
+      0.0762
+     ],
+     "p": 0.009
+    }
+   },
+   "both_circuit_FE": {
+    "track_temp": {
+     "estimate": 0.00109,
+     "ci95": [
+      -0.00871,
+      0.01089
+     ],
+     "p": 0.8275
+    },
+    "air_temp": {
+     "estimate": 0.03943,
+     "ci95": [
+      0.00706,
+      0.07179
+     ],
+     "p": 0.017
+    },
+    "r2": 0.436,
+    "n": 461
+   },
+   "track_only_circuit_FE": {
+    "track_temp": {
+     "estimate": 0.00779,
+     "ci95": [
+      -0.0059,
+      0.02148
+     ],
+     "p": 0.2648
+    },
+    "r2": 0.407
+   },
+   "track_air_plus_radiation": {
+    "track_temp": {
+     "estimate": 0.00234,
+     "ci95": [
+      -0.00892,
+      0.0136
+     ],
+     "p": 0.6834
+    },
+    "air_temp": {
+     "estimate": 0.03832,
+     "ci95": [
+      0.00466,
+      0.07198
+     ],
+     "p": 0.0257
+    },
+    "sw_rad": {
+     "estimate": -0.00015,
+     "ci95": [
+      -0.00057,
+      0.00028
+     ],
+     "p": 0.4928
+    },
+    "n": 461
+   },
+   "solar_heats_track": {
+    "sw_rad": {
+     "estimate": 0.01353,
+     "ci95": [
+      0.0065,
+      0.02056
+     ],
+     "p": 0.0002
+    },
+    "cloud": {
+     "estimate": -0.04487,
+     "ci95": [
+      -0.08395,
+      -0.00579
+     ],
+     "p": 0.0244
+    },
+    "r2": 0.965,
+    "n": 461
+   },
+   "quadratic_track_temp": {
+    "lin": {
+     "estimate": 0.00304,
+     "ci95": [
+      -0.05939,
+      0.06547
+     ],
+     "p": 0.9239
+    },
+    "quad": {
+     "estimate": 6e-05,
+     "ci95": [
+      -0.00077,
+      0.0009
+     ],
+     "p": 0.8817
+    }
+   },
+   "variance_explained": {
+    "compound": 0.006,
+    "compound_plus_circuit": 0.385
+   }
+  }
+ },
+ "P3_team_pace_density_vs_layout": {
+  "n_team_events": 677,
+  "n_events": 69,
+  "corr_sigma_vs_layout_across_events": {
+   "sigma_median": 1.0,
+   "full_throttle_share": 0.281,
+   "median_apex_kph": 0.305,
+   "longest_straight_m": -0.156
+  },
+  "loeo_r2": {
+   "density_x_team": -0.1172,
+   "layout_x_team": -0.0496,
+   "layout_plus_density_x_team": -0.1935
+  },
+  "team_density_slopes_pct_per_sd": {
+   "alfa_2023": {
+    "est": 0.301,
+    "p": 0.006
+   },
+   "alphatauri_2023": {
+    "est": 0.263,
+    "p": 0.018
+   },
+   "alpine_2023": {
+    "est": -0.038,
+    "p": 0.726
+   },
+   "alpine_2024": {
+    "est": 0.039,
+    "p": 0.72
+   },
+   "alpine_2025": {
+    "est": -0.155,
+    "p": 0.151
+   },
+   "aston_martin_2023": {
+    "est": -0.164,
+    "p": 0.127
+   },
+   "aston_martin_2024": {
+    "est": -0.25,
+    "p": 0.021
+   },
+   "aston_martin_2025": {
+    "est": -0.157,
+    "p": 0.146
+   },
+   "ferrari_2023": {
+    "est": 0.172,
+    "p": 0.11
+   },
+   "ferrari_2024": {
+    "est": 0.017,
+    "p": 0.875
+   },
+   "ferrari_2025": {
+    "est": 0.057,
+    "p": 0.597
+   },
+   "haas_2023": {
+    "est": 0.063,
+    "p": 0.567
+   },
+   "haas_2024": {
+    "est": 0.01,
+    "p": 0.928
+   },
+   "haas_2025": {
+    "est": 0.068,
+    "p": 0.528
+   },
+   "mclaren_2023": {
+    "est": 0.173,
+    "p": 0.109
+   },
+   "mclaren_2024": {
+    "est": 0.004,
+    "p": 0.969
+   },
+   "mclaren_2025": {
+    "est": 0.016,
+    "p": 0.882
+   },
+   "mercedes_2023": {
+    "est": 0.121,
+    "p": 0.261
+   },
+   "mercedes_2024": {
+    "est": 0.004,
+    "p": 0.971
+   },
+   "mercedes_2025": {
+    "est": -0.031,
+    "p": 0.776
+   },
+   "rb_2024": {
+    "est": -0.034,
+    "p": 0.75
+   },
+   "rb_2025": {
+    "est": 0.006,
+    "p": 0.953
+   },
+   "red_bull_2023": {
+    "est": -0.013,
+    "p": 0.903
+   },
+   "red_bull_2024": {
+    "est": -0.023,
+    "p": 0.835
+   },
+   "red_bull_2025": {
+    "est": -0.155,
+    "p": 0.15
+   },
+   "sauber_2024": {
+    "est": -0.095,
+    "p": 0.379
+   },
+   "sauber_2025": {
+    "est": 0.012,
+    "p": 0.913
+   },
+   "williams_2023": {
+    "est": -0.018,
+    "p": 0.87
+   },
+   "williams_2024": {
+    "est": -0.004,
+    "p": 0.972
+   },
+   "williams_2025": {
+    "est": 0.021,
+    "p": 0.847
+   }
+  },
+  "n_team_year_slopes": 30,
+  "n_slopes_p_lt_0_05": 3,
+  "sd_sigma_across_events": 0.05
+ }
+}

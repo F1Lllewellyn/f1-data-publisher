@@ -1,0 +1,11 @@
+split,signal,auc,n,dnfs
+fit,fp_min_laps_ratio,0.533,1398,152
+fit,fp_total_laps,0.528,1398,152
+fit,prior_dnf_team,0.509,1338,147
+fit,fp_best_long_pct,0.544,1090,114
+fit,prior_q3,0.552,1366,146
+check,fp_min_laps_ratio,0.595,242,48
+check,fp_total_laps,0.588,242,48
+check,prior_dnf_team,0.644,232,45
+check,fp_best_long_pct,0.566,173,28
+check,prior_q3,0.612,241,48
